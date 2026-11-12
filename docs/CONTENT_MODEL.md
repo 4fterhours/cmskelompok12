@@ -1,0 +1,128 @@
+# Content Model — Edukasi Hukum
+
+> Struktur data semua tipe konten. Meta key memakai prefix `eh_`.
+> Registrasi dilakukan plugin kustom (lihat `docs/TECHNICAL_ARCHITECTURE.md` § 3/5).
+
+## 1. Kasus Hukum — CPT `kasus`
+
+| Field | Tipe | Meta key / lokasi | Wajib |
+|---|---|---|---|
+| Judul kasus | post title | — | ✔ |
+| Ringkasan kasus | textarea | post excerpt | ✔ |
+| Kronologi peristiwa | rich text (blok) | post content § 1 | ✔ |
+| Dasar hukum | rich text + daftar pasal | post content § 2 | ✔ |
+| Proses & putusan | rich text | post content § 3 | ✔ |
+| Analisis | rich text | post content § 4 | ✔ |
+| Pelajaran praktis | rich text/list | post content § 5 | ✔ |
+| Bidang hukum | taxonomy `bidang_hukum` | — | ✔ |
+| Status kasus | taxonomy `status_kasus` (mis. Putusan, Banding, Kasasi) | — | ✔ |
+| Instansi/tingkat | text | `eh_instansi` | ✔ |
+| Tahun perkara | number | `eh_tahun` | ✔ |
+| Nomor perkara | text | `eh_nomor_perkara` | opsional |
+| Gambar kasus | featured image | — | disarankan |
+| Kasus terkait | post ID list | `eh_kasus_terkait` | opsional |
+
+Struktur konten § 1–5 dipisah dengan blok heading agar bisa di-query per bagian
+jika perlu; alternatif: field terpisah — keputusan final saat implementasi.
+
+## 2. Artikel Edukasi — `post` (bawaan)
+
+| Field | Tipe | Catatan |
+|---|---|---|
+| Judul, konten, excerpt | standar WP | — |
+| Topik | taxonomy `topik` (hierarkis) | mis. Keluarga, Ketenagakerjaan |
+| Bidang hukum | taxonomy `bidang_hukum` (shared) | relasi lintas konten |
+| Kasus sumber | meta `eh_kasus_sumber` (post ID `kasus`) | opsional, link balik |
+| Jenis artikel | meta `eh_jenis_artikel`: `artikel` / `panduan` / `checklist` | ✔ |
+| Featured image | standar | ✔ |
+
+**Glosarium:** halaman statis + entri istilah. Opsi struktur: (a) satu halaman
+panjang ber-anchor, (b) CPT kecil `istilah` — **TBD** saat implementasi.
+
+## 3. Media Edukasi — CPT `media-edukasi`
+
+| Field | Tipe | Meta key | Wajib |
+|---|---|---|---|
+| Judul media | post title | — | ✔ |
+| Deskripsi | editor | post content | ✔ |
+| Jenis media | taxonomy `jenis_media`: `video` / `infografis` / `foto` | — | ✔ |
+| Sumber video URL | URL | `eh_video_url` | jika video |
+| Durasi | text | `eh_durasi` | jika video |
+| Koleksi/playlist | meta `eh_koleksi` (text/slug) | opsional |
+| Media terkait kasus | meta `eh_kasus_terkait` (post ID) | opsional |
+| Thumbnail | featured image | — | ✔ |
+
+## 4. Agenda — CPT `agenda`
+
+| Field | Tipe | Meta key | Wajib |
+|---|---|---|---|
+| Judul kegiatan | post title | — | ✔ |
+| Deskripsi | editor | post content | ✔ |
+| Tanggal & waktu mulai | datetime | `eh_mulai` | ✔ |
+| Tanggal selesai | datetime | `eh_selesai` | opsional |
+| Lokasi | text | `eh_lokasi` | ✔ |
+| Mode | meta `eh_mode`: `offline` / `online` / `hybrid` | ✔ |
+| Link pendaftaran | URL | `eh_link_daftar` | opsional (TBD mekanisme) |
+| Status tampil | computed: mendatang/selesai (dari `eh_mulai`) | — |
+| Gambar | featured image | — | disarankan |
+
+## 5. Polling
+
+Mekanisme **diputuskan (Fase 0): custom di plugin kustom**, bukan plugin pihak
+ketiga. Struktur data:
+
+| Data | Catatan |
+|---|---|
+| Pertanyaan polling | judul + opsi (2–5 pilihan) |
+| Periode aktif | mulai–selesai |
+| Suara | per opsi; identitas voter: cookie/user ID (anti double-vote) |
+| Hasil | jumlah + persentase per opsi; arsip polling lama |
+
+Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
+(via `dbDelta` di activation hook). Detail final saat Fase 6.
+
+## 6. Komentar & Diskusi
+
+- **Komentar** (native WP) pada: `kasus`, `post`, `media-edukasi`.
+  - Moderasi: komentar menunggu persetujuan (default WP).
+  - Field tambahan: tidak perlu meta kustom di awal.
+- **Forum diskusi** (menu Diskusi & Agenda): mekanisme **TBD**
+  (komentar native per topik vs plugin forum). Data minimum: topik, isi,
+  penulis, waktu, status moderasi, tata tertib.
+
+## 7. Usulan Kasus — CPT `usulan-kasus` (private)
+
+| Field | Tipe | Meta key | Wajib |
+|---|---|---|---|
+| Judul usulan | post title | — | ✔ |
+| Kronologi singkat | textarea | post content | ✔ |
+| Bidang hukum | taxonomy `bidang_hukum` | — | ✔ |
+| Nama pengirim | text | `eh_pengirim_nama` | opsional (boleh anonim) |
+| Kontak pengirim | email/text | `eh_pengirim_kontak` | opsional |
+| Setuju dipublikasikan | checkbox | `eh_setuju_publikasi` | ✔ |
+| Lampiran | attachment ID | `eh_lampiran` | opsional (batas ukuran TBD) |
+| Status kurasi | post status: `draft` (baru) → review → terbit sebagai `kasus` | — |
+| IP/waktu kirim | meta `eh_ip`, post date | otomatis |
+
+**Aturan:** CPT `publicly_queryable = false`, `exclude_from_search = true`.
+Hanya Editor/Administrator yang bisa membaca. Tidak pernah tampil publik.
+
+## 8. Peran & Kapabilitas
+
+| Peran | Kewenangan |
+|---|---|
+| Administrator | semua |
+| Editor | kelola & publikasi semua konten, kurasi usulan, moderasi |
+| Author | tulis artikel/kasus miliknya, tidak publikasi mandiri (opsi) |
+| Contributor | kirim usulan kasus via form |
+| Subscriber | komentar, voting |
+
+## 9. Relasi Antar Konten
+
+```
+kasus ←(eh_kasus_sumber)— post (artikel)
+kasus ←(eh_kasus_terkait)— media-edukasi
+kasus ←(eh_kasus_terkait)— kasus lain
+bidang_hukum — kasus, post
+usulan-kasus →(kurasi)→ kasus baru
+```

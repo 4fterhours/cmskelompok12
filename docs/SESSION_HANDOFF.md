@@ -1,0 +1,102 @@
+# SESSION_HANDOFF — Edukasi Hukum
+
+> Laporan kesinambungan antar sesi OpenCode. Diperbarui via perintah `/handoff`
+> (manual); sesi baru dibuka via `/resume-project` (manual, read-only).
+> Aturan lengkap: `AGENTS.md` § 7. Jangan mencantumkan rahasia di file ini.
+
+## Ringkasan Proyek (untuk agent baru)
+
+- Platform edukasi & analisis kasus hukum berbasis WordPress, XAMPP localhost.
+- URL `http://localhost/cms` · path `C:\Xampp\htdocs\cms` · DB `cms` (MariaDB 10.4.32, prefix `wp_`).
+- Tema aktif: **Variations** (pihak ketiga — JANGAN diubah). Plugin aktif: All-in-One WP Migration.
+- Keputusan besar: tema kustom baru (block theme, usulan nama `edukasi-hukum`);
+  plugin kustom `edukasi-hukum-core`; polling custom; forum = komentar native.
+- Backup ganda terverifikasi: `C:\backup-edukasi-hukum\2026-11-12-fase0\`
+  (di luar webroot, tidak masuk Git).
+
+## Status Fase (ref: docs/DEVELOPMENT_ROADMAP.md)
+
+| Fase | Status |
+|---|---|
+| 0 — Persiapan & fondasi | ✅ SELESAI (2 item tertunda, lihat riwayat) |
+| 1 — Tema & design system | ☐ berikutnya |
+| 2–8 | ☐ |
+
+## Keputusan Teknis Terkunci (jangan dibantah tanpa persetujuan pengguna)
+
+1. Tabel multisite di DB (`wp_blogs`, `wp_sitemeta`, dll.) **dibiarkan utuh** — jangan dihapus/diubah.
+2. Konten demo (8 halaman + 1 post + revisi) **tidak dibersihkan** — hati-hati konflik slug.
+3. Polling: **custom** di plugin kustom (tabel `wp_eh_poll_*` via `dbDelta`).
+4. Forum diskusi: **komentar native** per topik + moderasi.
+5. Email form: **simpan ke DB + notifikasi admin** (implementasi Fase 5).
+6. Tema kustom **baru** (bukan child theme Variations), block theme.
+7. Timezone situs: **UTC+8** (setara WITA).
+8. `wp-config.php` hanya boleh diubah dengan **persetujuan spesifik** pengguna.
+
+## Masih Tertunda / Menunggu Keputusan
+
+- [ ] Aktivasi bahasa admin `id_ID` — terjemahan sudah terunduh ke
+      `wp-content/languages/` tetapi `WPLANG` masih kosong; pengguna memilih
+      menunda (Pengaturan → Umum → Site Language).
+- [ ] Pengaktifan `WP_DEBUG` — `false` saat ini; butuh persetujuan spesifik;
+      log direncanakan `C:/logs/cms/wp-debug.log` (folder sudah dibuat).
+- [ ] Nama final platform, tagline, logo (Fase 1).
+- [ ] Palet warna & font final (Fase 1).
+- [ ] Struktur glosarium: halaman panjang vs CPT `istilah` (sebelum Fase 3).
+- [ ] Video hosting & mekanisme SEO (Fase 4/7).
+- [ ] Perbaikan catatan audit minor A1–A3 (tercatat di roadmap).
+
+## Riwayat Sesi
+
+### Sesi 2026-11-12 (2) — Fase 0: Persiapan & Fondasi ✅
+
+- **Fase aktif:** Fase 0 selesai; Fase 1 siap dimulai (perlu keputusan nama tema
+  + design tokens sebelum coding).
+- **Selesai (terverifikasi):**
+  - Backup ganda: `.wpress` 38,35 MB (AI1WM) + `db-cms-fase0.sql` 432 KB
+    (mysqldump, berisi `CREATE TABLE wp_posts`/`wp_options`) + salinan
+    `wp-content` (1.245 file, 35,1 MB) + salinan privat `wp-config.php` &
+    `.htaccess` → `C:\backup-edukasi-hukum\2026-11-12-fase0\`.
+  - Uji restore (scratch): dump `.sql` di-import ke DB `cms_restore_test`
+    (34 post, 156 options, 1 user; HTTP 200) + `.wpress` di-import pengguna
+    via AI1WM ke `C:\Xampp\htdocs\cms-test-restore` (siteurl otomatis
+    direwrite; 34 post, 1 user; HTTP 200). Scratch dihapus total (folder +
+    `DROP DATABASE cms_restore_test`).
+  - Timezone: `gmt_offset=8` (UTC+8) tersimpan di DB — diset pengguna via
+    wp-admin.
+  - Git: repo baru branch `main`, `.gitignore` sesuai spesifikasi (exclude
+    wp-config.php/core/uploads/backup/temp; track docs + custom theme/plugin).
+  - Sistem handoff: `.opencode/commands/handoff.md`,
+    `.opencode/commands/resume-project.md`, file ini.
+- **Belum selesai / ditunda:** aktivasi bahasa admin (user memilih tunda);
+  `WP_DEBUG` (user menunda — `wp-config.php` tidak disentuh).
+- **Keputusan teknis:** lihat daftar di atas (semua Fase 0).
+- **File berubah:** `.gitignore` (baru), `AGENTS.md` (konteks + §7 handoff +
+  TBD terupdate), `README.md`, `docs/*` (5 dokumen terupdate), `opencode.json`
+  (baru, sesi sebelumnya), `.opencode/commands/*` (baru), `docs/SESSION_HANDOFF.md` (baru).
+- **Pengujian:** mysqldump exit 0; verifikasi SQL berisi CREATE TABLE;
+  `mysql cms_restore_test < dump` exit 0; HTTP 200 situs utama & scratch;
+  hitung baris DB cocok; upload_max_filesize 40M > 38,35 MB.
+- **Masalah terbuka:** (1) layanan Windows `MySQL80` Stopped padahal MySQL
+  berjalan sebagai proses XAMPP (port 3306, PID mysqld) — bukan blocker,
+  jangan menyimpulkan DB mati dari status service; (2) anomaly table multisite
+  telah diputuskan "biarkan utuh".
+- **Langkah berikutnya (Fase 1):**
+  1. Konfirmasi nama final tema (`edukasi-hukum`?) + text domain.
+  2. Kunci palet warna & font (isi TBD di `docs/DESIGN_SYSTEM.md`).
+  3. Buat kerangka tema kustom block theme di
+     `wp-content/themes/edukasi-hukum/` (area kerja diizinkan).
+  4. Verifikasi responsive 375/768/1280px + lint `php -l`.
+  5. Akhiri sesi dengan `/handoff`.
+
+### Sesi 2026-11-12 (1) — Dokumentasi proyek ✅
+
+- **Fase aktif:** pra-Fase 0 (dokumentasi).
+- **Selesai:** 8 dokumen + `opencode.json` dibuat; audit konsistensi; recon
+  WordPress (WP 7.1.4, PHP 8.1.25, tema Variations, plugin AI1WM aktif,
+  permalink `/blog/...`); 1 inkonsistensi slug `usulan-kasus` diperbaiki.
+- **File berubah:** `AGENTS.md`, `README.md`, `docs/PROJECT_BRIEF.md`,
+  `docs/SITE_BLUEPRINT.md`, `docs/DESIGN_SYSTEM.md`,
+  `docs/TECHNICAL_ARCHITECTURE.md`, `docs/CONTENT_MODEL.md`,
+  `docs/DEVELOPMENT_ROADMAP.md`, `opencode.json`.
+- **Langkah berikutnya:** Fase 0 (diselesaikan pada Sesi 2 di atas).

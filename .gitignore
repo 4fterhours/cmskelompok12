@@ -1,0 +1,52 @@
+# ===== Edukasi Hukum — .gitignore =====
+# Melacak: dokumentasi, konfigurasi agent, tema & plugin kustom.
+# Mengecualikan: file sensitif, core WordPress, uploads, backup, file sementara.
+
+# --- File sensitif ---
+wp-config.php
+
+# --- Core WordPress (tidak dilacak; tersedia dari distribusi resmi) ---
+/wp-admin/
+/wp-includes/
+/index.php
+/wp-activate.php
+/wp-blog-header.php
+/wp-comments-post.php
+/wp-config-sample.php
+/wp-cron.php
+/wp-links-opml.php
+/wp-load.php
+/wp-login.php
+/wp-mail.php
+/wp-settings.php
+/wp-signup.php
+/wp-trackback.php
+/xmlrpc.php
+/license.txt
+/readme.html
+
+# --- Konten & aset yang dikelola WordPress ---
+/wp-content/uploads/
+/wp-content/languages/
+/wp-content/upgrade/
+/wp-content/ai1wm-backups/
+/wp-content/cache/
+/wp-content/advanced-cache.php
+/wp-content/object-cache.php
+/wp-content/db.php
+/wp-content/debug.log
+
+# --- Tema & plugin: lacak hanya yang kustom ---
+/wp-content/themes/*
+!/wp-content/themes/edukasi-hukum/
+/wp-content/plugins/*
+!/wp-content/plugins/edukasi-hukum-core/
+/wp-content/index.php
+
+# --- File sementara & OS ---
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
