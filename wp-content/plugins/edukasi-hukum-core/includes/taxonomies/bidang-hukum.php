@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 function eh_core_register_bidang_hukum() {
 	register_taxonomy(
 		'bidang_hukum',
-		array( 'kasus', 'post' ),
+		array( 'kasus', 'post', 'usulan-kasus' ),
 		array(
 			'labels'            => array(
 				'name'                       => __( 'Bidang Hukum', 'edukasi-hukum-core' ),
@@ -45,6 +45,7 @@ function eh_core_register_bidang_hukum() {
 			'hierarchical'      => true,
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
+			'update_count_callback' => 'eh_core_count_public_bidang_hukum',
 			'show_in_nav_menus' => true,
 			'rewrite'           => array(
 				'slug'       => 'bidang-hukum',
@@ -54,3 +55,16 @@ function eh_core_register_bidang_hukum() {
 	);
 }
 add_action( 'init', 'eh_core_register_bidang_hukum' );
+
+/**
+ * Count only published public content, never published private submissions.
+ *
+ * @param int[]       $terms Term taxonomy IDs.
+ * @param WP_Taxonomy $taxonomy Taxonomy object.
+ * @return void
+ */
+function eh_core_count_public_bidang_hukum( $terms, $taxonomy ) {
+	$public_taxonomy = clone $taxonomy;
+	$public_taxonomy->object_type = array( 'kasus', 'post' );
+	_update_post_term_count( $terms, $public_taxonomy );
+}

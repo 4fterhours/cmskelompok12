@@ -20,7 +20,7 @@
 |---|---|
 | 0 — Persiapan & fondasi | ✅ SELESAI (2 item tertunda, lihat riwayat) |
 | 1 — Tema & design system | ✅ SELESAI (tema `edukasi-hukum` dibuat, TIDAK diaktifkan) |
-| 2 — Plugin kustom: CPT & content model | ☐ berikutnya |
+| 2 — Plugin kustom: CPT & content model | 🔄 berjalan; uji lokal dan meta tertunda |
 | 3 — Halaman inti | 🔄 Beranda (desain demo) selesai lebih awal di Fase 1 |
 | 4–8 | ☐ |
 
@@ -54,10 +54,24 @@
 - [ ] Pengaktifan `WP_DEBUG` — `false` saat ini; butuh persetujuan spesifik;
       log direncanakan `C:/logs/cms/wp-debug.log` (folder sudah dibuat).
 - [ ] Nama final platform, tagline, logo (Fase 1).
-- [ ] Palet warna & font final (Fase 1).
+- [x] Palet warna & font final (Fase 1).
 - [ ] Struktur glosarium: halaman panjang vs CPT `istilah` (sebelum Fase 3).
 - [ ] Video hosting & mekanisme SEO (Fase 4/7).
 - [ ] Perbaikan catatan audit minor A1–A3 (tercatat di roadmap).
+
+## Sesi audit dan perbaikan plugin — 2026-11-12
+
+- `edukasi-hukum-core` sudah tersedia; perubahan mencakup capability khusus
+  usulan, perlindungan baca/REST, asosiasi taxonomy dengan hitungan publik tanpa
+  usulan, dukungan komentar, dan rewrite activation/deactivation.
+- Fase 2 **belum selesai**: meta/panel dan pengujian runtime masih tertunda.
+- Tidak ada plugin/tema yang diaktifkan dan tidak ada database yang diubah dalam
+  sesi ini. Aktivasi kelak mengubah role dan rewrite di database; minta izin,
+  backup dan jalankan `docs/LOCAL_TEST_CHECKLIST.md` di lingkungan uji.
+- PHP CLI dan WordPress lokal tidak tersedia di lingkungan audit; jangan
+  menyimpulkan bahwa lint atau uji WordPress lulus. Konflik slug demo belum
+  diperiksa terhadap database. Lampiran media biasa belum privat.
+- Dokumen ini diperbarui manual; perintah `/handoff` tidak dijalankan.
 
 ## Riwayat Sesi
 

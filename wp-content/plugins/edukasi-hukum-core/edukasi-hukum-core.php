@@ -39,14 +39,27 @@ function eh_core_load_textdomain() {
 add_action( 'init', 'eh_core_load_textdomain' );
 
 /**
- * Flush rewrite rules on plugin activation/deactivation.
- *
- * CPTs are registered first so their rules are included in the flush.
- * Never called outside activation/deactivation hooks.
+ * Register the model, grant dedicated capabilities and refresh rewrite rules.
+ * Role changes and the flush are persisted by WordPress on activation only.
  *
  * @return void
  */
-function eh_core_flush_rewrite_rules() {
+function eh_core_activate() {
+	$capabilities = array(
+		'edit_eh_usulan_items', 'edit_others_eh_usulan_items',
+		'publish_eh_usulan_items', 'read_private_eh_usulan_items',
+		'delete_eh_usulan_items', 'delete_private_eh_usulan_items',
+		'delete_published_eh_usulan_items', 'delete_others_eh_usulan_items',
+		'edit_private_eh_usulan_items', 'edit_published_eh_usulan_items',
+	);
+	foreach ( array( 'administrator', 'editor' ) as $role_name ) {
+		$role = get_role( $role_name );
+		if ( $role ) {
+			foreach ( $capabilities as $capability ) {
+				$role->add_cap( $capability );
+			}
+		}
+	}
 	eh_core_register_kasus();
 	eh_core_register_media_edukasi();
 	eh_core_register_agenda();
@@ -57,5 +70,25 @@ function eh_core_flush_rewrite_rules() {
 	eh_core_register_status_kasus();
 	flush_rewrite_rules();
 }
-register_activation_hook( __FILE__, 'eh_core_flush_rewrite_rules' );
-register_deactivation_hook( __FILE__, 'eh_core_flush_rewrite_rules' );
+register_activation_hook( __FILE__, 'eh_core_activate' );
+
+/**
+ * Remove the model from memory before flushing its rewrite rules.
+ * Content and role capabilities are deliberately retained.
+ *
+ * @return void
+ */
+function eh_core_deactivate() {
+	foreach ( array( 'bidang_hukum', 'topik', 'jenis_media', 'status_kasus' ) as $taxonomy ) {
+		if ( taxonomy_exists( $taxonomy ) ) {
+			unregister_taxonomy( $taxonomy );
+		}
+	}
+	foreach ( array( 'kasus', 'media-edukasi', 'agenda', 'usulan-kasus' ) as $post_type ) {
+		if ( post_type_exists( $post_type ) ) {
+			unregister_post_type( $post_type );
+		}
+	}
+	flush_rewrite_rules();
+}
+register_deactivation_hook( __FILE__, 'eh_core_deactivate' );

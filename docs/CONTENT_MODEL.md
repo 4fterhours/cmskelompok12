@@ -86,8 +86,8 @@ Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
 - **Komentar** (native WP) pada: `kasus`, `post`, `media-edukasi`.
   - Moderasi: komentar menunggu persetujuan (default WP).
   - Field tambahan: tidak perlu meta kustom di awal.
-- **Forum diskusi** (menu Diskusi & Agenda): mekanisme **TBD**
-  (komentar native per topik vs plugin forum). Data minimum: topik, isi,
+- **Forum diskusi** (menu Diskusi & Agenda): komentar native per topik
+  (implementasi menyusul). Data minimum: topik, isi,
   penulis, waktu, status moderasi, tata tertib.
 
 ## 7. Usulan Kasus — CPT `usulan-kasus` (private)
@@ -105,7 +105,14 @@ Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
 | IP/waktu kirim | meta `eh_ip`, post date | otomatis |
 
 **Aturan:** CPT `publicly_queryable = false`, `exclude_from_search = true`.
-Hanya Editor/Administrator yang bisa membaca. Tidak pernah tampil publik.
+Hanya Editor/Administrator yang diberi capability khusus usulan saat aktivasi;
+peran lain tidak mendapat akses, termasuk ke usulan miliknya. REST dilindungi
+terpisah dan pembacaan per item memerlukan capability khusus, termasuk untuk
+status publish. Ini harus diuji lokal; jangan isi data sensitif sebelum lulus.
+`bidang_hukum` adalah taxonomy publik bersama: nama/slug term tetap publik dan
+harus bersifat umum, bukan memuat data pengirim. Hitungan term mengecualikan
+usulan. Lampiran WordPress biasa tidak otomatis privat; penyimpanan aman belum
+diimplementasikan. Form, meta, dan alur kurasi masih direncanakan.
 
 ## 8. Peran & Kapabilitas
 
@@ -123,6 +130,6 @@ Hanya Editor/Administrator yang bisa membaca. Tidak pernah tampil publik.
 kasus ←(eh_kasus_sumber)— post (artikel)
 kasus ←(eh_kasus_terkait)— media-edukasi
 kasus ←(eh_kasus_terkait)— kasus lain
-bidang_hukum — kasus, post
+bidang_hukum — kasus, post, usulan-kasus
 usulan-kasus →(kurasi)→ kasus baru
 ```

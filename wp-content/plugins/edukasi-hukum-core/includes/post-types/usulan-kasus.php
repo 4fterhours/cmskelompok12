@@ -49,9 +49,45 @@ function eh_core_register_usulan_kasus() {
 			'has_archive'         => false,
 			'menu_icon'           => 'dashicons-email-alt',
 			'menu_position'       => 8,
-			'capability_type'     => 'post',
+			'capability_type'     => array( 'eh_usulan', 'eh_usulan_items' ),
 			'map_meta_cap'        => true,
 		)
 	);
 }
 add_action( 'init', 'eh_core_register_usulan_kasus' );
+
+/**
+ * Require the dedicated capability for every read, including published items.
+ *
+ * @param string[] $caps Required primitive capabilities.
+ * @param string   $cap Requested capability.
+ * @param int      $user_id User ID.
+ * @param array    $args Capability arguments.
+ * @return string[]
+ */
+function eh_core_protect_usulan_read( $caps, $cap, $user_id, $args ) {
+	if ( 'read_post' === $cap && ! empty( $args[0] ) ) {
+		$post = get_post( $args[0] );
+		if ( $post && 'usulan-kasus' === $post->post_type ) {
+			return array( 'edit_eh_usulan_items' );
+		}
+	}
+	return $caps;
+}
+add_filter( 'map_meta_cap', 'eh_core_protect_usulan_read', 10, 4 );
+
+/**
+ * Block REST access regardless of post status or controller read shortcuts.
+ *
+ * @param mixed           $result Existing dispatch result.
+ * @param WP_REST_Server  $server REST server.
+ * @param WP_REST_Request $request Request being dispatched.
+ * @return mixed
+ */
+function eh_core_protect_usulan_rest( $result, $server, $request ) {
+	if ( preg_match( '#^/wp/v2/usulan-kasus(?:/|$)#', $request->get_route() ) && ! current_user_can( 'edit_eh_usulan_items' ) ) {
+		return new WP_Error( 'rest_forbidden', __( 'Anda tidak diizinkan mengakses usulan kasus.', 'edukasi-hukum-core' ), array( 'status' => rest_authorization_required_code() ) );
+	}
+	return $result;
+}
+add_filter( 'rest_pre_dispatch', 'eh_core_protect_usulan_rest', 10, 3 );

@@ -92,7 +92,7 @@ kasus, daftar pasal/rujukan.
   galeri foto lightbox, deskripsi, tautan ke kasus/artikel terkait.
 - Playlist/koleksi: pengelompokan media per topik/kampanye.
 
-**Konten utama:** konten CPT `media_edukasi` (lihat `docs/CONTENT_MODEL.md`).
+**Konten utama:** konten CPT `media-edukasi` (lihat `docs/CONTENT_MODEL.md`).
 
 **Kebutuhan aset:** thumbnail video/foto, poster infografis, ikon jenis media.
 
@@ -103,14 +103,13 @@ kasus, daftar pasal/rujukan.
 **Tujuan:** ruang partisipasi — diskusi publik, jadwal kegiatan, polling.
 
 **Subfitur:**
-- **Diskusi:** forum/daftar topik diskusi. Mekanisme: komentar native vs plugin
-  forum — **TBD** (lihat `docs/TECHNICAL_ARCHITECTURE.md` § Integrasi Fitur).
+- **Diskusi:** forum/daftar topik diskusi. Mekanisme: komentar native
+  dengan moderasi (lihat `docs/TECHNICAL_ARCHITECTURE.md` § Integrasi Fitur).
   Aturan minimum: moderasi, tata tertib, tanpa doxxing.
 - **Agenda:** daftar kegiatan (seminar, kelas hukum, webinar) dari CPT `agenda`
   — kartu dengan tanggal, lokasi/online, status (akan datang/selesai), CTA
   daftar (link eksternal/form — TBD).
-- **Polling:** widget polling aktif + arsip hasil polling. Mekanisme: plugin
-  pihak ketiga vs custom — **TBD**.
+- **Polling:** widget polling aktif + arsip hasil polling. Mekanisme: custom di plugin, implementasi Fase 6.
 
 **Konten utama:** topik diskusi, kartu agenda, widget polling + hasil.
 
@@ -166,7 +165,7 @@ kasus, daftar pasal/rujukan.
 | Beranda | Front page statis + query | kasus, post, agenda, polling | navigasi |
 | Bedah Kasus | Arsip + single CPT | `kasus`, `bidang_hukum` | filter, komentar |
 | Belajar dari Kasus | Arsip + single post | `post`, `topik`, glosarium | komentar |
-| Media | Arsip + single CPT | `media_edukasi`, `jenis_media` | filter, share |
+| Media | Arsip + single CPT | `media-edukasi`, `jenis_media` | filter, share |
 | Diskusi & Agenda | Arsip + single CPT | `agenda`, diskusi (TBD), polling | daftar, vote, diskusi |
 | Kontak & Kirim Kasus | Halaman statis + form | `usulan-kasus` | kirim form |
 | Admin/CMS | wp-admin | semua | kelola konten |

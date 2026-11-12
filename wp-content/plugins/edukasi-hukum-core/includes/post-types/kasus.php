@@ -48,7 +48,7 @@ function eh_core_register_kasus() {
 			'has_archive'     => true,
 			'show_in_rest'    => true,
 			'rest_base'       => 'kasus',
-			'supports'        => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields', 'author' ),
+			'supports'        => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields', 'author', 'comments' ),
 			'rewrite'         => array(
 				'slug'       => 'kasus',
 				'with_front' => false,

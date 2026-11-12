@@ -9,7 +9,7 @@
 |---|---|---|---|
 | 0 | Persiapan & fondasi | — | ✅ (2 item tertunda — lihat detail fase) |
 | 1 | Keputusan tema & design system | 0 | ✅ (2026-11-12) |
-| 2 | Plugin kustom: CPT, taxonomy, content model | 1 | ☐ |
+| 2 | Plugin kustom: CPT, taxonomy, content model | 1 | 🔄 (registrasi tersedia; uji lokal & meta tertunda) |
 | 3 | Halaman inti: Beranda, Bedah Kasus, Belajar | 2 | 🔄 (Beranda: desain demo selesai di Fase 1) |
 | 4 | Media, Diskusi & Agenda | 3 | ☐ |
 | 5 | Kontak & Kirim Kasus + alur admin | 2 | ☐ |
@@ -74,17 +74,19 @@ pengguna, bukan kelalaian) ✓ · WP_DEBUG & bahasa ditunda (tercatat) ✓
 - ℹ️ Tema belum diaktifkan sesuai instruksi — preview via wp-admin
   (Tampilan → Tema → Preview) atau `?wp_theme_preview=edukasi-hukum` saat login.
 
-**Checklist selesai:** tema kustom aktif-arsip & terverifikasi, halaman
+**Checklist selesai:** tema kustom tersedia (belum aktif), halaman
 (Beranda) mengikuti design system, uji responsif lanjut di Fase 3, docs
 diperbarui.
 
 ## Fase 2 — Plugin Kustom: CPT, Taxonomy, Content Model
 
-- ☐ Buat plugin kustom (nama TBD, usulan `edukasi-hukum-core`).
-- ☐ Registrasi CPT: `kasus`, `media-edukasi`, `agenda`, `usulan-kasus` (private).
-- ☐ Registrasi taxonomy: `bidang_hukum`, `topik`, `jenis_media`, `status_kasus`.
+- ✅ File plugin `edukasi-hukum-core` tersedia; belum diuji aktif lokal.
+- 🔄 Registrasi CPT: `kasus`, `media-edukasi`, `agenda`, `usulan-kasus` (private).
+- 🔄 Registrasi taxonomy: `bidang_hukum`, `topik`, `jenis_media`, `status_kasus`.
 - ☐ Meta box/panel custom fields sesuai `CONTENT_MODEL.md`.
 - ☐ Uji: CPT muncul di admin, bisa simpan data, tidak ada PHP notice.
+- ☐ Uji privasi role/REST, rewrite dan komentar di `LOCAL_TEST_CHECKLIST.md`.
+- ℹ️ Perbaikan plugin tersedia di kode; belum diverifikasi runtime.
 
 **Checklist selesai:** semua CPT/taxonomy terdaftar dan teruji; docs diperbarui
 jika ada penyimpangan.
@@ -115,7 +117,7 @@ uji manual tanpa warning; responsif lulus.
 
 - ☐ Template arsip + single `media-edukasi` (tab jenis, embed video/lightbox).
 - ☐ Template arsip + single `agenda` (status mendatang/selesai).
-- ☐ Halaman Diskusi (mekanisme sesuai keputusan TBD Fase 0) + tata tertib.
+- ☐ Halaman Diskusi (komentar native sesuai keputusan Fase 0) + tata tertib.
 - ☐ Moderasi komentar/diskusi di admin.
 
 **Checklist selesai:** media tampil per jenis; agenda urut tanggal; diskusi
@@ -124,7 +126,7 @@ termoderasi.
 ## Fase 5 — Kontak & Kirim Kasus + Alur Admin
 
 - ☐ Form kontak + form Kirim Kasus (nonce, honeypot, validasi, sanitasi).
-- ☐ Simpan usulan sebagai `usulan-kasus` draft; notifikasi admin (mekanisme TBD).
+- ☐ Simpan usulan sebagai `usulan-kasus` draft; notifikasi admin (mekanisme implementasi TBD).
 - ☐ Alur kurasi admin: usulan → review → terbit sebagai `kasus`.
 - ☐ Halaman FAQ + disclaimer privasi.
 - ☐ Peran pengguna dikonfigurasi (Editor, Contributor).
@@ -134,7 +136,7 @@ dikurasi hingga terbit.
 
 ## Fase 6 — Polling & Interaksi
 
-- ☐ Implementasi polling sesuai keputusan TBD (plugin vs custom).
+- ☐ Implementasi polling custom sesuai keputusan Fase 0.
 - ☐ Widget polling di Beranda + halaman Diskusi & Agenda + arsip hasil.
 - ☐ Anti double-vote (cookie/user).
 

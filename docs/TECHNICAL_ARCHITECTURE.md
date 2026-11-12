@@ -23,24 +23,9 @@
 
 - **Tema aktif saat ini:** Variations (block theme FSE, v4.4.1, pihak ketiga —
   Tyler Moore). **Dilarang mengedit** tema ini.
-- **Rencana pengembangan:** tema kustom baru khusus platform. Dua opsi:
-  1. **Child theme dari Variations** — cepat, tapi mewarisi gaya tema pihak ketiga.
-  2. **Tema kustom baru dari nol** (block theme atau classic) — kontrol penuh
-     atas design system.
-  **Keputusan: TBD** — disepakati di Fase 1 roadmap.
-- Nama tema kustom: **TBD** (disepakati saat Fase 1). Text domain mengikuti nama tema.
-- Struktur tema (usulan, disesuaikan setelah keputusan opsi):
-  ```
-  wp-content/themes/<tema-kustom>/
-  ├── style.css
-  ├── theme.json          (jika block theme)
-  ├── functions.php
-  ├── inc/                (setup, enqueue, cpt, taxonomies, meta)
-  ├── templates/ atau *.php
-  ├── parts/  patterns/   (jika block theme)
-  ├── assets/css/  assets/js/  assets/img/
-  └── screenshot.png
-  ```
+- **Keputusan Fase 1:** tema kustom baru block theme FSE `edukasi-hukum`
+  (text domain sama) dibuat; belum diaktifkan. Variations tetap tema aktif
+  menurut handoff; verifikasi kondisi instalasi lokal sebelum pengujian.
 
 ## 3. Plugin
 
@@ -50,7 +35,8 @@
 | Akismet | Nonaktif | Kandidat anti-spam komentar (aktifkan saat implementasi, dengan persetujuan) |
 | Hello Dolly | Nonaktif | Tidak dipakai; kandidat dihapus (dengan persetujuan) |
 
-**Plugin kustom baru (dibuat sendiri):** nama **TBD**, usulan slug `edukasi-hukum-core`.
+**Plugin kustom:** `edukasi-hukum-core` tersedia di repository; tidak diaktifkan
+dalam sesi ini. Fase 2 masih berjalan dan perlu uji lokal.
 Tanggung jawab: registrasi CPT & taxonomy, meta box, form usulan kasus, shortcode
 widget (polling/agenda), dan logika yang tidak boleh hilang saat ganti tema.
 Prinsip: **logika data di plugin, presentasi di tema.**
@@ -85,13 +71,28 @@ Ringkasan (detail field: `docs/CONTENT_MODEL.md`):
 
 | Taxonomy | Berlaku untuk | Hierarkis |
 |---|---|---|
-| `bidang_hukum` | kasus, post | ya |
+| `bidang_hukum` | kasus, post, usulan-kasus | ya |
 | `topik` | post | ya |
 | `jenis_media` | media-edukasi | tidak |
 | `status_kasus` | kasus | tidak |
 
-Registrasi via plugin kustom, prefix fungsi `eh_`, rewrite slug disesuaikan
-dengan permalink yang ada.
+Registrasi via plugin kustom, prefix `eh_core_`. Semua taxonomy menggunakan
+`with_front = false`: `bidang-hukum`, `topik`, `jenis-media`, `status-kasus`;
+CPT publik memakai `/kasus/`, `/media-edukasi/`, `/agenda/`, relatif terhadap
+URL instalasi (`/cms/` lokal), tanpa awalan permalink `/blog/`. Usulan tidak
+memiliki rewrite publik. Slug dapat berbenturan dengan halaman demo; data lokal
+belum diperiksa dan uji konflik wajib dilakukan tanpa menghapus konten.
+
+Saat aktivasi WordPress menambahkan capability `eh_usulan_items` khusus kepada
+Administrator dan Editor dan melakukan flush rewrite; deaktivasi melepas
+registrasi dari memori sebelum flush. Capabilities dan konten tetap tersimpan
+setelah deaktivasi; aktivasi/deaktivasi mengubah opsi WordPress dan rewrite,
+sehingga lakukan hanya dengan persetujuan serta backup. Akses baca item dan
+route REST usulan memerlukan `edit_eh_usulan_items`; capability terpisah juga
+melindungi CRUD admin. Role/capability kustom yang diberi hak ini atau plugin
+lain dapat memengaruhi privasi dan harus diaudit. Taxonomy bidang hukum bersifat
+publik; hanya gunakan nama term umum. Hitungan term hanya menghitung `post` dan
+`kasus` terbit, bukan usulan. Lampiran media standar tidak otomatis privat.
 
 ## 6. Aset & Performa
 
