@@ -19,8 +19,21 @@
 | Fase | Status |
 |---|---|
 | 0 — Persiapan & fondasi | ✅ SELESAI (2 item tertunda, lihat riwayat) |
-| 1 — Tema & design system | ☐ berikutnya |
-| 2–8 | ☐ |
+| 1 — Tema & design system | ✅ SELESAI (tema `edukasi-hukum` dibuat, TIDAK diaktifkan) |
+| 2 — Plugin kustom: CPT & content model | ☐ berikutnya |
+| 3 — Halaman inti | 🔄 Beranda (desain demo) selesai lebih awal di Fase 1 |
+| 4–8 | ☐ |
+
+## Konteks Kunci Sesi Terakhir (baca riwayat di bawah untuk detail)
+
+- Tema `edukasi-hukum` (block theme FSE) lengkap: 7 template, 2 parts,
+  10 pattern Beranda, theme.json v3 valid, komponen `.eh-*` di CSS.
+- Tema **belum diaktifkan** (instruksi pengguna). Variations tetap aktif.
+- Preview: login wp-admin → Tampilan → Tema → Preview, atau
+  `http://localhost/cms/?wp_theme_preview=edukasi-hukum` saat login.
+- Beranda memakai konten demo fiktif ber-label "Contoh" — diganti query
+  dinamis setelah CPT (Fase 2) & konten nyata.
+- Link internal via `home_url()` (pattern PHP) — aman di subdirektori `/cms/`.
 
 ## Keputusan Teknis Terkunci (jangan dibantah tanpa persetujuan pengguna)
 
@@ -47,6 +60,53 @@
 - [ ] Perbaikan catatan audit minor A1–A3 (tercatat di roadmap).
 
 ## Riwayat Sesi
+
+### Sesi 2026-11-12 (3) — Fase 1: Tema edukasi-hukum + Beranda ✅
+
+- **Fase aktif:** Fase 1 selesai; Fase 2 (plugin kustom CPT) berikutnya.
+- **Selesai (terverifikasi):**
+  - Tema block theme `edukasi-hukum` dibuat di `wp-content/themes/edukasi-hukum/`
+    (22 file + screenshot.png 117 KB, commit `69a700f`): `style.css`,
+    `theme.json` (v3 — 12 token warna, serif Georgia heading + system body,
+    spacing 4–96px, contentSize 720/wideSize 1200), `functions.php`
+    (enqueue + pattern category), 7 template, 2 parts, 10 pattern Beranda
+    (hero/kasus-terbaru/kasus-trending/kasus-pilihan/kategori/belajar/media/cta
+    + header-bar/footer-columns), `assets/css/eh-styles.css` (komponen `.eh-*`).
+  - Beranda: 9 bagian sesuai SITE_BLUEPRINT §1, konten demo fiktif ber-label
+    "Contoh" (tanpa kasus/nomor perkara palsu-realistis).
+  - Link internal via `esc_url(home_url())` — perbaikan atas temuan link
+    root-relative yang rusak di subdirektori `/cms/`.
+  - Verifikasi saya (bukan klaim agent): `php -l` 11/11 OK; `theme.json`
+    JSON OK + `WP_Theme_JSON` parse OK; tema dikenali WordPress (block theme,
+    tanpa error, via wp-load read-only); `parse_blocks` semua
+    template/pattern valid; render test in-process **17/17 check OK**
+    (header, 8 section, footer, index fallback); situs utama Variations HTTP
+    200; tidak ada referensi eksternal/script; `href="/` literal = 0.
+- **Belum selesai:** tema TIDAK diaktifkan (instruksi pengguna); uji visual
+  manual 375/768/1280px menunggu preview login (sudah dicoba anonim —
+  `?wp_theme_preview=` butuh cap switch_themes, wajar); komponen agenda/form/
+  polling/breadcrumb menyusul Fase 3+.
+- **Keputusan teknis baru:** palet & font final terkunci (navy/gold/paper +
+  serif Georgia stack, zero-dependency); breakpoint implementasi 640/1024px;
+  pattern PHP dipakai untuk header/footer agar link dinamis; demo content
+  ber-label "Contoh".
+- **File berubah:** tema (22 file baru + screenshot) + `docs/DESIGN_SYSTEM.md`
+  (palet/font/komponen terkunci) + `docs/DEVELOPMENT_ROADMAP.md` (Fase 1 ✅,
+  Fase 3 🔄) + file ini. Commit: `69a700f` (+ commit handoff).
+- **Pengujian:** lihat verifikasi di atas; semua read-only terhadap DB
+  (wp-load bootstrap + filter in-process, tanpa DML).
+- **Masalah terbuka:** `?wp_theme_preview=edukasi-hukum` hanya berfungsi saat
+  login (cap switch_themes) — beri tahu pengguna cara preview; logo masih
+  wordmark teks (aset brand TBD).
+- **Langkah berikutnya (Fase 2):**
+  1. Buat plugin kustom `edukasi-hukum-core` (nama final perlu konfirmasi
+     pengguna) di `wp-content/plugins/edukasi-hukum-core/`.
+  2. Registrasi CPT: `kasus`, `media-edukasi`, `agenda`, `usulan-kasus`
+     (private) + taxonomy: `bidang_hukum`, `topik`, `jenis_media`,
+     `status_kasus` sesuai CONTENT_MODEL.
+  3. Verifikasi: CPT muncul di admin, `php -l`, flush rewrite via permalink
+     settings (tanpa DML).
+  4. Akhiri sesi dengan `/handoff`.
 
 ### Sesi 2026-11-12 (2) — Fase 0: Persiapan & Fondasi ✅
 
