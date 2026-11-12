@@ -1362,3 +1362,121 @@ body.admin-bar header.wp-block-template-part {
 		animation-duration: 0.01ms;
 	}
 }
+
+/* Halaman presentasi: perluasan komponen editorial yang sudah ada. */
+.eh-public-page .eh-public-section {
+	padding-top: 48px;
+	padding-bottom: 48px;
+}
+
+.eh-section-intro {
+	max-width: 72ch;
+	margin: 0 0 24px;
+	color: var(--eh-ink-muted);
+}
+
+.eh-topic-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.eh-topic-links a {
+	padding: 8px 16px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-pill);
+	background: var(--eh-surface);
+	color: var(--eh-navy);
+	font-weight: 600;
+}
+
+.eh-case-detail {
+	height: auto;
+	max-width: 720px;
+	margin-inline: auto;
+}
+
+.eh-case-step {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr);
+	gap: 8px 16px;
+	padding: 24px 0;
+	border-top: 1px solid var(--eh-line);
+}
+
+.eh-case-step .eh-num {
+	grid-row: span 2;
+	font-size: 32px;
+}
+
+.eh-case-step > * {
+	margin: 0;
+}
+
+.eh-notice {
+	padding: 16px;
+	border-left: 3px solid var(--eh-gold);
+	background: var(--eh-gold-light);
+	color: var(--eh-navy);
+}
+
+.eh-demo-fields {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+}
+
+.eh-demo-fields legend,
+.eh-demo-fields label {
+	font-weight: 700;
+	color: var(--eh-ink);
+}
+
+.eh-demo-fields input:not([type="checkbox"]),
+.eh-demo-fields select,
+.eh-demo-fields textarea {
+	box-sizing: border-box;
+	width: 100%;
+	margin-bottom: 8px;
+	padding: 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-paper);
+	color: var(--eh-ink-muted);
+	font: inherit;
+}
+
+.eh-demo-fields button {
+	justify-self: start;
+	padding: 12px 24px;
+	border: 0;
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-navy);
+	color: var(--eh-surface);
+	font: inherit;
+	opacity: 0.7;
+}
+
+.eh-demo-fields .eh-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-weight: 400;
+}
+
+@media (max-width: 640px) {
+	.eh-public-page .eh-public-section {
+		padding-top: 32px;
+		padding-bottom: 32px;
+	}
+
+	.eh-case-step {
+		grid-template-columns: 40px minmax(0, 1fr);
+	}
+}
+
+.eh-public-page [id] {
+	scroll-margin-top: 160px;
+}

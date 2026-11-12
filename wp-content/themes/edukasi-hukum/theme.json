@@ -399,5 +399,42 @@
 			"title": "Footer",
 			"area": "footer"
 		}
+	],
+	"customTemplates": [
+		{
+			"name": "page-bedah-kasus",
+			"title": "Presentasi — Bedah Kasus",
+			"postTypes": [
+				"page"
+			]
+		},
+		{
+			"name": "page-belajar-dari-kasus",
+			"title": "Presentasi — Belajar dari Kasus",
+			"postTypes": [
+				"page"
+			]
+		},
+		{
+			"name": "page-media",
+			"title": "Presentasi — Media",
+			"postTypes": [
+				"page"
+			]
+		},
+		{
+			"name": "page-diskusi-agenda",
+			"title": "Presentasi — Diskusi dan Agenda",
+			"postTypes": [
+				"page"
+			]
+		},
+		{
+			"name": "page-kontak-kirim-kasus",
+			"title": "Presentasi — Kontak dan Kirim Kasus",
+			"postTypes": [
+				"page"
+			]
+		}
 	]
 }
