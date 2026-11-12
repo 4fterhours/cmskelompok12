@@ -1,0 +1,1364 @@
+/*
+ * Edukasi Hukum — gaya tema front end & editor.
+ * Editorial: serif di judul, aksen emas, kartu tenang. Tanpa dependensi eksternal.
+ * Struktur: tokens, dasar, header/nav, section, kartu, komponen, footer, responsif.
+ */
+
+/* ------------------------------------------------------------------
+ * 1. Tokens
+ * ------------------------------------------------------------------ */
+:root {
+	--eh-navy: var(--wp--preset--color--navy-primary, #142B4C);
+	--eh-navy-light: var(--wp--preset--color--navy-light, #2A4A7B);
+	--eh-gold: var(--wp--preset--color--gold, #C8963E);
+	--eh-gold-light: var(--wp--preset--color--gold-light, #F5EAD3);
+	--eh-paper: var(--wp--preset--color--paper, #FAF8F4);
+	--eh-surface: var(--wp--preset--color--surface, #FFFFFF);
+	--eh-ink: var(--wp--preset--color--ink, #1E2A38);
+	--eh-ink-muted: var(--wp--preset--color--ink-muted, #5D6873);
+	--eh-line: var(--wp--preset--color--line, #E5E1D8);
+	--eh-success: var(--wp--preset--color--success, #2F7D4F);
+	--eh-warning: var(--wp--preset--color--warning, #C77E1E);
+	--eh-danger: var(--wp--preset--color--danger, #B3261E);
+	--eh-serif: Georgia, Cambria, "Times New Roman", serif;
+	--eh-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+	--eh-radius-card: 8px;
+	--eh-radius-button: 6px;
+	--eh-radius-pill: 999px;
+	--eh-shadow-card: 0 2px 8px rgba(20, 43, 76, 0.08);
+	--eh-shadow-lift: 0 18px 38px rgba(20, 43, 76, 0.14);
+	--eh-ease: 180ms ease-out;
+}
+
+/* ------------------------------------------------------------------
+ * 2. Dasar & aksesibilitas
+ * ------------------------------------------------------------------ */
+body {
+	background-color: var(--eh-paper);
+	color: var(--eh-ink);
+	font-family: var(--eh-sans);
+	line-height: 1.7;
+}
+
+::selection {
+	background-color: var(--eh-gold-light);
+	color: var(--eh-navy);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+	outline: 3px solid var(--eh-gold);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+.wp-block-button__link:focus-visible {
+	outline: 3px solid var(--eh-gold);
+	outline-offset: 2px;
+}
+
+/* Skip link: tersembunyi sampai difokus, tanpa JavaScript. */
+.eh-skip {
+	position: absolute;
+	left: -9999px;
+	top: auto;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+}
+
+.eh-skip:focus-within {
+	left: 16px;
+	top: 12px;
+	width: auto;
+	height: auto;
+	overflow: visible;
+	z-index: 1001;
+}
+
+.eh-skip a {
+	display: block;
+	padding: 12px 20px;
+	background-color: var(--eh-navy);
+	color: var(--eh-surface);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	border-radius: 0 0 var(--eh-radius-button) 0;
+}
+
+/* ------------------------------------------------------------------
+ * 3. Header & navigasi
+ * ------------------------------------------------------------------ */
+.eh-header {
+	background-color: var(--eh-surface);
+	border-bottom: 1px solid var(--eh-line);
+}
+
+/* Wrapper template-part adalah elemen sticky agar header tetap menempel. */
+header.wp-block-template-part {
+	position: sticky;
+	top: 0;
+	z-index: 90;
+}
+
+body.admin-bar header.wp-block-template-part {
+	top: 32px;
+}
+
+#eh-main {
+	scroll-margin-top: 88px;
+}
+
+.eh-header-inner {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: space-between;
+	max-width: 1200px;
+	margin-inline: auto;
+	padding: 12px 24px;
+	min-height: 72px;
+	gap: 16px 32px;
+}
+
+.eh-logo {
+	margin: 0;
+	flex: 0 0 auto;
+	line-height: 1;
+}
+
+.eh-logo a {
+	font-family: var(--eh-serif);
+	font-size: 24px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	color: var(--eh-navy);
+	text-decoration: none;
+	line-height: 1;
+}
+
+.eh-logo__accent {
+	color: var(--eh-gold);
+}
+
+.eh-nav {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	margin-left: auto;
+	flex: 1 1 auto;
+}
+
+.eh-nav .wp-block-navigation__container {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 24px;
+}
+
+.eh-nav .wp-block-navigation-item__content {
+	padding: 6px 0;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	color: var(--eh-navy);
+	text-decoration: none;
+	border-bottom: 2px solid transparent;
+	transition: color var(--eh-ease), border-color var(--eh-ease);
+}
+
+.eh-nav .wp-block-navigation-item__content:hover,
+.eh-nav .wp-block-navigation-item__content:focus-visible {
+	color: var(--eh-navy-light);
+	border-bottom-color: var(--eh-gold);
+}
+
+.eh-header-cta {
+	flex: 0 0 auto;
+	margin: 0;
+}
+
+.eh-header-cta .wp-block-button__link {
+	padding: 10px 18px;
+	font-size: 14px;
+	border-radius: var(--eh-radius-button);
+}
+
+/* ------------------------------------------------------------------
+ * 4. Section & heading editorial
+ * ------------------------------------------------------------------ */
+.eh-section {
+	padding: 80px 24px;
+}
+
+.eh-section--hero {
+	padding-top: 32px;
+	padding-bottom: 48px;
+}
+
+.eh-section--cta {
+	padding-top: 48px;
+}
+
+.eh-section-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-end;
+	border-top: 3px solid var(--eh-gold);
+	padding-top: 20px;
+	margin-bottom: 32px;
+	gap: 8px 24px;
+}
+
+.eh-section-title {
+	margin: 0;
+	font-size: 32px;
+	line-height: 1.25;
+}
+
+.eh-section-link {
+	margin: 0;
+}
+
+.eh-section-link a {
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--eh-navy);
+	text-decoration: none;
+	border-bottom: 1px solid var(--eh-gold);
+	padding-bottom: 2px;
+	transition: color var(--eh-ease);
+}
+
+.eh-section-link a:hover {
+	color: var(--eh-navy-light);
+}
+
+.eh-section-action {
+	margin-top: 32px;
+}
+
+/* Angka editorial besar berwarna emas. */
+.eh-num {
+	margin: 0;
+	font-family: var(--eh-serif);
+	font-size: 40px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	color: var(--eh-gold);
+}
+
+/* Label kecil di panel gelap. */
+.eh-panel-kicker {
+	margin: 0 0 8px;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--eh-gold-light);
+}
+
+.eh-panel-title {
+	margin: 0 0 8px;
+	font-family: var(--eh-serif);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--eh-surface);
+}
+
+/* Penanda konten demo. */
+.eh-demo {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: var(--eh-radius-pill);
+	background-color: var(--eh-gold-light);
+	color: var(--eh-navy);
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------
+ * 5. Grid & kartu
+ * ------------------------------------------------------------------ */
+.eh-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+	align-items: stretch;
+	margin: 0;
+}
+
+.eh-card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	height: 100%;
+	padding: 24px;
+	position: relative;
+	background-color: var(--eh-surface);
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-card);
+	box-shadow: 0 1px 2px rgba(20, 43, 76, 0.06);
+	transition: transform var(--eh-ease), box-shadow var(--eh-ease), border-color var(--eh-ease);
+}
+
+.eh-card:hover {
+	transform: translateY(-3px);
+	box-shadow: var(--eh-shadow-lift);
+	border-color: #d8d1c2;
+}
+
+/* Jarak antaranak kartu diatur oleh gap flex, bukan margin alur blok. */
+.eh-card > * {
+	margin-block-start: 0;
+	margin-block-end: 0;
+}
+
+.eh-card-title,
+.eh-card .wp-block-post-title {
+	margin: 0;
+	font-family: var(--eh-serif);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+
+.eh-card-title a,
+.eh-card .wp-block-post-title a {
+	color: var(--eh-navy);
+	text-decoration: none;
+	transition: color var(--eh-ease);
+}
+
+.eh-card-title a:hover,
+.eh-card .wp-block-post-title a:hover {
+	color: var(--eh-navy-light);
+	text-decoration: underline;
+	text-decoration-color: var(--eh-gold);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+.eh-card-title--feature {
+	font-size: 24px;
+}
+
+.eh-card-excerpt {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.65;
+	color: var(--eh-ink-muted);
+}
+
+.eh-meta {
+	margin: 0;
+	font-size: 14px;
+	letter-spacing: 0.02em;
+	color: var(--eh-ink-muted);
+}
+
+.eh-card-link {
+	margin: 0;
+	margin-top: auto;
+}
+
+.eh-card-link a {
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	color: var(--eh-navy);
+	text-decoration: none;
+	border-bottom: 1px solid var(--eh-gold);
+	padding-bottom: 2px;
+	transition: color var(--eh-ease);
+}
+
+.eh-card-link a:hover {
+	color: var(--eh-navy-light);
+}
+
+/* Badge bidang hukum: pill dengan tint emas. */
+.eh-badge {
+	display: inline-flex;
+	align-self: flex-start;
+	align-items: center;
+	margin: 0;
+	padding: 4px 10px;
+	border: 1px solid rgba(200, 150, 62, 0.35);
+	border-radius: var(--eh-radius-pill);
+	background-color: var(--eh-gold-light);
+	color: var(--eh-navy);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/* Baris alur cerita (ciri storytelling). */
+.eh-storyline {
+	margin-top: auto;
+	padding-top: 12px;
+	border-top: 1px dashed var(--eh-line);
+	font-size: 14px;
+	line-height: 1.5;
+	letter-spacing: 0.01em;
+	color: var(--eh-ink-muted);
+}
+
+/* Area visual 16:9 tanpa gambar. */
+.eh-media-card {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	width: 100%;
+	margin: 0;
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-start;
+	padding: 12px;
+	overflow: hidden;
+	border-radius: 6px;
+	background: linear-gradient(140deg, var(--eh-navy-light) 0%, var(--eh-navy) 100%);
+}
+
+.eh-media-card::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-image:
+		linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+	background-size: 32px 32px;
+	opacity: 0.7;
+	pointer-events: none;
+}
+
+.eh-media-card::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 38px;
+	height: 46px;
+	border: 2px solid rgba(245, 234, 211, 0.8);
+	border-radius: 3px;
+	background: repeating-linear-gradient(
+		to bottom,
+		transparent 0 9px,
+		rgba(245, 234, 211, 0.55) 9px 11px
+	);
+	pointer-events: none;
+}
+
+.eh-media-card--video::after {
+	width: 0;
+	height: 0;
+	border: none;
+	border-radius: 0;
+	border-top: 11px solid transparent;
+	border-bottom: 11px solid transparent;
+	border-left: 18px solid var(--eh-gold-light);
+	margin-left: 4px;
+}
+
+.eh-media-card--chart::after {
+	width: 10px;
+	height: 18px;
+	border: none;
+	border-radius: 0;
+	background-color: rgba(245, 234, 211, 0.85);
+	box-shadow:
+		16px -10px 0 rgba(245, 234, 211, 0.85),
+		32px -22px 0 rgba(200, 150, 62, 0.9);
+}
+
+.eh-media-card-label {
+	position: relative;
+	z-index: 1;
+	margin: 0;
+	padding: 2px 8px;
+	border-radius: 4px;
+	background-color: rgba(20, 43, 76, 0.55);
+	color: var(--eh-surface);
+	font-size: 14px;
+	letter-spacing: 0.04em;
+}
+
+.eh-card--feature .eh-media-card {
+	aspect-ratio: 21 / 9;
+}
+
+/* Kartu unggulan: 2 kolom di desktop. */
+.eh-grid--pilihan {
+	grid-template-columns: 2fr 1fr;
+}
+
+.eh-card--feature {
+	grid-row: span 2;
+}
+
+/* Grid bidang hukum: angka lebih ringkas. */
+.eh-grid--kategori {
+	gap: 20px;
+}
+
+.eh-grid--kategori .eh-card {
+	gap: 10px;
+}
+
+.eh-grid--kategori .eh-num {
+	font-size: 32px;
+}
+
+/* ------------------------------------------------------------------
+ * 6. Komponen khusus
+ * ------------------------------------------------------------------ */
+
+/* Hero */
+.eh-hero {
+	position: relative;
+	overflow: hidden;
+	padding: clamp(32px, 5vw, 64px);
+	border-radius: var(--eh-radius-card);
+	background: linear-gradient(135deg, #142B4C 0%, #23426F 55%, #2A4A7B 100%);
+	color: var(--eh-surface);
+}
+
+.eh-hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(circle at 85% 12%, rgba(200, 150, 62, 0.22), transparent 45%),
+		radial-gradient(circle at 8% 100%, rgba(255, 255, 255, 0.06), transparent 40%);
+	pointer-events: none;
+}
+
+.eh-hero::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 48px;
+	width: 3px;
+	height: 96px;
+	background-color: var(--eh-gold);
+	pointer-events: none;
+}
+
+.eh-hero > * {
+	position: relative;
+	z-index: 1;
+}
+
+.eh-hero-cols {
+	gap: 48px;
+}
+
+.eh-hero-title {
+	margin: 0 0 20px;
+	color: var(--eh-surface);
+	font-size: 48px;
+	line-height: 1.15;
+	letter-spacing: -0.025em;
+	text-wrap: balance;
+}
+
+.eh-hero-kicker {
+	margin: 0 0 20px;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--eh-gold-light);
+}
+
+.eh-hero-lead {
+	margin: 0 0 32px;
+	max-width: 52ch;
+	font-size: 18px;
+	color: rgba(255, 255, 255, 0.82);
+}
+
+.eh-hero-cta {
+	margin: 0 0 28px;
+	gap: 12px;
+}
+
+.eh-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 14px;
+	color: rgba(255, 255, 255, 0.6);
+}
+
+.eh-chips a {
+	display: inline-block;
+	padding: 4px 10px;
+	border: 1px solid rgba(245, 234, 211, 0.4);
+	border-radius: var(--eh-radius-pill);
+	color: var(--eh-gold-light);
+	text-decoration: none;
+	line-height: 1.3;
+	transition: background-color var(--eh-ease), color var(--eh-ease), border-color var(--eh-ease);
+}
+
+.eh-chips a:hover,
+.eh-chips a:focus-visible {
+	background-color: var(--eh-gold);
+	border-color: var(--eh-gold);
+	color: var(--eh-navy);
+}
+
+.eh-hero-panel {
+	padding: 28px;
+	border: 1px solid rgba(245, 234, 211, 0.22);
+	border-left: 3px solid var(--eh-gold);
+	border-radius: var(--eh-radius-card);
+	background-color: rgba(255, 255, 255, 0.07);
+}
+
+.eh-stat {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+	margin: 0;
+	padding: 16px 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.eh-stat:last-of-type {
+	border-bottom: 0;
+	padding-bottom: 4px;
+}
+
+.eh-stat .eh-num {
+	flex: 0 0 auto;
+	color: var(--eh-gold-light);
+}
+
+.eh-stat-label {
+	font-size: 14px;
+	line-height: 1.4;
+	color: rgba(255, 255, 255, 0.8);
+}
+
+.eh-hero-note {
+	margin: 12px 0 0;
+	font-size: 14px;
+	color: rgba(255, 255, 255, 0.55);
+}
+
+/* Tombol kustom tanpa pemaksaan prioritas. */
+.eh-btn--gold .wp-block-button__link {
+	background-color: var(--eh-gold);
+	color: var(--eh-navy);
+	border: 1px solid var(--eh-gold);
+}
+
+.eh-btn--gold .wp-block-button__link:hover,
+.eh-btn--gold .wp-block-button__link:focus-visible {
+	background-color: var(--eh-gold-light);
+	border-color: var(--eh-gold-light);
+	color: var(--eh-navy);
+}
+
+.eh-btn--outline .wp-block-button__link {
+	background-color: transparent;
+	color: var(--eh-surface);
+	border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.eh-btn--outline .wp-block-button__link:hover,
+.eh-btn--outline .wp-block-button__link:focus-visible {
+	background-color: rgba(255, 255, 255, 0.1);
+	color: var(--eh-surface);
+	border-color: var(--eh-gold);
+}
+
+.wp-block-button.is-style-outline .wp-block-button__link {
+	background-color: transparent;
+	color: var(--eh-navy);
+	border: 1px solid var(--eh-navy);
+}
+
+.wp-block-button.is-style-outline .wp-block-button__link:hover,
+.wp-block-button.is-style-outline .wp-block-button__link:focus-visible {
+	background-color: var(--eh-navy);
+	color: var(--eh-surface);
+	border-color: var(--eh-navy);
+}
+
+.wp-block-button__link {
+	transition: background-color var(--eh-ease), color var(--eh-ease), border-color var(--eh-ease), transform var(--eh-ease);
+}
+
+.wp-block-button__link:hover {
+	transform: translateY(-1px);
+}
+
+/* Daftar "Sedang Dibahas" */
+.eh-trending {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+}
+
+.eh-trend-item {
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr) auto;
+	gap: 20px;
+	align-items: center;
+	padding: 20px 0;
+	border-bottom: 1px solid var(--eh-line);
+}
+
+.eh-trend-item:first-child {
+	padding-top: 0;
+}
+
+.eh-trend-item:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.eh-trend-main {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+.eh-trend-title {
+	margin: 0;
+	font-size: 20px;
+}
+
+.eh-trend-title a {
+	color: var(--eh-navy);
+	text-decoration: none;
+	transition: color var(--eh-ease);
+}
+
+.eh-trend-title a:hover {
+	color: var(--eh-navy-light);
+	text-decoration: underline;
+	text-decoration-color: var(--eh-gold);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+.eh-trend-comments {
+	margin: 0;
+	font-size: 14px;
+	color: var(--eh-ink-muted);
+	text-align: right;
+}
+
+/* Media edukasi */
+.eh-media-layout {
+	gap: 24px;
+	align-items: stretch;
+}
+
+.eh-media-layout .wp-block-column {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.eh-media-layout .eh-card {
+	flex: 1 1 auto;
+}
+
+.eh-media-layout .eh-media-card--chart {
+	aspect-ratio: 16 / 7;
+}
+
+/* CTA */
+.eh-cta-layout {
+	gap: 24px;
+	align-items: stretch;
+}
+
+.eh-cta-layout .wp-block-column {
+	display: flex;
+	flex-direction: column;
+}
+
+.eh-cta-layout .eh-card,
+.eh-cta-layout .eh-cta-navy {
+	flex: 1 1 auto;
+}
+
+.eh-cta-card .wp-block-heading {
+	margin: 0;
+}
+
+.eh-cta-navy {
+	position: relative;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 32px;
+	border-radius: var(--eh-radius-card);
+	background: linear-gradient(135deg, #142B4C 0%, #2A4A7B 100%);
+	color: var(--eh-surface);
+}
+
+.eh-cta-navy::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 3px;
+	background-color: var(--eh-gold);
+}
+
+.eh-cta-navy > * {
+	position: relative;
+}
+
+.eh-cta-navy .wp-block-heading {
+	margin: 0;
+	color: var(--eh-surface);
+	font-size: 32px;
+}
+
+.eh-cta-navy p {
+	margin: 0;
+	color: rgba(255, 255, 255, 0.8);
+}
+
+.eh-cta-navy .wp-block-buttons {
+	margin-top: auto;
+}
+
+/* Arsip / query */
+.eh-page {
+	padding: 48px 24px 96px;
+}
+
+.eh-single {
+	padding-top: 64px;
+}
+
+.eh-archive-title {
+	margin: 0 0 12px;
+	font-size: 40px;
+}
+
+.eh-archive-lead {
+	margin: 0 0 32px;
+	font-size: 18px;
+	color: var(--eh-ink-muted);
+}
+
+.eh-query-list {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.eh-query-list > li {
+	margin: 0;
+	list-style: none;
+}
+
+.eh-pagination {
+	margin-top: 48px;
+	padding-top: 24px;
+	border-top: 1px solid var(--eh-line);
+	gap: 12px;
+}
+
+.eh-pagination a {
+	text-decoration: none;
+	font-weight: 600;
+	color: var(--eh-navy);
+	padding: 6px 12px;
+	border-radius: var(--eh-radius-button);
+	transition: background-color var(--eh-ease), color var(--eh-ease);
+}
+
+.eh-pagination a:hover {
+	background-color: var(--eh-gold-light);
+	color: var(--eh-navy);
+}
+
+.eh-pagination .page-numbers.current {
+	background-color: var(--eh-navy);
+	color: var(--eh-surface);
+	padding: 6px 12px;
+	border-radius: var(--eh-radius-button);
+}
+
+/* Artikel tunggal & halaman */
+.eh-entry-title {
+	margin: 0 0 12px;
+	font-size: 40px;
+}
+
+.eh-entry-meta {
+	margin: 0 0 24px;
+	font-size: 14px;
+	letter-spacing: 0.02em;
+	color: var(--eh-ink-muted);
+}
+
+.eh-entry-rule {
+	border-color: var(--eh-line);
+	margin: 24px 0 48px;
+}
+
+.eh-reading {
+	font-size: 18px;
+	line-height: 1.8;
+}
+
+.eh-reading .wp-block-heading {
+	margin-block-start: 48px;
+	margin-block-end: 16px;
+}
+
+.eh-reading .wp-block-heading:first-child {
+	margin-block-start: 0;
+}
+
+.eh-reading blockquote,
+.eh-reading .wp-block-quote {
+	background-color: var(--eh-gold-light);
+	border-radius: 0 var(--eh-radius-button) var(--eh-radius-button) 0;
+}
+
+.eh-reading .wp-block-pullquote {
+	background-color: var(--eh-gold-light);
+	border-radius: var(--eh-radius-card);
+}
+
+.eh-reading .wp-block-search {
+	margin-block: 32px;
+}
+
+/* Pencarian & 404 */
+.eh-search .wp-block-search__inside-wrapper {
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background-color: var(--eh-surface);
+	overflow: hidden;
+}
+
+.eh-search .wp-block-search__input {
+	border: 0;
+	background-color: transparent;
+	padding: 12px 14px;
+	font-size: 16px;
+	color: var(--eh-ink);
+}
+
+.eh-search .wp-block-search__button {
+	border-radius: 0;
+	background-color: var(--eh-navy);
+	color: var(--eh-surface);
+	font-weight: 600;
+	padding: 12px 20px;
+	transition: background-color var(--eh-ease);
+}
+
+.eh-search .wp-block-search__button:hover {
+	background-color: var(--eh-navy-light);
+}
+
+.eh-error {
+	text-align: center;
+	padding-top: 96px;
+	padding-bottom: 128px;
+}
+
+.eh-error-code {
+	margin: 0;
+	font-family: var(--eh-serif);
+	font-size: 96px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.04em;
+	color: var(--eh-gold);
+}
+
+.eh-error-title {
+	margin: 8px 0 16px;
+	font-size: 32px;
+}
+
+.eh-error-text {
+	margin: 0 auto 32px;
+	max-width: 46ch;
+	color: var(--eh-ink-muted);
+}
+
+.eh-error .wp-block-buttons {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 32px;
+}
+
+.eh-error .wp-block-search {
+	margin: 0 auto;
+	max-width: 480px;
+}
+
+/* ------------------------------------------------------------------
+ * 7. Footer
+ * ------------------------------------------------------------------ */
+.eh-footer {
+	background-color: var(--eh-navy);
+	color: rgba(255, 255, 255, 0.72);
+	padding: 64px 0 32px;
+}
+
+.eh-footer-inner {
+	padding-inline: 24px;
+}
+
+.eh-footer-grid {
+	display: grid;
+	grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+	gap: 40px 32px;
+}
+
+.eh-footer-title {
+	margin: 0 0 12px;
+	font-family: var(--eh-serif);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--eh-surface);
+}
+
+.eh-footer-heading {
+	margin: 0 0 12px;
+	font-family: var(--eh-sans);
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--eh-gold-light);
+}
+
+.eh-footer p {
+	margin: 0 0 12px;
+	font-size: 14px;
+	line-height: 1.7;
+	color: rgba(255, 255, 255, 0.72);
+}
+
+.eh-footer-note {
+	color: rgba(255, 255, 255, 0.55);
+}
+
+.eh-footer a {
+	color: rgba(255, 255, 255, 0.82);
+	text-decoration: none;
+	transition: color var(--eh-ease);
+}
+
+.eh-footer a:hover,
+.eh-footer a:focus-visible {
+	color: var(--eh-gold-light);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eh-footer-list.wp-block-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.eh-footer-list li {
+	margin: 0;
+	font-size: 14px;
+}
+
+.eh-footer-disclaimer {
+	margin-top: 16px;
+	padding-left: 12px;
+	border-left: 2px solid var(--eh-gold);
+	color: var(--eh-gold-light);
+}
+
+.eh-footer-disclaimer strong {
+	color: var(--eh-gold-light);
+}
+
+.eh-footer-rule {
+	border-color: rgba(255, 255, 255, 0.16);
+	margin: 48px 0 24px;
+}
+
+.eh-footer-bottom {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 12px 24px;
+}
+
+.eh-footer-bottom p {
+	margin: 0;
+}
+
+.eh-footer-bottom strong {
+	color: var(--eh-gold-light);
+}
+
+/* ------------------------------------------------------------------
+ * 8. Responsif — breakpoint 1024 dan 640
+ * ------------------------------------------------------------------ */
+@media (max-width: 782px) {
+	body.admin-bar header.wp-block-template-part {
+		top: 46px;
+	}
+}
+
+@media (max-width: 1024px) {
+	.eh-header-inner {
+		flex-wrap: wrap;
+		gap: 8px 16px;
+	}
+
+	.eh-nav {
+		order: 3;
+		flex: 1 0 100%;
+		margin-left: 0;
+	}
+
+	.eh-nav .wp-block-navigation__container {
+		justify-content: flex-start;
+		flex-wrap: nowrap;
+		gap: 4px 20px;
+		overflow-x: auto;
+		padding-bottom: 4px;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: thin;
+	}
+
+	.eh-section {
+		padding: 64px 24px;
+	}
+
+	.eh-hero-title {
+		font-size: 40px;
+	}
+
+	.eh-hero-cols {
+		gap: 32px;
+	}
+
+	.eh-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.eh-query-list {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.eh-grid--pilihan {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.eh-card--feature {
+		grid-row: auto;
+		grid-column: span 2;
+	}
+
+	.eh-grid--kategori {
+		gap: 16px;
+	}
+
+	.eh-footer-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	#eh-main {
+		scroll-margin-top: 160px;
+	}
+
+	.eh-header-inner {
+		padding: 10px 16px;
+		min-height: 64px;
+	}
+
+	.eh-logo a {
+		font-size: 20px;
+	}
+
+	.eh-nav .wp-block-navigation__container {
+		flex-wrap: wrap;
+		overflow-x: visible;
+		row-gap: 2px;
+	}
+
+	.eh-header-cta .wp-block-button__link {
+		padding: 8px 12px;
+	}
+
+	.eh-section {
+		padding: 48px 16px;
+	}
+
+	.eh-section-title {
+		font-size: 24px;
+	}
+
+	.eh-section-head {
+		margin-bottom: 24px;
+	}
+
+	.eh-page {
+		padding: 32px 16px 64px;
+	}
+
+	.eh-single {
+		padding-top: 48px;
+	}
+
+	.eh-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.eh-query-list {
+		grid-template-columns: 1fr;
+	}
+
+	.eh-grid--pilihan {
+		grid-template-columns: 1fr;
+	}
+
+	.eh-card--feature {
+		grid-column: auto;
+	}
+
+	.eh-card--feature .eh-media-card {
+		aspect-ratio: 16 / 9;
+	}
+
+	.eh-hero {
+		padding: 28px 20px;
+	}
+
+	.eh-hero-title {
+		font-size: 32px;
+		line-height: 1.2;
+	}
+
+	.eh-hero-lead {
+		font-size: 16px;
+	}
+
+	.eh-hero-cols > .wp-block-column {
+		width: 100%;
+	}
+
+	.eh-hero-panel {
+		padding: 20px;
+	}
+
+	.eh-hero-cta .wp-block-button,
+	.eh-hero-cta .wp-block-button__link {
+		width: 100%;
+	}
+
+	.eh-trend-item {
+		grid-template-columns: 40px minmax(0, 1fr);
+		gap: 12px;
+	}
+
+	.eh-trend-item .eh-num {
+		font-size: 32px;
+	}
+
+	.eh-trend-comments {
+		grid-column: 2;
+		text-align: left;
+	}
+
+	.eh-cta-navy {
+		padding: 24px;
+	}
+
+	.eh-cta-navy .wp-block-heading {
+		font-size: 24px;
+	}
+
+	.eh-footer {
+		padding: 48px 0 24px;
+	}
+
+	.eh-footer-inner {
+		padding-inline: 16px;
+	}
+
+	.eh-footer-grid {
+		grid-template-columns: 1fr;
+		gap: 32px;
+	}
+
+	.eh-footer-rule {
+		margin: 32px 0 20px;
+	}
+
+	.eh-error-code {
+		font-size: 64px;
+	}
+
+	.eh-error-title {
+		font-size: 24px;
+	}
+
+	.eh-archive-title {
+		font-size: 32px;
+	}
+
+	.eh-entry-title {
+		font-size: 32px;
+	}
+}
+
+/* Reduksi gerak: hormati preferensi pengguna. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms;
+		animation-duration: 0.01ms;
+	}
+}

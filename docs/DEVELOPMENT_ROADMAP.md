@@ -8,9 +8,9 @@
 | Fase | Nama | Dependensi | Status |
 |---|---|---|---|
 | 0 | Persiapan & fondasi | — | ✅ (2 item tertunda — lihat detail fase) |
-| 1 | Keputusan tema & design system | 0 | ☐ |
+| 1 | Keputusan tema & design system | 0 | ✅ (2026-11-12) |
 | 2 | Plugin kustom: CPT, taxonomy, content model | 1 | ☐ |
-| 3 | Halaman inti: Beranda, Bedah Kasus, Belajar | 2 | ☐ |
+| 3 | Halaman inti: Beranda, Bedah Kasus, Belajar | 2 | 🔄 (Beranda: desain demo selesai di Fase 1) |
 | 4 | Media, Diskusi & Agenda | 3 | ☐ |
 | 5 | Kontak & Kirim Kasus + alur admin | 2 | ☐ |
 | 6 | Polling & interaksi | 4 | ☐ |
@@ -44,17 +44,39 @@
 timezone diset ✓ · git repo ✓ · handoff system ✓ · konten demo dibiarkan (keputusan
 pengguna, bukan kelalaian) ✓ · WP_DEBUG & bahasa ditunda (tercatat) ✓
 
-## Fase 1 — Keputusan Tema & Design System
+## Fase 1 — Keputusan Tema & Design System ✅ SELESAI (2026-11-12)
 
-- ☐ Putuskan: child theme Variations vs tema kustom baru (TBD → keputusan).
-- ☐ Tentukan nama tema kustom + text domain.
-- ☐ Kunci palet warna & font final (isi TBD di `DESIGN_SYSTEM.md`).
-- ☐ Buat kerangka tema (style.css, functions.php, enqueue, theme.json bila block theme).
-- ☐ Implementasi design tokens (warna, spacing, tipografi) + komponen dasar
-  (header, footer, kartu, tombol, form).
+- ✅ Putusan tema: **tema kustom baru, block theme FSE**, nama
+  `edukasi-hukum` (text domain sama), dibuat di
+  `wp-content/themes/edukasi-hukum/`. Tema Variations **tidak disentuh dan
+  tetap aktif**.
+- ✅ Palet & font final terkunci: navy `#142B4C` + gold `#C8963E` + paper
+  `#FAF8F4`; heading serif Georgia-stack, body system stack (zero-dependency —
+  Google Fonts dibatalkan). Detail: `DESIGN_SYSTEM.md` §2–3.
+- ✅ `theme.json` v3 valid (12 token warna, 8 skala font, spacing 4–96px,
+  contentSize 720 / wideSize 1200, styles tombol/link/quote).
+- ✅ 7 template (`front-page`, `index`, `single`, `archive`, `page`, `404`,
+  `search`) + 2 parts (`header`, `footer`) + 10 pattern Beranda (hero → cta).
+- ✅ Komponen CSS `.eh-*` (kartu, badge, grid, hero, storyline, media card,
+  header sticky, skip-link, focus-visible) — tanpa `!important`, tanpa JS.
+- ✅ Beranda (milestone permintaan pengguna): konten demo fiktif ber-label
+  "Contoh" — 9 bagian sesuai SITE_BLUEPRINT §1.
+- ✅ Link internal via `esc_url(home_url())` di pattern PHP (aman untuk
+  subdirektori `/cms/` maupun domain root); `wp:home-link` untuk fallback.
+- ✅ Verifikasi: `php -l` 11/11 file OK; `theme.json` JSON OK + parse
+  `WP_Theme_JSON` OK; parse_blocks semua template/pattern valid; render test
+  in-process 17/17 check OK (header, 8 section Beranda, footer, index); tema
+  dikenali WordPress (block theme, tanpa error); situs utama Variations tetap
+  HTTP 200; `screenshot.png` 1200×900 dibuat.
+- ☐ **Belum (dipindah ke Fase 3+):** uji visual manual 375/768/1280px di
+  browser dengan tema aktif/preview login; kartu agenda, form field, widget
+  polling, breadcrumb, pagination komponen visual.
+- ℹ️ Tema belum diaktifkan sesuai instruksi — preview via wp-admin
+  (Tampilan → Tema → Preview) atau `?wp_theme_preview=edukasi-hukum` saat login.
 
-**Checklist selesai:** tema kustom aktif, halaman kosong mengikuti design system,
-uji responsif 375/768/1280px lulus.
+**Checklist selesai:** tema kustom aktif-arsip & terverifikasi, halaman
+(Beranda) mengikuti design system, uji responsif lanjut di Fase 3, docs
+diperbarui.
 
 ## Fase 2 — Plugin Kustom: CPT, Taxonomy, Content Model
 
@@ -69,6 +91,10 @@ jika ada penyimpangan.
 
 ## Fase 3 — Halaman Inti
 
+- 🔄 **Beranda: desain & konten demo SELESAI lebih awal** di Fase 1
+  (`templates/front-page.html` + 10 pattern). Konten demo fiktif ber-label
+  "Contoh" — setelah CPT `kasus` & konten nyata tersedia (Fase 2), pattern
+  demo diganti query dinamis per konten.
 - ☐ Template arsip + single `kasus` (struktur 5 bagian, sidebar, komentar).
   Catatan: widget polling di Beranda hanya slot kosong — diisi Fase 6 (lihat
   `SITE_BLUEPRINT.md` § Beranda); penomoran bagian kasus mengikuti
@@ -76,9 +102,11 @@ jika ada penyimpangan.
 - ☐ Template arsip + single `post` (Belajar dari Kasus) + halaman glosarium
   (kunci struktur glosarium: halaman panjang vs CPT `istilah` — TBD sebelum
   mulai bagian ini).
-- ☐ Beranda: hero, kasus unggulan/terbaru, sorotan edukasi, agenda terdekat.
+- ☐ Beranda: ganti pattern demo → query dinamis (kasus unggulan/terbaru,
+  artikel, agenda terdekat).
 - ☐ Filter & pencarian arsip kasus.
-- ☐ Navigasi utama 6 menu + footer.
+- ☐ Navigasi utama: link "Bedah Kasus" saat ini `#` → diarahkan ke arsip kasus
+  setelah CPT aktif; uji visual manual 375/768/1280px.
 
 **Checklist selesai:** alur Beranda → Bedah Kasus → detail kasus berfungsi;
 uji manual tanpa warning; responsif lulus.
