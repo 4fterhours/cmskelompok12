@@ -1421,11 +1421,23 @@ body.admin-bar header.wp-block-template-part {
 }
 
 .eh-demo-fields {
-	display: grid;
-	gap: 8px;
 	min-width: 0;
 	padding: 0;
 	border: 0;
+}
+
+/* Fieldset memiliki anonymous box pada beberapa browser; grid pada anaknya. */
+.eh-demo-fields__fields {
+	display: grid;
+	gap: 24px;
+	margin-top: 16px;
+}
+
+.eh-demo-fields__field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
 }
 
 .eh-demo-fields legend,
@@ -1439,7 +1451,6 @@ body.admin-bar header.wp-block-template-part {
 .eh-demo-fields textarea {
 	box-sizing: border-box;
 	width: 100%;
-	margin-bottom: 8px;
 	padding: 12px;
 	border: 1px solid var(--eh-line);
 	border-radius: var(--eh-radius-button);
@@ -1479,4 +1490,97 @@ body.admin-bar header.wp-block-template-part {
 
 .eh-public-page [id] {
 	scroll-margin-top: 160px;
+}
+
+/* Variasi thumbnail media tetap memakai komponen dan token tema. */
+.eh-media-card--podcast {
+	background: linear-gradient(140deg, var(--eh-navy) 0%, var(--eh-navy-light) 100%);
+}
+
+.eh-media-card--podcast::after {
+	content: "♫";
+	width: auto;
+	height: auto;
+	border: 0;
+	background: none;
+	color: var(--eh-gold-light);
+	font-size: 48px;
+	line-height: 1;
+}
+
+.eh-media-card--pdf::after {
+	content: "PDF";
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--eh-gold-light);
+	font-size: 14px;
+	font-weight: 700;
+	background: none;
+}
+
+/* Infografis menggunakan blok native: setiap tahap terbaca tanpa CSS. */
+.eh-infographic {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.eh-infographic-step {
+	min-width: 0;
+	padding: 24px;
+	border-top: 3px solid var(--eh-gold);
+	border-radius: var(--eh-radius-card);
+	background: var(--eh-surface);
+	box-shadow: var(--eh-shadow-card);
+}
+
+.eh-infographic-step > * {
+	margin: 0 0 12px;
+}
+
+.eh-infographic-step > :last-child {
+	margin-bottom: 0;
+}
+
+.eh-infographic-step .eh-num {
+	font-size: 32px;
+	color: var(--eh-navy);
+}
+
+/* Pilihan visual, bukan kontrol interaktif dan bukan hasil polling. */
+.eh-poll-options {
+	display: grid;
+	gap: 12px;
+}
+
+.eh-poll-option {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-card);
+	background: var(--eh-paper);
+}
+
+.eh-poll-option::before {
+	content: "";
+	flex: 0 0 16px;
+	height: 16px;
+	border: 2px solid var(--eh-navy-light);
+	border-radius: 50%;
+}
+
+@media (max-width: 1024px) {
+	.eh-infographic {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.eh-infographic {
+		grid-template-columns: 1fr;
+	}
 }

@@ -26,23 +26,23 @@
 <!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Jadwal berikut hanya ilustrasi, bukan kegiatan yang telah dikonfirmasi.</p><!-- /wp:paragraph -->
 <!-- wp:group {"className":"eh-grid","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-grid"><!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH · WEBINAR</p><!-- /wp:paragraph -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · WEBINAR</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Mengenal alur bedah kasus</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Tanggal &amp; waktu: TBD · Lokasi: daring (contoh). Belajar memisahkan fakta, pertanyaan, dan kesimpulan.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Webinar contoh untuk belajar memisahkan fakta, pertanyaan, dan kesimpulan. Jadwal dan format kegiatan belum ditetapkan.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pendaftaran belum tersedia.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH · KELAS</p><!-- /wp:paragraph -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · KELAS</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Menyiapkan kronologi</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Tanggal &amp; waktu: TBD · Lokasi: TBD. Latihan menyusun cerita dan dokumen sebelum meminta bantuan.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Kelas contoh untuk berlatih menyusun cerita dan dokumen sebelum meminta bantuan. Jadwal dan lokasi belum ditetapkan.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Jadwal belum ditetapkan.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH · DISKUSI</p><!-- /wp:paragraph -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · DISKUSI</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Memahami hak konsumen</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Tanggal &amp; waktu: TBD · Lokasi: TBD. Ruang untuk membahas pertanyaan umum seputar transaksi.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Diskusi contoh tentang pertanyaan umum seputar transaksi. Jadwal dan lokasi belum ditetapkan.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pendaftaran belum tersedia.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -81,7 +81,11 @@
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">DEMONSTRASI VISUAL · BELUM AKTIF</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Apa yang paling membantu memahami sebuah kasus?</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>○ Kronologi yang runtut<br>○ Penjelasan istilah<br>○ Langkah praktis</p><!-- /wp:paragraph -->
+<!-- wp:group {"className":"eh-poll-options","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-poll-options"><!-- wp:paragraph {"className":"eh-poll-option"} --><p class="eh-poll-option">Kronologi yang runtut</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-poll-option"} --><p class="eh-poll-option">Penjelasan istilah</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-poll-option"} --><p class="eh-poll-option">Langkah praktis</p><!-- /wp:paragraph --></div>
+<!-- /wp:group -->
 <!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Polling belum menerima suara atau menampilkan hasil.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -96,7 +100,13 @@
 <div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">FORMULIR CONTOH · DALAM PENGEMBANGAN</p><!-- /wp:paragraph -->
 <!-- wp:paragraph --><p>Ilustrasi bidang pertanyaan. Jangan masukkan informasi pribadi; pengiriman belum tersedia.</p><!-- /wp:paragraph -->
 <!-- wp:html -->
-<fieldset class="eh-demo-fields" disabled><legend>Contoh pertanyaan</legend><label for="eh-question">Pertanyaan Anda</label><textarea id="eh-question" rows="4" placeholder="Fitur belum tersedia"></textarea><button type="button" disabled>Kirim pertanyaan — belum tersedia</button></fieldset>
+<fieldset class="eh-demo-fields" disabled>
+<legend>Contoh pertanyaan</legend>
+<div class="eh-demo-fields__fields">
+<div class="eh-demo-fields__field"><label for="eh-question">Pertanyaan Anda</label><textarea id="eh-question" rows="4" placeholder="Fitur belum tersedia"></textarea></div>
+<button type="button" disabled>Kirim pertanyaan — belum tersedia</button>
+</div>
+</fieldset>
 <!-- /wp:html -->
 </div>
 <!-- /wp:group -->

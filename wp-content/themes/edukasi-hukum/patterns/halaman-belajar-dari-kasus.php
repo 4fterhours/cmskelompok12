@@ -28,7 +28,14 @@
 <div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">HAK DASAR</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Kepastian hukum yang adil</h3><!-- /wp:heading -->
 <!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Pasal 28D ayat (1) UUD Negara Republik Indonesia Tahun 1945 menyatakan hak setiap orang atas pengakuan, jaminan, perlindungan, dan kepastian hukum yang adil serta perlakuan yang sama di hadapan hukum.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Sumber: UUD Negara Republik Indonesia Tahun 1945, Pasal 28D ayat (1).</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta"><strong>Rujukan hukum:</strong> Undang-Undang Dasar Negara Republik Indonesia Tahun 1945, Pasal 28D ayat (1). Penjelasan ini merupakan ringkasan, bukan kutipan lengkap.</p><!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">ILUSTRASI · HAK DASAR</p><!-- /wp:paragraph -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Saat meminta layanan publik</h3><!-- /wp:heading -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Bayangkan dua orang mengajukan permohonan yang sama di kantor layanan publik. Keduanya ingin mengetahui prosedur dan mendapatkan perlakuan yang setara. Prinsip Pasal 28D ayat (1) membantu kita mengajukan pertanyaan tentang kepastian dan kesetaraan di hadapan hukum.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Ilustrasi ini tidak otomatis menunjukkan pelanggaran hukum; penilaiannya bergantung pada fakta dan aturan yang berlaku.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
@@ -69,9 +76,39 @@
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">L</p><!-- /wp:paragraph -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Legalitas</h3><!-- /wp:heading -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Keadaan yang berkaitan dengan keabsahan menurut hukum atau aturan yang berlaku.</p><!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">M</p><!-- /wp:paragraph -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Mediasi</h3><!-- /wp:heading -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Cara membantu para pihak mencari kesepakatan dengan bantuan pihak netral yang disebut mediator.</p><!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">P</p><!-- /wp:paragraph -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Perjanjian</h3><!-- /wp:heading -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Kesepakatan antara dua pihak atau lebih yang menimbulkan hak dan kewajiban sesuai ketentuan yang berlaku.</p><!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">P</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Putusan</h3><!-- /wp:heading -->
 <!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Keputusan pengadilan dalam suatu perkara; isi dan dampaknya perlu dibaca dalam konteks.</p><!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">S</p><!-- /wp:paragraph -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Somasi</h3><!-- /wp:heading -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Teguran atau peringatan kepada pihak lain, biasanya secara tertulis, agar memenuhi kewajibannya.</p><!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">W</p><!-- /wp:paragraph -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Wanprestasi</h3><!-- /wp:heading -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Keadaan ketika kewajiban dalam perjanjian tidak dipenuhi sebagaimana mestinya; penilaiannya bergantung pada fakta dan aturan.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 </div>

@@ -29,17 +29,19 @@
 <!-- wp:html -->
 <fieldset class="eh-demo-fields" disabled>
 <legend>Gambaran formulir usulan</legend>
-<label for="eh-name">Nama (opsional)</label><input id="eh-name" type="text" placeholder="Boleh anonim">
-<label for="eh-contact">Kontak (opsional)</label><input id="eh-contact" type="text">
-<label for="eh-title">Judul kasus</label><input id="eh-title" type="text">
-<label for="eh-field">Bidang hukum</label><select id="eh-field"><option>Pilih bidang hukum</option><option>Pidana</option><option>Perdata</option><option>ITE</option><option>Konsumen</option><option>Ketenagakerjaan</option></select>
-<label for="eh-story">Kronologi singkat</label><textarea id="eh-story" rows="5"></textarea>
-<label for="eh-file">Lampiran (opsional)</label><input id="eh-file" type="file">
-<label class="eh-check"><input type="checkbox"> Persetujuan publikasi (rincian kebijakan: TBD)</label>
+<div class="eh-demo-fields__fields">
+<div class="eh-demo-fields__field"><label for="eh-name">Nama (opsional)</label><input id="eh-name" type="text" placeholder="Boleh anonim"></div>
+<div class="eh-demo-fields__field"><label for="eh-contact">Kontak (opsional)</label><input id="eh-contact" type="text"></div>
+<div class="eh-demo-fields__field"><label for="eh-title">Judul kasus</label><input id="eh-title" type="text"></div>
+<div class="eh-demo-fields__field"><label for="eh-field">Bidang hukum</label><select id="eh-field"><option>Pilih bidang hukum</option><option>Pidana</option><option>Perdata</option><option>ITE</option><option>Konsumen</option><option>Ketenagakerjaan</option></select></div>
+<div class="eh-demo-fields__field"><label for="eh-story">Kronologi singkat</label><textarea id="eh-story" rows="5"></textarea></div>
+<div class="eh-demo-fields__field"><label for="eh-file">Lampiran (opsional)</label><input id="eh-file" type="file"></div>
+<label class="eh-check"><input type="checkbox"> Persetujuan publikasi (kebijakan masih disiapkan)</label>
 <button type="button" disabled>Kirim kasus — belum tersedia</button>
+</div>
 </fieldset>
 <!-- /wp:html -->
-<!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Kebijakan privasi dan proses kurasi lengkap: TBD. Usulan tidak dapat dikirim melalui demonstrasi ini.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Kebijakan privasi dan proses kurasi masih disiapkan. Formulir belum aktif dan usulan tidak dapat dikirim melalui demonstrasi ini.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 </div>
@@ -59,13 +61,13 @@
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">KONTAK</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Email &amp; lokasi</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Email: TBD<br>Lokasi: TBD<br>Identitas pengelola: TBD</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Informasi email, lokasi, dan identitas pengelola akan diumumkan setelah tersedia.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">MEDIA SOSIAL</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Ikuti perkembangan</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Tautan media sosial: TBD. Kanal resmi belum diumumkan.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Kanal media sosial resmi akan diumumkan setelah tersedia.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 </div>
@@ -93,7 +95,7 @@
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">PRIVASI</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Lindungi informasi Anda</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Hindari membagikan data sensitif secara publik. Rincian pengelolaan data pengirim: TBD.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Hindari membagikan data sensitif secara publik. Informasi pengelolaan data pengirim masih disiapkan.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 </div>
