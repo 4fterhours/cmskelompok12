@@ -128,3 +128,12 @@ kasus ←(eh_kasus_terkait)— kasus lain
 bidang_hukum — kasus, post
 usulan-kasus →(kurasi)→ kasus baru
 ```
+
+## Implementasi terbatas — pertanyaan Diskusi & Agenda
+
+CPT `eh_pertanyaan` terpisah dari `usulan-kasus`: isi berupa teks yang
+disanitasi, judul generik, author 0 dan status awal pending; komentar dan ping
+ditutup. Tidak publik, tidak queryable, tidak di REST/pencarian; kapabilitas
+khusus dibatasi peran Admin/Editor. Publish/future dicegah; moderasi hanya di
+dashboard, bukan alur publikasi. Lihat `PANDUAN_PERTANYAAN.md` untuk privasi,
+batas dan pengujian yang masih diperlukan. Tidak menggantikan rancangan forum.

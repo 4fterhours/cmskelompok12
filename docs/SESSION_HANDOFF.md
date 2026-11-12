@@ -26,6 +26,12 @@
 
 ## Konteks Kunci Sesi Terakhir (baca riwayat di bawah untuk detail)
 
+- Dengan persetujuan pengecualian roadmap, fitur pertanyaan privat ditambahkan
+  pada plugin dan tema, terpisah dari `usulan-kasus` dan PR #1. Rincian aktivasi,
+  privasi dan checklist XAMPP ada di `docs/PANDUAN_PERTANYAAN.md`. Tes stub dan
+  statis saja; belum diverifikasi di WordPress/XAMPP atau browser. Tidak ada fase
+  yang ditandai selesai, dan forum/polling produksi tidak berubah.
+
 - Polling demo Diskusi & Agenda kini menyimpan pilihan hanya di browser; belum
   diuji di WordPress/browser lokal. Fase 6 dan polling global tetap tertunda.
 

@@ -1627,3 +1627,41 @@ body.admin-bar header.wp-block-template-part {
 		grid-template-columns: 1fr;
 	}
 }
+
+/* Formulir pertanyaan: tampilan saja; pemrosesan ada di plugin. */
+.eh-question-form {
+	display: grid;
+	gap: 12px;
+}
+
+.eh-question-form label {
+	font-weight: 700;
+	color: var(--eh-ink);
+}
+
+.eh-question-form p {
+	margin: 0;
+}
+
+.eh-question-form textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-paper);
+	color: var(--eh-ink);
+	font: inherit;
+}
+
+.eh-question-form button {
+	justify-self: start;
+}
+
+.eh-question-form__trap {
+	position: absolute;
+	left: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}

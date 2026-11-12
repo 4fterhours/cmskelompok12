@@ -202,3 +202,11 @@ dikurasi hingga terbit.
    merangkum kondisi **tanpa mengubah file** hingga pengguna menyetujui arah.
 3. Kedua perintah manual (`.opencode/commands/`); tidak ada otomatisasi.
 4. File handoff & command wajib ikut di-commit ke Git bersama pekerjaannya.
+
+### Pengecualian terbatas — formulir pertanyaan Diskusi & Agenda
+
+Pengguna menyetujui implementasi lebih awal, terpisah dari form usulan kasus:
+plugin menyimpan pertanyaan privat untuk moderasi Admin/Editor. Pengujian
+WordPress/XAMPP dan browser masih harus dilakukan (`PANDUAN_PERTANYAAN.md`).
+Ini tidak menyelesaikan Fase 2/4/5/6 atau mengganti rencana forum, form kasus,
+dan polling produksi.
