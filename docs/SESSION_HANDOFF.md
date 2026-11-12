@@ -26,6 +26,9 @@
 
 ## Konteks Kunci Sesi Terakhir (baca riwayat di bawah untuk detail)
 
+- Prioritas baru: lima halaman demo ditulis; lihat `docs/PANDUAN_PRESENTASI.md`.
+  Belum diuji di WordPress lokal atau browser, dan belum dibuat di database.
+
 - Tema `edukasi-hukum` (block theme FSE) lengkap: 7 template, 2 parts,
   10 pattern Beranda, theme.json v3 valid, komponen `.eh-*` di CSS.
 - Tema **belum diaktifkan** (instruksi pengguna). Variations tetap aktif.
@@ -60,6 +63,50 @@
 - [ ] Perbaikan catatan audit minor A1–A3 (tercatat di roadmap).
 
 ## Riwayat Sesi
+
+### Sesi 2026-11-12 — Demo lima halaman untuk deadline
+
+- **Fase aktif:** Fase 2 belum selesai; Fase 3 berjalan. Atas prioritas pengguna,
+  demo tampilan untuk area Fase 3–5 ditulis lebih awal tanpa menyatakan fase
+  dependensi selesai; backend lanjutan dan Fase 6 dibekukan untuk presentasi.
+- **Selesai (terverifikasi secara statis):** lima template halaman dan pola
+  demonstrasi, navigasi/CTA menuju slug baru, serta panduan dan checklist lokal.
+  Setiap simulasi tidak mengklaim sebagai kasus nyata; form tidak mengirim data.
+- **Belum selesai:** belum ada uji WordPress, editor, visual browser atau
+  keyboard di XAMPP; halaman belum dibuat/diterbitkan di database lokal. Fitur
+  dinamis dan pengiriman, polling, konsultasi, diskusi, media riil tetap tertunda.
+- **Keputusan teknis:** template block `page-{slug}` menggunakan satu pola
+  statis masing-masing dan tidak menampilkan Post Content; slug juga didaftarkan
+  sebagai custom template. Ini menghindari ketergantungan data yang belum ada.
+  Email/jam pada footer lama diganti TBD karena belum diverifikasi. Nama branch
+  sesi adalah `arena/ae8d8af5-cmskelompok12` dari commit `a569c3e` main, bukan
+  branch yang diminta pengguna; branch sesi tidak dapat diganti. PR #1 tidak
+  dipakai. Navbar mobile tetap wrap sebagaimana implementasi lama; design system
+  juga menyebut hamburger, sehingga keputusan final masih terbuka.
+- **File berubah:** `docs/DEVELOPMENT_ROADMAP.md`, `docs/SESSION_HANDOFF.md`,
+  `docs/PANDUAN_PRESENTASI.md`; `theme.json`; `assets/css/eh-styles.css`;
+  lima `templates/page-{bedah-kasus,belajar-dari-kasus,media,diskusi-agenda,
+  kontak-kirim-kasus}.html`; lima pola `patterns/halaman-<slug>.php`;
+  `patterns/{header-bar,footer-columns,hero,cta,belajar,media,kasus-terbaru,
+  kasus-trending,kasus-pilihan,kategori}.php`; dan
+  `tests/check-public-pages.py` — semuanya di tema `edukasi-hukum` kecuali docs.
+- **Pengujian:** PHP WASM 8.1.34 `-l` untuk 15 pattern PHP berubah: lulus.
+  `PHP=8.1 EH_PHP=<php-wasm-cli> python .../tests/check-public-pages.py`:
+  lulus, validasi struktur blok/JSON, tujuan header/footer dan anchor `/cms/`.
+  `@wordpress/block-serialization-default-parser`: 29 template/part/pola,
+  657 blok terbaca, tanpa markup bebas tak terduga. `python -m json.tool
+  theme.json` dan `git diff --check` lulus. Pemeriksaan breakpoint 1024/640
+  dilakukan secara statis, bukan di browser.
+- **Masalah terbuka:** sandbox tidak memiliki instalasi WordPress lokal;
+  `curl http://localhost/cms` gagal tersambung (HTTP 000). Salinan template/part
+  di database atau slug yang telah terpakai dapat mengalahkan source baru. Dokumen
+  arsitektur/blueprint memiliki TBD lama; sebagian registrasi plugin sudah ada di
+  main meskipun handoff lama menulis Fase 2 berikutnya, dan tidak diuji di sesi ini.
+- **Langkah berikutnya:** pengguna mengikuti `docs/PANDUAN_PRESENTASI.md`,
+  memeriksa konflik slug, menyiapkan halaman dan melakukan checklist lokal;
+  setelah presentasi selesaikan Fase 2 dan lanjutkan fitur berurutan. Jalankan
+  `/resume-project` pada awal sesi berikutnya.
+
 
 ### Sesi 2026-11-12 (3) — Fase 1: Tema edukasi-hukum + Beranda ✅
 

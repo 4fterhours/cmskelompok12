@@ -19,6 +19,22 @@
 
 ---
 
+## Prioritas presentasi deadline (2026-11-12)
+
+Atas instruksi pengguna, lima tampilan publik disiapkan sebagai demo statis
+sebelum dependensi Fase 2–6 selesai. Ini pengecualian urutan untuk **presentasi**,
+bukan penyelesaian fase atau persetujuan mengaktifkan tema/plugin. Semua checklist
+backend dan QA tetap terbuka. Implementasi source, peta blueprint, keterbatasan,
+instruksi admin dan checklist lokal: `docs/PANDUAN_PRESENTASI.md`.
+
+- 🔄 Template `page-{slug}.html` dan pola untuk Bedah Kasus, Belajar, Media,
+  Diskusi & Agenda, Kontak & Kirim Kasus ditulis; menunggu uji WordPress lokal.
+- 🔄 Navbar/footer/CTA diarahkan ke slug presentasi; slug perlu diperiksa dan
+  halaman perlu dibuat/diterbitkan manual oleh pemilik.
+- ☐ Uji visual/keyboard 375/768/1280 dan uji runtime WordPress lokal.
+- ☐ Setelah presentasi: selesaikan Fase 2 dan lanjutkan fitur dinamis sesuai
+  dependensi; tidak menganggap demo statis sebagai arsip, form atau polling aktif.
+
 ## Fase 0 — Persiapan & Fondasi ✅ SELESAI (2026-11-12)
 
 - ✅ Backup ganda terverifikasi di `C:\backup-edukasi-hukum\2026-11-12-fase0\`:

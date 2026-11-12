@@ -11,16 +11,17 @@
  */
 
 $eh_home     = esc_url( home_url( '/' ) );
+$eh_kasus    = esc_url( home_url( '/bedah-kasus/' ) );
 $eh_belajar  = esc_url( home_url( '/belajar-dari-kasus/' ) );
 $eh_media    = esc_url( home_url( '/media/' ) );
-$eh_diskusi  = esc_url( home_url( '/diskusi/' ) );
-$eh_kontak   = esc_url( home_url( '/kontak/' ) );
+$eh_diskusi  = esc_url( home_url( '/diskusi-agenda/' ) );
+$eh_kontak   = esc_url( home_url( '/kontak-kirim-kasus/' ) );
 ?>
 <!-- wp:group {"align":"full","className":"eh-header","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-header alignfull"><!-- wp:group {"className":"eh-header-inner","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap"}} -->
 <div class="wp-block-group eh-header-inner"><!-- wp:paragraph {"className":"eh-skip"} --><p class="eh-skip"><a href="#eh-main">Langsung ke konten</a></p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"eh-logo"} --><p class="eh-logo"><a href="<?php echo $eh_home; ?>">Edukasi <span class="eh-logo__accent">Hukum</span></a></p><!-- /wp:paragraph --><!-- wp:navigation {"overlayMenu":"never","className":"eh-nav","ariaLabel":"Navigasi utama","layout":{"type":"flex","justifyContent":"right","flexWrap":"wrap"}} -->
 <!-- wp:navigation-link {"label":"Beranda","url":"<?php echo $eh_home; ?>","kind":"custom"} /-->
-<!-- wp:navigation-link {"label":"Bedah Kasus","url":"#","kind":"custom"} /-->
+<!-- wp:navigation-link {"label":"Bedah Kasus","url":"<?php echo $eh_kasus; ?>","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Belajar dari Kasus","url":"<?php echo $eh_belajar; ?>","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Media","url":"<?php echo $eh_media; ?>","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Diskusi \u0026 Agenda","url":"<?php echo $eh_diskusi; ?>","kind":"custom"} /-->

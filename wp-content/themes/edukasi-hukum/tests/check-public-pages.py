@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Static public-page checks; EH_PHP points to a PHP CLI (native or wasm)."""
+import json
+import os
+import re
+import subprocess
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse
+
+THEME = Path(__file__).resolve().parents[1]
+SLUGS = ('bedah-kasus', 'belajar-dari-kasus', 'media', 'diskusi-agenda', 'kontak-kirim-kasus')
+PHP = os.environ.get('EH_PHP', 'php')
+BLOCK = re.compile(r'<!--\s*(/?)wp:([a-z0-9-]+)(?:\s+(\{.*?\}))?\s*(/?)-->')
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids, self.links = set(), []
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if 'id' in attrs:
+            assert attrs['id'] not in self.ids, f'duplicate id: {attrs["id"]}'
+            self.ids.add(attrs['id'])
+        if tag == 'a' and 'href' in attrs:
+            self.links.append(attrs['href'])
+
+def blocks(text, name):
+    stack = []
+    for match in BLOCK.finditer(text):
+        closing, block, attrs, selfclosing = match.groups()
+        if attrs:
+            json.loads(attrs)
+        if closing:
+            assert stack and stack.pop() == block, f'{name}: incorrect block closing {block}'
+        elif not selfclosing:
+            stack.append(block)
+    assert not stack, f'{name}: unclosed blocks {stack}'
+
+def render(path):
+    code = ('function home_url($p){return "https://example.test/cms".$p;}'
+            'function esc_url($u){return $u;} include ' + json.dumps(str(path)) + ';')
+    return subprocess.check_output([PHP, '-r', code], text=True)
+
+config = json.loads((THEME / 'theme.json').read_text(encoding='utf-8'))
+assert {x['name'] for x in config['customTemplates']} >= {'page-' + s for s in SLUGS}
+patterns = {p.stem: render(p) for p in (THEME / 'patterns').glob('*.php')}
+for name, content in patterns.items():
+    blocks(content, name)
+for path in list((THEME / 'templates').glob('*.html')) + list((THEME / 'parts').glob('*.html')):
+    blocks(path.read_text(encoding='utf-8'), path.name)
+
+header = patterns['header-bar']
+nav_urls = re.findall(r'<!-- wp:navigation-link (\{.*?\}) /-->', header)
+nav = [json.loads(x)['url'] for x in nav_urls]
+assert nav == ['https://example.test/cms/'] + ['https://example.test/cms/' + s + '/' for s in SLUGS]
+all_ids = {}
+for slug in SLUGS:
+    template = (THEME / 'templates' / ('page-' + slug + '.html')).read_text(encoding='utf-8')
+    assert '"slug":"header"' in template and '"slug":"footer"' in template
+    assert 'edukasi-hukum/halaman-' + slug in template
+    assert 'post-content' not in template
+    parser = Links()
+    parser.feed(patterns['halaman-' + slug])
+    assert len(parser.ids) >= 3
+    all_ids[slug] = parser.ids | {'eh-main'}
+
+# Validate links and fragments in patterns against the intended page path. Home
+# pattern anchors are resolved in the front-page; skip-link exists in templates.
+for name, content in patterns.items():
+    parser = Links(); parser.feed(content)
+    current = name.removeprefix('halaman-') if name.startswith('halaman-') else ''
+    for url in parser.links:
+        assert url != '#' and not url.startswith('/'), f'{name}: placeholder/root link {url}'
+        parsed = urlparse(url)
+        if parsed.netloc:
+            assert parsed.netloc == 'example.test' and parsed.path.startswith('/cms/'), (name, url)
+            target = parsed.path.removeprefix('/cms/').strip('/')
+            assert not target or target in SLUGS, (name, url)
+        else:
+            target = current
+        if parsed.fragment and parsed.fragment != 'eh-main':
+            assert target in all_ids and parsed.fragment in all_ids[target], (name, url)
+print('PASS: 5 templates, 5 patterns, block delimiters/JSON, header/footer and subdirectory links/anchors')
