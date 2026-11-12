@@ -25,7 +25,7 @@ $eh_kontak   = esc_url( home_url( '/kontak-kirim-kasus/' ) );
 <!-- wp:navigation-link {"label":"Belajar dari Kasus","url":"<?php echo $eh_belajar; ?>","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Media","url":"<?php echo $eh_media; ?>","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Diskusi \u0026 Agenda","url":"<?php echo $eh_diskusi; ?>","kind":"custom"} /-->
-<!-- wp:navigation-link {"label":"Kontak","url":"<?php echo $eh_kontak; ?>","kind":"custom"} /-->
+<!-- wp:navigation-link {"label":"Kontak \u0026 Kirim Kasus","url":"<?php echo $eh_kontak; ?>","kind":"custom"} /-->
 <!-- /wp:navigation --><!-- wp:buttons {"className":"eh-header-cta"} -->
 <div class="wp-block-buttons eh-header-cta"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo $eh_kontak; ?>">Kirim Kasus</a></div><!-- /wp:button --></div>
 <!-- /wp:buttons --></div>

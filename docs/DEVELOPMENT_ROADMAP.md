@@ -31,7 +31,13 @@ instruksi admin dan checklist lokal: `docs/PANDUAN_PRESENTASI.md`.
   Diskusi & Agenda, Kontak & Kirim Kasus ditulis; menunggu uji WordPress lokal.
 - 🔄 Navbar/footer/CTA diarahkan ke slug presentasi; slug perlu diperiksa dan
   halaman perlu dibuat/diterbitkan manual oleh pemilik.
-- ☐ Uji visual/keyboard 375/768/1280 dan uji runtime WordPress lokal.
+- ℹ️ Pengguna melaporkan kelima halaman versi sebelumnya berhasil ditampilkan
+  di WordPress lokal; rincian browser, lebar, keyboard dan hasil setelah polish
+  belum diverifikasi dalam sesi ini.
+- 🔄 Polish presentasi: ringkasan simulasi dan proses penyelesaian, ilustrasi
+  Pasal 28D, glosarium, infografis native, mock form/polling dan label navigasi
+  diperbarui di source. Perlu diuji ulang di WordPress lokal.
+- ☐ Uji visual/keyboard 375/768/1280 dan uji runtime WordPress lokal setelah polish.
 - ☐ Setelah presentasi: selesaikan Fase 2 dan lanjutkan fitur dinamis sesuai
   dependensi; tidak menganggap demo statis sebagai arsip, form atau polling aktif.
 

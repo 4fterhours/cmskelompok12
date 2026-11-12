@@ -26,6 +26,9 @@
 
 ## Konteks Kunci Sesi Terakhir (baca riwayat di bawah untuk detail)
 
+- Pengguna melaporkan lima halaman demo versi sebelumnya tampil di WordPress
+  lokal; polish berikutnya ditulis dan diuji statis, belum diuji ulang lokal.
+
 - Prioritas baru: lima halaman demo ditulis; lihat `docs/PANDUAN_PRESENTASI.md`.
   Belum diuji di WordPress lokal atau browser, dan belum dibuat di database.
 
@@ -63,6 +66,44 @@
 - [ ] Perbaikan catatan audit minor A1–A3 (tercatat di roadmap).
 
 ## Riwayat Sesi
+
+### Sesi 2026-11-12 15:28 UTC — Polish demo presentasi
+
+- **Fase aktif:** Fase 2 belum selesai, Fase 3 berjalan; pengecualian urutan
+  untuk demo Fase 3–5 tetap berlaku. Fitur backend tidak dikerjakan.
+- **Selesai (terverifikasi secara statis):** isi dan alur simulasi bedah kasus,
+  ilustrasi Pasal 28D dan glosarium, galeri empat format dengan infografis blok
+  native, mock polling/pertanyaan, mock usulan, serta label navigasi/footer
+  diperbarui. URL/anchor dan kontrol nonaktif diperiksa dengan uji source.
+- **Belum selesai:** pengguna melaporkan lima halaman versi sebelum polish telah
+  tampil di WordPress lokal. Perubahan sesi ini belum diuji di WordPress/browser
+  lokal; uji keyboard dan 375/768/1280 masih terbuka. Form, polling, forum,
+  konsultasi, video, podcast dan PDF tetap tidak aktif/tidak tersedia.
+- **Keputusan teknis:** memakai komponen/tokens tema yang ada; grid infografis
+  4→2→1 dan fieldset nonaktif memakai wrapper agar label/field terpisah. Tidak
+  ada tautan sumber hukum eksternal karena alamat resmi belum diverifikasi.
+  Blueprint mencantumkan Foto, namun instruksi pengguna memprioritaskan empat
+  format demo; foto tetap di rancangan produksi dan tidak ditampilkan pada demo.
+- **File berubah:** `docs/{DESIGN_SYSTEM,DEVELOPMENT_ROADMAP,PANDUAN_PRESENTASI,
+  SITE_BLUEPRINT,SESSION_HANDOFF}.md`; pada tema `edukasi-hukum`:
+  `assets/css/eh-styles.css`, `patterns/header-bar.php`,
+  `patterns/footer-columns.php`, `patterns/halaman-{bedah-kasus,
+  belajar-dari-kasus,media,diskusi-agenda,kontak-kirim-kasus}.php`, dan
+  `tests/check-public-pages.py`. Tidak ada perubahan plugin atau database.
+- **Pengujian:** PHP WASM 8.1.34 `-l` untuk 7 pattern PHP yang diubah: lulus.
+  `PHP=8.1 EH_PHP=<php-wasm-cli> python .../tests/check-public-pages.py`: lulus
+  untuk tautan `/cms/`, anchor, urutan alur, label dan kontrol demo nonaktif.
+  WordPress block serialization parser: 29 file/699 blok tanpa freeform tak
+  terduga; parser HTML5: 15 pola tanpa parse error; parser CSS dan JSON lulus;
+  `git diff --check` lulus. Pemeriksaan breakpoint hanya statis.
+- **Masalah terbuka:** `curl http://localhost/cms` di sandbox gagal (HTTP 000);
+  tidak dapat mengakses XAMPP pengguna atau memastikan kustomisasi template/part
+  di database tidak mengalahkan source. Pengujian lokal setelah polish wajib.
+  Blueprint dan model media mencakup foto; keputusan empat format hanya untuk demo.
+- **Langkah berikutnya:** ikuti `docs/PANDUAN_PRESENTASI.md` untuk memasang
+  perubahan dan menguji ulang enam menu, focus, layout, dan status nonaktif pada
+  375/768/1280px tanpa menimpa kustomisasi. Setelah presentasi lanjutkan fase
+  sesuai roadmap. Jalankan `/resume-project` pada awal sesi berikutnya.
 
 ### Sesi 2026-11-12 — Demo lima halaman untuk deadline
 

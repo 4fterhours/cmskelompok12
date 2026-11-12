@@ -39,7 +39,7 @@
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Bagaimana proses pembuktian dipahami?</h3><!-- /wp:heading -->
 <!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Sebuah kehilangan barang mengundang pertanyaan tentang bukti dan prosedur.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Detail contoh belum tersedia.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: catat kronologi dan simpan informasi yang dapat membantu pemeriksaan.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"perdata"} -->
@@ -47,7 +47,7 @@
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Ketika janji dalam perjanjian dipahami berbeda</h3><!-- /wp:heading -->
 <!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Dua pihak berbeda pendapat mengenai isi kesepakatan sewa.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Detail contoh belum tersedia.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: baca kembali kesepakatan dan catat bagian yang dipahami berbeda.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"ite"} -->
@@ -55,7 +55,7 @@
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Jejak digital dan batas privasi</h3><!-- /wp:heading -->
 <!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Sebuah unggahan memunculkan pertanyaan tentang data pribadi.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Detail contoh belum tersedia.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: berhati-hati membagikan data pribadi dan simpan bukti digital dengan aman.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"konsumen"} -->
@@ -71,7 +71,7 @@
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Memahami isi perjanjian kerja</h3><!-- /wp:heading -->
 <!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Seorang pekerja ingin memastikan ketentuan yang tertulis dalam kontraknya.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Detail contoh belum tersedia.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: pahami isi perjanjian kerja dan tanyakan ketentuan yang belum jelas.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 </div>
@@ -95,13 +95,13 @@
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-case-step","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-case-step"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">02</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Dasar hukum &amp; pasal</h3><!-- /wp:heading -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Dasar Hukum &amp; Pasal</h3><!-- /wp:heading -->
 <!-- wp:paragraph --><p>Mulailah dengan membaca kesepakatan dan aturan perlindungan konsumen yang berlaku. Pasal spesifik yang relevan perlu ditentukan berdasarkan fakta dan diverifikasi pada sumber resmi; belum ditetapkan untuk simulasi ini.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-case-step","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-case-step"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">03</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Proses &amp; putusan</h3><!-- /wp:heading -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Proses Penyelesaian</h3><!-- /wp:heading -->
 <!-- wp:paragraph --><p>Dalam simulasi ini belum ada proses pengadilan atau putusan. Percakapan dan dokumen perlu ditinjau sebelum menentukan jalur penyelesaian.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -113,16 +113,16 @@
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-case-step","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-case-step"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">05</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Pelajaran praktis</h3><!-- /wp:heading -->
+<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Pelajaran Praktis</h3><!-- /wp:heading -->
 <!-- wp:paragraph --><p>Simpan bukti transaksi dan komunikasi, buat kronologi, lalu cari bantuan yang sesuai bila penyelesaian langsung belum berhasil.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Opini pakar</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>TBD — pendapat profesional belum tersedia; tidak ada kutipan ahli dalam simulasi ini.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Pandangan profesional belum tersedia untuk ilustrasi ini. Bagian ini disiapkan untuk pendapat yang telah diverifikasi.</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Perkembangan</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>TBD — ini ilustrasi statis, bukan kasus yang sedang dipantau.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Ilustrasi ini bersifat statis dan tidak memiliki perkembangan perkara.</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Kasus serupa atau preseden</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>TBD — rujukan putusan terverifikasi belum tersedia.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Rujukan kasus serupa atau putusan terverifikasi belum tersedia untuk ilustrasi ini.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Konten ini bukan nasihat hukum. Setiap persoalan memiliki fakta dan konteks yang berbeda.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->

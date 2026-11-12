@@ -85,6 +85,10 @@ kasus, daftar pasal/rujukan.
 
 **Tujuan:** kanal konten visual — video, foto dokumentasi, infografis.
 
+**Cakupan demo presentasi:** sesuai prioritas pengguna, galeri demo menonjolkan
+Video, Infografis, Podcast, dan PDF. Foto tetap kebutuhan rancangan produksi
+di bawah; belum ditampilkan pada galeri demo. Podcast/PDF belum tersedia.
+
 **Subfitur:**
 - Galeri media dengan tab/filter: Video, Infografis, Foto.
 - Kartu media: thumbnail, judul, jenis media, durasi (video), tanggal.
