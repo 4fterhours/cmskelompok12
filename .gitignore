@@ -50,3 +50,5 @@ desktop.ini
 .DS_Store
 *.swp
 *~
+
+/.htaccess
