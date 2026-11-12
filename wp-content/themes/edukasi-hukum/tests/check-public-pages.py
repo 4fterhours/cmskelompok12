@@ -111,12 +111,14 @@ assert media.count('class="wp-block-group eh-infographic-step"') == 4
 assert all(text in media for text in ['Video belum tersedia', 'Rekaman audio belum tersedia', 'Berkas belum tersedia'])
 discussion = patterns['halaman-diskusi-agenda']
 assert discussion.count('CONTOH AGENDA') == 3
-assert 'DEMONSTRASI VISUAL · BELUM AKTIF' in discussion
+assert 'DEMONSTRASI · PILIHAN LOKAL' in discussion
 assert discussion.count('class="eh-poll-option"') == 3
-assert 'Polling belum menerima suara' in discussion
+assert 'tidak dihitung sebagai hasil polling seluruh pengunjung' in discussion
+assert 'aria-live="polite"' in discussion
+assert 'class="eh-poll-submit wp-element-button" type="button" disabled' in discussion
 
 class DemoFields(HTMLParser):
-    """Check that all mock controls are disabled and labels target inputs."""
+    """Check mock controls and the progressive-enhancement fallback are disabled."""
     def __init__(self):
         super().__init__()
         self.fieldsets = []
@@ -154,4 +156,4 @@ assert 'Formulir belum aktif' in patterns['halaman-kontak-kirim-kasus']
 css = (THEME / 'assets/css/eh-styles.css').read_text(encoding='utf-8')
 assert '.eh-demo-fields__field' in css and '.eh-poll-options' in css
 assert '@media (max-width: 1024px)' in css and '@media (max-width: 640px)' in css
-print('PASS: labels, simulations, demo controls, infographics, navigation and responsive CSS rules')
+print('PASS: labels, simulations, demo control fallbacks, infographics, navigation and responsive CSS rules')

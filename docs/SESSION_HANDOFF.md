@@ -26,6 +26,9 @@
 
 ## Konteks Kunci Sesi Terakhir (baca riwayat di bawah untuk detail)
 
+- Polling demo Diskusi & Agenda kini menyimpan pilihan hanya di browser; belum
+  diuji di WordPress/browser lokal. Fase 6 dan polling global tetap tertunda.
+
 - Pengguna melaporkan lima halaman demo versi sebelumnya tampil di WordPress
   lokal; polish berikutnya ditulis dan diuji statis, belum diuji ulang lokal.
 
@@ -66,6 +69,46 @@
 - [ ] Perbaikan catatan audit minor A1–A3 (tercatat di roadmap).
 
 ## Riwayat Sesi
+
+### Sesi 2026-11-12 23:18 UTC — Polling lokal sementara
+
+- **Fase aktif:** Fase 2 belum selesai, Fase 3 berjalan; Fase 6 tetap belum
+  selesai. Pengguna secara eksplisit menyetujui pengecualian terbatas untuk
+  polling demonstrasi localStorage di tema, dan melarang perubahan roadmap atau
+  rencana polling global melalui plugin.
+- **Selesai (terverifikasi dalam pengujian terisolasi):** tiga opsi radio,
+  tombol aktif hanya setelah memilih, konfirmasi lokal, pemulihan pilihan,
+  penguncian tampilan, pesan kegagalan storage, dan sinkronisasi event antartab.
+  Script di-enqueue pada halaman publik Diskusi & Agenda, bukan editor.
+- **Belum selesai:** WordPress/XAMPP pengguna, browser sesungguhnya, keyboard,
+  dan layout pada 375/768/1280 belum diuji untuk perubahan ini. Belum ada polling
+  global, statistik, backend, migrasi, atau perlindungan anti-manipulasi.
+- **Keputusan teknis:** penyimpanan localStorage hanya per origin/browser dan
+  kunci memuat `home_url`, sehingga instalasi `/cms/` terpisah dari situs root.
+  Menghapus atau mengubah storage bisa memungkinkan pemilihan ulang; pilihan
+  tidak dikirim ke server. Fieldset default nonaktif jika JS/config tidak ada.
+  Keputusan plugin custom Fase 6 tetap berlaku; roadmap tidak diubah.
+- **File berubah:** `docs/CONTENT_MODEL.md`, `docs/DESIGN_SYSTEM.md`,
+  `docs/PANDUAN_PRESENTASI.md`, `docs/SITE_BLUEPRINT.md`,
+  `docs/TECHNICAL_ARCHITECTURE.md`, dan file handoff ini; di tema
+  `edukasi-hukum`: `functions.php`, `assets/css/eh-styles.css`,
+  `assets/js/eh-local-poll.js`, `patterns/halaman-diskusi-agenda.php`,
+  `tests/check-public-pages.py`, `tests/check-poll-enqueue.php`, dan
+  `tests/local-poll.test.cjs`.
+- **Pengujian:** `node --check` lulus; `node --test` + jsdom: 9/9 lulus
+  (ketiga pilihan, simpan/pulihkan, larangan UI, storage gagal, nilai asing,
+  event antartab, dan fallback). PHP WASM 8.1.34 lint untuk `functions.php`,
+  pattern, dan tes PHP: lulus. Stub PHP enqueue dan `check-public-pages.py`
+  lulus; parser WordPress membaca 29 file/695 blok; parser HTML5 dan CSS lulus;
+  `git diff --check` lulus. Semua ini uji terisolasi, bukan runtime WP.
+- **Masalah terbuka:** `curl http://localhost/cms` gagal di sandbox (HTTP 000).
+  Chromium headless sandbox gagal memulai karena `libnspr4.so` tidak tersedia;
+  karenanya tidak ada klaim uji visual/browser sebenarnya. Template atau pola
+  yang disimpan di database dapat mengalahkan file tema.
+- **Langkah berikutnya:** gunakan checklist `docs/PANDUAN_PRESENTASI.md` untuk
+  menguji XAMPP, reload, browser yang menolak storage, keyboard, console dan
+  responsif; periksa override template sebelum melakukan perubahan database.
+  Jalankan `/resume-project` pada awal sesi berikutnya.
 
 ### Sesi 2026-11-12 15:28 UTC — Polish demo presentasi
 
