@@ -69,7 +69,9 @@ panjang ber-anchor, (b) CPT kecil `istilah` — **TBD** saat implementasi.
 ## 5. Polling
 
 Mekanisme **diputuskan (Fase 0): custom di plugin kustom**, bukan plugin pihak
-ketiga. Struktur data:
+ketiga. Demonstrasi sementara di tema menyimpan satu pilihan lokal per browser;
+itu bukan data polling global dan tidak mengubah model produksi berikut.
+Struktur data:
 
 | Data | Catatan |
 |---|---|

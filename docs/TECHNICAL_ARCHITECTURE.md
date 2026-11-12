@@ -110,6 +110,15 @@ dengan permalink yang ada.
 | Video hosting | YouTube/Vimeo embed vs self-host | TBD |
 | SEO | plugin SEO (mis. Yoast/Rank Math) vs manual | TBD |
 
+### Demonstrasi polling lokal sementara
+
+Atas persetujuan pengguna, tema menyediakan polling lokal pada halaman Diskusi &
+Agenda memakai JavaScript vanilla dan `localStorage` untuk satu pilihan di browser.
+Script hanya di-enqueue pada halaman publik terkait, bukan editor. Penyimpanan
+ini tidak dikirim ke server, tidak menghasilkan statistik global, dan dapat
+hilang atau dimanipulasi; ia bukan mekanisme anti-double-vote produksi. Keputusan
+Fase 6 untuk polling global di plugin kustom tetap berlaku dan belum selesai.
+
 ## 8. Keamanan & Backup
 
 - Semua input di-sanitize, output di-escape, query pakai `$wpdb->prepare()`.

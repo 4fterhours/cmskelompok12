@@ -115,6 +115,8 @@ di bawah; belum ditampilkan pada galeri demo. Podcast/PDF belum tersedia.
   daftar (link eksternal/form — TBD).
 - **Polling:** widget polling aktif + arsip hasil polling. Mekanisme: plugin
   pihak ketiga vs custom — **TBD**.
+  Demo saat ini menyimpan pilihan hanya di browser dan tidak menghitung hasil
+  global; polling global custom di plugin tetap rencana Fase 6.
 
 **Konten utama:** topik diskusi, kartu agenda, widget polling + hasil.
 

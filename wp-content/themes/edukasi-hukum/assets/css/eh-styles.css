@@ -1548,10 +1548,27 @@ body.admin-bar header.wp-block-template-part {
 	color: var(--eh-navy);
 }
 
-/* Pilihan visual, bukan kontrol interaktif dan bukan hasil polling. */
+/* Polling lokal: pilihan dan status memakai komponen serta token tema. */
+.eh-poll-fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.eh-poll-fieldset legend {
+	padding: 0;
+	color: var(--eh-ink);
+	font-family: var(--eh-serif);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
 .eh-poll-options {
 	display: grid;
 	gap: 12px;
+	margin-top: 24px;
 }
 
 .eh-poll-option {
@@ -1563,14 +1580,40 @@ body.admin-bar header.wp-block-template-part {
 	border: 1px solid var(--eh-line);
 	border-radius: var(--eh-radius-card);
 	background: var(--eh-paper);
+	color: var(--eh-ink);
 }
 
-.eh-poll-option::before {
-	content: "";
-	flex: 0 0 16px;
-	height: 16px;
-	border: 2px solid var(--eh-navy-light);
-	border-radius: 50%;
+.eh-poll-option input {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	accent-color: var(--eh-navy);
+}
+
+.eh-poll-option:focus-within {
+	outline: 3px solid var(--eh-gold);
+	outline-offset: 2px;
+}
+
+.eh-poll-submit {
+	margin-top: 24px;
+	padding: 12px 24px;
+	border: 0;
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-navy);
+	color: var(--eh-surface);
+	font: inherit;
+	font-weight: 700;
+}
+
+.eh-poll-submit:disabled {
+	cursor: not-allowed;
+	opacity: 0.65;
+}
+
+.eh-poll-status {
+	margin-bottom: 0;
 }
 
 @media (max-width: 1024px) {

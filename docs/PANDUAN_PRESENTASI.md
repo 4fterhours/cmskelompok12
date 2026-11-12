@@ -4,8 +4,9 @@ Implementasi ini adalah **presentasi statis**, bukan integrasi konten produksi.
 Tema dan plugin tidak diaktifkan otomatis dan perubahan source code ini tidak
 membuat atau mengubah halaman dalam database. Seluruh contoh kasus adalah fiksi;
 video, podcast, dan PDF bukan tautan ke berkas asli; infografis demonstrasi
-dapat dibaca pada halaman; formulir, kuis, polling, pendaftaran,
-dan diskusi belum menerima data. Konten bukan nasihat hukum.
+dapat dibaca pada halaman; formulir, kuis, pendaftaran, dan diskusi belum
+menerima data. Polling demonstrasi hanya menyimpan pilihan di browser pengunjung,
+tidak mengirim atau menghitung suara global. Konten bukan nasihat hukum.
 
 ## Persiapan di XAMPP
 
@@ -81,8 +82,8 @@ perubahan tersebut. Jangan menganggap URL arsip CPT sama dengan halaman ini.
       keterbacaan, anchor, dan tidak ada overflow horizontal.
 - [ ] Pastikan semua konten fiktif berlabel, tidak ada detail/kutipan ahli atau
       tautan media palsu, dan informasi yang belum diketahui tetap ditandai sebagai belum diumumkan.
-- [ ] Pastikan form dinonaktifkan dan tidak mengirim/menyimpan apa pun, polling
-      tidak menerima suara, dan kartu media tidak berpura-pura dapat diputar.
+- [ ] Pastikan formulir usulan/pertanyaan tetap nonaktif, polling hanya menyimpan
+      pilihan lokal tanpa hasil global, dan kartu media tidak berpura-pura diputar.
 - [ ] Cek PHP lint dengan `C:\Xampp\php\php.exe -l <file>` pada setiap pattern PHP
       yang diubah, dan cek tidak ada warning di halaman. Jangan mengubah
       `wp-config.php` tanpa persetujuan spesifik.
@@ -99,7 +100,7 @@ Atur `EH_PHP` jika executable PHP tidak ada di PATH. Uji ini memakai stub
 | Bedah Kasus | `page-bedah-kasus` → `halaman-bedah-kasus` | hero, grid, kartu, badge, storyline, angka editorial | Lima bidang & satu simulasi terstruktur; filter/pencarian nyata, arsip/single CPT, komentar, metadata riil, pendapat pakar, preseden dan polling ditunda/TBD |
 | Belajar dari Kasus | `page-belajar-dari-kasus` → `halaman-belajar-dari-kasus` | hero, grid, kartu, badge | Penjelasan pasal, istilah, FAQ, tips, kuis statis dan tautan simulasi; query artikel, relasi data dan glosarium terstruktur ditunda |
 | Media | `page-media` → `halaman-media` | hero, grid, kartu, media-card | Empat kartu format dan satu infografis demonstrasi native; filter, video/audio, PDF, foto, lightbox, detail media dan koleksi belum tersedia |
-| Diskusi & Agenda | `page-diskusi-agenda` → `halaman-diskusi-agenda` | hero, grid, kartu, badge | Agenda dan diskusi contoh, tata tertib, polling dan bidang pertanyaan statis; jadwal riil, registrasi, moderasi, pengiriman dan vote ditunda |
+| Diskusi & Agenda | `page-diskusi-agenda` → `halaman-diskusi-agenda` | hero, grid, kartu, badge | Agenda dan diskusi contoh, tata tertib, polling lokal dan bidang pertanyaan statis; jadwal riil, registrasi, moderasi, pengiriman dan perhitungan suara global ditunda |
 | Kontak & Kirim Kasus | `page-kontak-kirim-kasus` → `halaman-kontak-kirim-kasus` | hero, grid, kartu, badge | Form nonaktif, FAQ, informasi konsultasi, kontak/sosial TBD; form kontak, penyimpanan privat, lampiran, notifikasi dan kurasi belum ada |
 
 Palet/font dan breakpoint memakai token/komponen yang sudah ada di tema; field
@@ -127,8 +128,42 @@ komentar native. Implementasi demo tidak mengubah keputusan tersebut.
   Foto untuk rancangan fitur media produksi; foto tidak dihapus dari rancangan
   data, hanya tidak diprioritaskan pada demo ini. Podcast/PDF adalah format demo,
   bukan penambahan taxonomy atau konten aktual.
-- Infografis menggunakan blok native dan urutan empat langkah; polling berupa
-  pilihan visual noninteraktif. Tidak ada form aktif atau hasil voting.
+- Infografis menggunakan blok native dan urutan empat langkah. Polling kini
+  interaktif secara lokal saja; tidak ada form pengiriman ke server atau hasil
+  voting global.
 - Jika perubahan source baru tidak terlihat, periksa apakah template/part atau
   pola yang tersimpan di database menimpa versi file; jangan reset atau menghapus
   kustomisasi tanpa backup dan persetujuan pemilik.
+
+## Uji polling lokal di XAMPP
+
+Polling ini adalah demonstrasi sementara: pilihan hanya disimpan di localStorage
+untuk origin dan browser tersebut, bukan dihitung bersama pengunjung lain.
+Hapus data browser, gunakan browser/profil lain, atau ubah storage secara manual
+dapat memungkinkan pemilihan ulang; ini bukan perlindungan anti-manipulasi.
+
+1. Pasang perubahan source tema di XAMPP tanpa membuat ulang halaman yang sudah
+   ada. Buka halaman **Diskusi & Agenda** di `http://localhost/cms/diskusi-agenda/`
+   dan buka bagian polling. Pastikan halaman memakai template tema yang sesuai.
+2. Di sesi browser yang belum memiliki pilihan, pastikan tombol **Kirim Suara**
+   nonaktif. Pilih salah satu dari tiga opsi dan pastikan tombol menjadi aktif.
+3. Klik tombol: periksa konfirmasi dan opsi terpilih, serta pastikan pilihan dan
+   tombol tidak bisa digunakan lagi melalui tampilan normal. Segarkan halaman;
+   pilihan yang sama dan konfirmasi harus tetap muncul. Periksa juga tab kedua.
+4. Dengan alat pengembang browser, buka Application/Storage → Local Storage untuk
+   origin situs. Untuk mengulang pengujian saja, hapus **hanya** entri yang
+   kuncinya diawali `eh-poll-opini-kasus-v1:`, lalu muat ulang halaman. Jangan
+   hapus seluruh data situs yang mungkin diperlukan untuk login atau fitur lain.
+5. Coba setiap opsi, navigasi menggunakan keyboard, dan ukuran 375, 768, serta
+   1280 px; periksa Console untuk error JavaScript. Uji juga browser yang memblokir
+   penyimpanan: pesan kesalahan harus muncul tanpa konfirmasi palsu. Jika
+   JavaScript tidak berjalan, polling tetap nonaktif dengan penjelasan.
+6. Jika UI lama muncul, periksa cache dan template/part/pola yang telah disimpan
+   di database sebelum melakukan perubahan apa pun; jangan reset kustomisasi
+   tanpa backup dan persetujuan pemilik. Jangan mengaktifkan plugin atau migrasi.
+
+Pengujian otomatis opsional menggunakan Node dan `jsdom` yang dipasang di direktori
+terpisah, bukan pada theme: `NODE_PATH=<node_modules> node --test
+wp-content/themes/edukasi-hukum/tests/local-poll.test.cjs`. Uji enqueue terisolasi:
+`php wp-content/themes/edukasi-hukum/tests/check-poll-enqueue.php`. Tes ini
+bukan pengganti pengujian pada instalasi WordPress dan browser lokal.

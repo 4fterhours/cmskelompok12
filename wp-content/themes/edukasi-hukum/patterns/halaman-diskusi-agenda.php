@@ -79,14 +79,22 @@
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">DEMONSTRASI VISUAL · BELUM AKTIF</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Apa yang paling membantu memahami sebuah kasus?</h3><!-- /wp:heading -->
-<!-- wp:group {"className":"eh-poll-options","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-poll-options"><!-- wp:paragraph {"className":"eh-poll-option"} --><p class="eh-poll-option">Kronologi yang runtut</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-poll-option"} --><p class="eh-poll-option">Penjelasan istilah</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-poll-option"} --><p class="eh-poll-option">Langkah praktis</p><!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Polling belum menerima suara atau menampilkan hasil.</p><!-- /wp:paragraph -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">DEMONSTRASI · PILIHAN LOKAL</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Pilihan hanya tersimpan di browser ini dan tidak dihitung sebagai hasil polling seluruh pengunjung. Menghapus data browser dapat menghapus pilihan tersebut.</p><!-- /wp:paragraph -->
+<!-- wp:html -->
+<div class="eh-poll" data-eh-poll>
+<fieldset class="eh-poll-fieldset" disabled>
+<legend>Apa yang paling membantu memahami sebuah kasus?</legend>
+<div class="eh-poll-options">
+<label class="eh-poll-option"><input type="radio" name="eh-poll-opini" value="kronologi"> <span>Kronologi yang runtut</span></label>
+<label class="eh-poll-option"><input type="radio" name="eh-poll-opini" value="istilah"> <span>Penjelasan istilah</span></label>
+<label class="eh-poll-option"><input type="radio" name="eh-poll-opini" value="praktis"> <span>Langkah praktis</span></label>
+</div>
+<button class="eh-poll-submit wp-element-button" type="button" disabled>Kirim Suara</button>
+</fieldset>
+<p class="eh-notice eh-poll-status" role="status" aria-live="polite">Polling lokal memerlukan JavaScript dan penyimpanan browser yang tersedia.</p>
+</div>
+<!-- /wp:html -->
 </div>
 <!-- /wp:group -->
 </div>
