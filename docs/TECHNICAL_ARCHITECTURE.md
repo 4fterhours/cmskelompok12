@@ -147,6 +147,27 @@ rencana form kasus dan polling produksi. Cache, retensi transient/log dan batas
 mitigasi dijelaskan dalam `PANDUAN_PERTANYAAN.md`; render frontend dan POST
 diuji pada WordPress sementara terisolasi, bukan instalasi XAMPP pengguna.
 
+## Artikel edukasi standar WordPress (PR #7)
+
+Artikel edukasi publik menggunakan tipe konten bawaan `post` (bukan CPT atau
+storage tambahan). Pattern beranda `patterns/belajar.php` menampilkan tiga post
+terbit terbaru; pattern halaman Belajar dari Kasus
+`patterns/halaman-belajar-dari-kasus.php` menampilkan sembilan post per halaman
+beserta navigasi pagination. Keduanya memakai Query Loop native dengan urutan
+tanggal menurun, kategori, judul/permalink, tanggal, ringkasan, tautan baca
+selengkapnya, dan featured image yang hanya tampil saat post memilikinya.
+Konten edukasi statis yang telah ada tetap dipertahankan. WordPress Query Loop
+publik mengikuti visibilitas post publik; draft, pending, private, dan trash
+tidak dimasukkan untuk pengunjung umum. Template `single.html` menjadi tujuan
+permalink standar. Pembuatan/penerbitan post baru melalui editor WordPress
+langsung memasukkannya ke Query Loop tanpa perubahan tema.
+
+Checklist statis integrasi ada di
+`wp-content/themes/edukasi-hukum/tests/test-dynamic-posts.py`. Opsi HTTP-nya
+dapat memeriksa tampilan post terbit pada situs lokal dengan `--expect-title`
+dan judul non-publik opsional `--hidden-title`; uji pembuatan post dan tampilan
+sebenarnya di XAMPP tetap perlu dilakukan sebelum PR #7 di-merge.
+
 ## Formulir Kirim Kasus (PR #6)
 
 Formulir publik menyimpan usulan ke CPT `usulan-kasus` yang sudah ada

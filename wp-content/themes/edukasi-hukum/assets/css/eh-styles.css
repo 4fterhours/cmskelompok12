@@ -889,6 +889,37 @@ body.admin-bar header.wp-block-template-part {
 	list-style: none;
 }
 
+.eh-article-query .eh-article-card__image {
+	margin: -24px -24px 4px;
+	overflow: hidden;
+	border-radius: var(--eh-radius-card) var(--eh-radius-card) 0 0;
+}
+
+.eh-article-query .eh-article-card__image img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+.eh-article-query .eh-article-card__categories {
+	margin-block: 0;
+}
+
+.eh-article-query .wp-block-post-excerpt__more-link {
+	display: inline-block;
+	margin-top: 8px;
+	border-bottom: 1px solid var(--eh-gold);
+	color: var(--eh-navy);
+	font-size: 14px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.eh-article-query .wp-block-post-excerpt__more-link:hover {
+	color: var(--eh-navy-light);
+}
+
 .eh-pagination {
 	margin-top: 48px;
 	padding-top: 24px;

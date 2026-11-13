@@ -18,6 +18,21 @@
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
+<!-- wp:group {"className":"eh-section eh-public-section eh-article-section","layout":{"type":"default"},"anchor":"artikel-edukasi"} -->
+<div class="wp-block-group eh-section eh-public-section eh-article-section" id="artikel-edukasi"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Artikel Edukasi</h2><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Artikel terbaru ditampilkan lebih dahulu. Gunakan halaman berikutnya untuk menemukan tulisan yang lebih lama.</p><!-- /wp:paragraph --></div>
+<!-- /wp:group --><!-- wp:query {"queryId":22,"query":{"perPage":9,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false},"className":"eh-query eh-article-query"} -->
+<div class="wp-block-query eh-query eh-article-query"><!-- wp:post-template {"className":"eh-query-list","layout":{"type":"default"}} -->
+<!-- wp:group {"className":"eh-card eh-article-card","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-card eh-article-card"><!-- wp:post-featured-image {"isLink":true,"aspectRatio":"16/9","className":"eh-article-card__image"} /--><!-- wp:post-terms {"term":"category","className":"eh-badge eh-article-card__categories"} /--><!-- wp:post-title {"level":3,"isLink":true,"className":"eh-card-title"} /--><!-- wp:post-date {"className":"eh-meta"} /--><!-- wp:post-excerpt {"excerptLength":24,"moreText":"Baca Selengkapnya","showMoreOnNewLine":true,"className":"eh-card-excerpt eh-article-card__excerpt"} /--></div>
+<!-- /wp:group -->
+<!-- /wp:post-template --><!-- wp:query-pagination {"className":"eh-pagination","layout":{"type":"flex","justifyContent":"space-between"}} -->
+<!-- wp:query-pagination-previous {"label":"Artikel lebih baru"} /-->
+<!-- wp:query-pagination-numbers /-->
+<!-- wp:query-pagination-next {"label":"Artikel lebih lama"} /-->
+<!-- /wp:query-pagination --><!-- wp:query-no-results --><!-- wp:paragraph --><p>Belum ada artikel edukasi yang diterbitkan.</p><!-- /wp:paragraph --><!-- /wp:query-no-results --></div>
+<!-- /wp:query --></div>
+<!-- /wp:group -->
 <!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"pasal"} -->
 <div class="wp-block-group eh-section eh-public-section" id="pasal"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Pasal, dengan bahasa sederhana</h2><!-- /wp:heading -->
