@@ -21,8 +21,9 @@
   `test-kirim-kasus.php` sudah lulus dengan PHP WASM; ini bukan uji WordPress
   XAMPP/browser nyata. Perlu rerun setelah perubahan selanjutnya dan lakukan
   instruksi manual `docs/PANDUAN_DASHBOARD_ADMIN.md` di XAMPP.
-- PR #7 belum dibuat saat handoff ini ditulis. Setelah verifikasi penuh,
-  commit/push ke branch ini dan buka PR draft menuju `main`; jangan merge.
+- Commit implementasi `4619df9` sudah di-push ke `arena/6a2fa426-cmskelompok12`.
+  PR #7 Draft terbuka menuju `main`: https://github.com/4fterhours/cmskelompok12/pull/7.
+  PR belum di-merge; uji XAMPP/browser tetap menunggu pemeriksaan lokal.
 
 ## Ringkasan Proyek (untuk agent baru)
 
