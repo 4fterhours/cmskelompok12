@@ -1665,3 +1665,50 @@ body.admin-bar header.wp-block-template-part {
 	height: 1px;
 	overflow: hidden;
 }
+
+/* Formulir kirim kasus: komponen sama dengan formulir pertanyaan. */
+.eh-case-form {
+	display: grid;
+	gap: 12px;
+}
+
+.eh-case-form label {
+	font-weight: 700;
+	color: var(--eh-ink);
+}
+
+.eh-case-form p {
+	margin: 0;
+}
+
+.eh-case-form input:not([type="checkbox"]),
+.eh-case-form select,
+.eh-case-form textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-paper);
+	color: var(--eh-ink);
+	font: inherit;
+}
+
+.eh-case-form .eh-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-weight: 400;
+}
+
+.eh-case-form .eh-check input {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	accent-color: var(--eh-navy);
+}
+
+.eh-case-form button {
+	justify-self: start;
+}

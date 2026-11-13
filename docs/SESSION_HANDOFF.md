@@ -79,6 +79,24 @@
 
 ## Riwayat Sesi
 
+### Sesi 2026-11-13 — Formulir Kirim Kasus (PR #6, draft)
+
+- **Fase aktif:** pengecualian terbatas yang disetujui pengguna untuk
+  mengerjakan Kirim Kasus sebelum Fase 2 selesai; status fase tidak berubah
+  dan fitur lain tidak dimulai. PR #1 tidak dipakai.
+- **Selesai:** CPT `usulan-kasus` diperketat (tanpa REST/query publik,
+  kapabilitas Admin/Editor, anti-publikasi) dan dipakai ulang untuk
+  formulir publik dengan nonce, validasi, honeypot, throttle, PRG dan
+  token konfirmasi sekali pakai; dashboard moderasi (status + catatan
+  internal) tanpa publikasi otomatis; formulir tema `[eh_case_form]`
+  dengan fallback dan render FSE; tanpa lampiran. Dokumentasi:
+  `docs/PANDUAN_KIRIM_KASUS.md`.
+- **Pengujian:** tes terisolasi PHP lulus; frontend WordPress 6.8.3
+  sementara (SQLite) diuji aktif/nonaktif, POST, penyimpanan pending,
+  peran, REST dan anti-publikasi. Bug `sanitize_email` ditemukan dan
+  diperbaiki. XAMPP pengguna, akun peran nyata, WP-Cron dan browser
+  visual belum diuji. PR #6 tetap draft, belum merge.
+
 ### Sesi 2026-11-12 23:18 UTC — Polling lokal sementara
 
 - **Fase aktif:** Fase 2 belum selesai, Fase 3 berjalan; Fase 6 tetap belum
