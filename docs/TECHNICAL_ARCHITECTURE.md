@@ -130,3 +130,19 @@ Fase 6 untuk polling global di plugin kustom tetap berlaku dan belum selesai.
   `.htaccess` → disimpan **di luar webroot** (`C:\backup-edukasi-hukum\`),
   tidak pernah masuk Git. Uji restore wajib di lingkungan scratch terpisah
   (folder + DB khusus), dibersihkan setelah verifikasi.
+
+## Pengecualian terbatas: pertanyaan privat
+
+Plugin mendaftarkan `eh_pertanyaan` dan handler admin-post dengan nonce, validasi,
+honeypot, transient throttle berbasis HMAC IP 60 detik dan redirect 303. Pesan
+sukses memerlukan token acak sekali pakai, dibuat setelah penyimpanan, yang hash
+dan masa berlakunya disimpan sebagai option (hapus atomik, pembersihan WP-Cron); tema
+merender shortcode form dan fallback saat plugin nonaktif. Filter khusus
+`render_block_core/shortcode` merender hanya blok dengan isi tepat
+`[eh_question_form]` agar pattern dalam template FSE berfungsi tanpa menjalankan
+shortcode lain secara global. CPT tidak publik/REST,
+hak kelola dibatasi Admin/Editor, status publik dicegah. Tidak menggunakan CPT
+`usulan-kasus` maupun perubahan PR #1. Ini tidak menggantikan forum native atau
+rencana form kasus dan polling produksi. Cache, retensi transient/log dan batas
+mitigasi dijelaskan dalam `PANDUAN_PERTANYAAN.md`; render frontend dan POST
+diuji pada WordPress sementara terisolasi, bukan instalasi XAMPP pengguna.

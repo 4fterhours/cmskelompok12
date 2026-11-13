@@ -26,6 +26,15 @@
 
 ## Konteks Kunci Sesi Terakhir (baca riwayat di bawah untuk detail)
 
+- Dengan persetujuan pengecualian roadmap, fitur pertanyaan privat ditambahkan
+  pada plugin dan tema, terpisah dari `usulan-kasus` dan PR #1. Rincian aktivasi,
+  privasi dan checklist XAMPP ada di `docs/PANDUAN_PERTANYAAN.md`. PR #5
+  menggunakan token acak sekali pakai untuk pesan sukses. Filter khusus blok
+  shortcode memperbaiki render FSE; frontend WordPress 6.8.3 sementara (SQLite)
+  diuji dengan plugin aktif dan nonaktif serta POST dan token. XAMPP pengguna,
+  akses per peran, pembersihan WP-Cron dan browser visual belum diuji. Tidak ada
+  fase yang ditandai selesai, dan forum/polling produksi tidak berubah.
+
 - Polling demo Diskusi & Agenda kini menyimpan pilihan hanya di browser; belum
   diuji di WordPress/browser lokal. Fase 6 dan polling global tetap tertunda.
 

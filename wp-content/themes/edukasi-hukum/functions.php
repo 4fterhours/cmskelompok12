@@ -91,3 +91,71 @@ function eh_enqueue_local_poll() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'eh_enqueue_local_poll' );
+
+/** Prevent page caches from serving stale guest nonces or another visitor's status. */
+function eh_question_page_no_cache() {
+	if ( is_page() && ( is_page( 'diskusi-agenda' ) || is_page_template( 'page-diskusi-agenda' ) ) ) {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+	}
+}
+add_action( 'template_redirect', 'eh_question_page_no_cache' );
+
+/** Render the question form in the theme, or an inactive-plugin fallback. */
+function eh_question_form_shortcode() {
+	if ( ! function_exists( 'eh_core_submit_question' ) ) {
+		return '<p class="eh-notice">' . esc_html__( 'Formulir pertanyaan belum tersedia. Silakan coba lagi nanti.', 'edukasi-hukum' ) . '</p>';
+	}
+	$messages = array(
+		'empty'       => __( 'Pertanyaan tidak boleh kosong.', 'edukasi-hukum' ),
+		'length'      => __( 'Pertanyaan terlalu panjang. Maksimal 2.000 karakter.', 'edukasi-hukum' ),
+		'nonce'       => __( 'Sesi formulir kedaluwarsa atau tidak valid. Muat ulang halaman dan coba lagi.', 'edukasi-hukum' ),
+		'invalid'     => __( 'Pengiriman tidak dapat diproses. Silakan coba lagi.', 'edukasi-hukum' ),
+		'rate'        => __( 'Terlalu banyak pengiriman dari jaringan ini. Tunggu satu menit dan coba lagi.', 'edukasi-hukum' ),
+		'unavailable' => __( 'Pertanyaan belum dapat disimpan. Silakan coba lagi nanti.', 'edukasi-hukum' ),
+		'confirmation' => __( 'Konfirmasi tidak tersedia; pertanyaan mungkin sudah tersimpan. Jangan kirim ulang sebelum diperiksa pengelola.', 'edukasi-hukum' ),
+	);
+	$status = isset( $_GET['eh_question_status'] ) && is_string( $_GET['eh_question_status'] ) ? sanitize_key( wp_unslash( $_GET['eh_question_status'] ) ) : '';
+	$receipt = isset( $_GET['eh_question_receipt'] ) && is_string( $_GET['eh_question_receipt'] ) ? wp_unslash( $_GET['eh_question_receipt'] ) : '';
+	$success = function_exists( 'eh_core_consume_question_receipt' ) && eh_core_consume_question_receipt( $receipt );
+	ob_start();
+	?>
+	<p><?php esc_html_e( 'Pertanyaan akan diperiksa oleh pengelola dan tidak ditampilkan publik. Jangan sertakan nama, alamat, nomor telepon, email, atau data pribadi lainnya.', 'edukasi-hukum' ); ?></p>
+	<?php if ( $success ) : ?>
+		<p class="eh-notice" role="status"><?php esc_html_e( 'Pertanyaan terkirim dan menunggu moderasi. Pertanyaan tidak ditampilkan kepada publik.', 'edukasi-hukum' ); ?></p>
+	<?php elseif ( isset( $messages[ $status ] ) ) : ?>
+		<p class="eh-notice" role="status"><?php echo esc_html( $messages[ $status ] ); ?></p>
+	<?php endif; ?>
+	<form class="eh-question-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+		<input type="hidden" name="action" value="eh_submit_question">
+		<input type="hidden" name="eh_page_id" value="<?php echo esc_attr( get_queried_object_id() ); ?>">
+		<?php wp_nonce_field( 'eh_submit_question', 'eh_question_nonce', false ); ?>
+		<div class="eh-question-form__trap" aria-hidden="true"><label for="eh-website"><?php esc_html_e( 'Biarkan bidang ini kosong', 'edukasi-hukum' ); ?></label><input id="eh-website" name="eh_website" type="text" tabindex="-1" autocomplete="off"></div>
+		<label for="eh-question"><?php esc_html_e( 'Pertanyaan Anda', 'edukasi-hukum' ); ?></label>
+		<p id="eh-question-help"><?php esc_html_e( 'Wajib diisi, maksimal 2.000 karakter.', 'edukasi-hukum' ); ?></p>
+		<textarea id="eh-question" name="eh_question" rows="5" maxlength="2000" required aria-describedby="eh-question-help"></textarea>
+		<button type="submit" class="wp-element-button"><?php esc_html_e( 'Kirim pertanyaan', 'edukasi-hukum' ); ?></button>
+	</form>
+	<?php
+	return ob_get_clean();
+}
+add_shortcode( 'eh_question_form', 'eh_question_form_shortcode' );
+
+/**
+ * Render only our standalone shortcode block when a block template calls a
+ * pattern via do_blocks(), where WordPress does not apply the_content filters.
+ * Other shortcode blocks are left to WordPress and its normal content pipeline.
+ *
+ * @param string $block_content Rendered block content.
+ * @param array  $block         Parsed block.
+ * @return string Rendered form/fallback, or unchanged content.
+ */
+function eh_render_question_shortcode_block( $block_content, $block ) {
+	if ( isset( $block['innerHTML'] ) && '[eh_question_form]' === trim( $block['innerHTML'] ) ) {
+		return eh_question_form_shortcode();
+	}
+	return $block_content;
+}
+add_filter( 'render_block_core/shortcode', 'eh_render_question_shortcode_block', 10, 2 );

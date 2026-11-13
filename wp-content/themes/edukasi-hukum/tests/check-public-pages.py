@@ -144,6 +144,7 @@ class DemoFields(HTMLParser):
         if tag == 'fieldset':
             self.fieldsets.pop()
 
+assert '[eh_question_form]' in discussion
 for name in ('halaman-diskusi-agenda', 'halaman-kontak-kirim-kasus'):
     parser = DemoFields()
     parser.feed(patterns[name])

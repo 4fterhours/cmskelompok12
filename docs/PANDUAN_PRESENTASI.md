@@ -4,9 +4,11 @@ Implementasi ini adalah **presentasi statis**, bukan integrasi konten produksi.
 Tema dan plugin tidak diaktifkan otomatis dan perubahan source code ini tidak
 membuat atau mengubah halaman dalam database. Seluruh contoh kasus adalah fiksi;
 video, podcast, dan PDF bukan tautan ke berkas asli; infografis demonstrasi
-dapat dibaca pada halaman; formulir, kuis, pendaftaran, dan diskusi belum
-menerima data. Polling demonstrasi hanya menyimpan pilihan di browser pengunjung,
-tidak mengirim atau menghitung suara global. Konten bukan nasihat hukum.
+dapat dibaca pada halaman; formulir usulan kasus, kuis, pendaftaran, dan diskusi
+publik belum menerima data. Formulir pertanyaan di Diskusi & Agenda memerlukan
+plugin aktif dan pengujian lokal; lihat `PANDUAN_PERTANYAAN.md`. Polling
+demonstrasi hanya menyimpan pilihan di browser pengunjung, tidak mengirim atau
+menghitung suara global. Konten bukan nasihat hukum.
 
 ## Persiapan di XAMPP
 
@@ -82,7 +84,8 @@ perubahan tersebut. Jangan menganggap URL arsip CPT sama dengan halaman ini.
       keterbacaan, anchor, dan tidak ada overflow horizontal.
 - [ ] Pastikan semua konten fiktif berlabel, tidak ada detail/kutipan ahli atau
       tautan media palsu, dan informasi yang belum diketahui tetap ditandai sebagai belum diumumkan.
-- [ ] Pastikan formulir usulan/pertanyaan tetap nonaktif, polling hanya menyimpan
+- [ ] Pastikan formulir usulan kasus tetap nonaktif, formulir pertanyaan diuji sesuai
+      `PANDUAN_PERTANYAAN.md`, polling hanya menyimpan
       pilihan lokal tanpa hasil global, dan kartu media tidak berpura-pura diputar.
 - [ ] Cek PHP lint dengan `C:\Xampp\php\php.exe -l <file>` pada setiap pattern PHP
       yang diubah, dan cek tidak ada warning di halaman. Jangan mengubah
@@ -100,7 +103,7 @@ Atur `EH_PHP` jika executable PHP tidak ada di PATH. Uji ini memakai stub
 | Bedah Kasus | `page-bedah-kasus` → `halaman-bedah-kasus` | hero, grid, kartu, badge, storyline, angka editorial | Lima bidang & satu simulasi terstruktur; filter/pencarian nyata, arsip/single CPT, komentar, metadata riil, pendapat pakar, preseden dan polling ditunda/TBD |
 | Belajar dari Kasus | `page-belajar-dari-kasus` → `halaman-belajar-dari-kasus` | hero, grid, kartu, badge | Penjelasan pasal, istilah, FAQ, tips, kuis statis dan tautan simulasi; query artikel, relasi data dan glosarium terstruktur ditunda |
 | Media | `page-media` → `halaman-media` | hero, grid, kartu, media-card | Empat kartu format dan satu infografis demonstrasi native; filter, video/audio, PDF, foto, lightbox, detail media dan koleksi belum tersedia |
-| Diskusi & Agenda | `page-diskusi-agenda` → `halaman-diskusi-agenda` | hero, grid, kartu, badge | Agenda dan diskusi contoh, tata tertib, polling lokal dan bidang pertanyaan statis; jadwal riil, registrasi, moderasi, pengiriman dan perhitungan suara global ditunda |
+| Diskusi & Agenda | `page-diskusi-agenda` → `halaman-diskusi-agenda` | hero, grid, kartu, badge | Agenda dan diskusi contoh, polling lokal, formulir pertanyaan privat dengan plugin (menunggu uji lokal); jadwal riil, registrasi, forum dan perhitungan suara global ditunda |
 | Kontak & Kirim Kasus | `page-kontak-kirim-kasus` → `halaman-kontak-kirim-kasus` | hero, grid, kartu, badge | Form nonaktif, FAQ, informasi konsultasi, kontak/sosial TBD; form kontak, penyimpanan privat, lampiran, notifikasi dan kurasi belum ada |
 
 Palet/font dan breakpoint memakai token/komponen yang sudah ada di tema; field

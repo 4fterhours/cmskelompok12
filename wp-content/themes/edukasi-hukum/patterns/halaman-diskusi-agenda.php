@@ -12,7 +12,7 @@
 <div class="wp-block-group eh-section eh-section--hero"><!-- wp:group {"className":"eh-hero","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-hero"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Diskusi &amp; agenda / belajar bersama</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Ruang untuk bertanya dan bertukar perspektif.</h1><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Jelajahi gambaran kegiatan dan topik diskusi yang direncanakan. Semua jadwal dan interaksi di bawah ini masih contoh.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Jelajahi gambaran kegiatan dan topik diskusi yang direncanakan. Jadwal dan topik di bawah ini masih contoh. Formulir pertanyaan tersedia jika layanan aktif.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#agenda">Lihat agenda</a> <a href="#diskusi">Topik diskusi</a></p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -105,17 +105,9 @@
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">FORMULIR CONTOH · DALAM PENGEMBANGAN</p><!-- /wp:paragraph -->
-<!-- wp:paragraph --><p>Ilustrasi bidang pertanyaan. Jangan masukkan informasi pribadi; pengiriman belum tersedia.</p><!-- /wp:paragraph -->
-<!-- wp:html -->
-<fieldset class="eh-demo-fields" disabled>
-<legend>Contoh pertanyaan</legend>
-<div class="eh-demo-fields__fields">
-<div class="eh-demo-fields__field"><label for="eh-question">Pertanyaan Anda</label><textarea id="eh-question" rows="4" placeholder="Fitur belum tersedia"></textarea></div>
-<button type="button" disabled>Kirim pertanyaan — belum tersedia</button>
-</div>
-</fieldset>
-<!-- /wp:html -->
+<div class="wp-block-group eh-card"><!-- wp:shortcode -->
+[eh_question_form]
+<!-- /wp:shortcode -->
 </div>
 <!-- /wp:group -->
 </div>
