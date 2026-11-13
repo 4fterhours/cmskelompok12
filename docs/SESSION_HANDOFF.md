@@ -4,6 +4,32 @@
 > (manual); sesi baru dibuka via `/resume-project` (manual, read-only).
 > Aturan lengkap: `AGENTS.md` § 7. Jangan mencantumkan rahasia di file ini.
 
+## Sesi 2026-11-12 — Dashboard Admin/CMS dan integrasi Posts (PR #7, aktif)
+
+- Branch sesi `arena/6a2fa426-cmskelompok12` berasal dari main setelah PR #6
+  merge (`ac4f2eb`). Pekerjaan CMS ini merupakan pengecualian terbatas sesuai
+  permintaan; roadmap/fase produksi tidak diubah dan PR #1 tidak dipakai.
+- Audit: editor native WP, CPT publik, taxonomy, meta box moderasi, dan
+  kapabilitas privat pertanyaan/usulan sudah tersedia. Perubahan memakai ulang
+  storage/editor tersebut; artikel edukasi baru menggunakan `post` standar.
+- Dashboard Admin/Editor memakai enam jumlah dinamis dengan tautan daftar,
+  menu untuk `post` standar dan CPT existing, kolom/filter list sesuai taxonomy
+  dan status, serta CSS responsif. CPT pertanyaan/usulan tetap privat, capability
+  gate dan pencegahan publish tidak berubah.
+- Integrasi Posts: Beranda menampilkan tiga post terbaru dan halaman Belajar dari
+  Kasus sembilan post per halaman melalui Query Loop native, kategori, gambar
+  unggulan, judul/permalink, tanggal, ringkasan, tautan baca, dan pagination.
+  Materi statis tetap ada; tes source memeriksa Query Loop serta materi itu.
+- Commit dashboard `4619df9` dan integrasi Posts `28b1f46` telah di-push ke branch
+  sesi. PR #7 tetap Draft terbuka menuju `main`:
+  https://github.com/4fterhours/cmskelompok12/pull/7; tidak di-merge.
+- `check-public-pages.py`, `test-dynamic-posts.py`, lint PHP statis via PHP WASM,
+  dan `git diff --check` lulus. Belum ada uji publikasi post percobaan yang
+  berhasil diverifikasi di XAMPP/browser pengguna. Tindak lanjut wajib: ikuti
+  `docs/PANDUAN_DASHBOARD_ADMIN.md`, buat/publish post di XAMPP, cek Beranda,
+  Belajar dari Kasus, pagination, kategori/gambar dan permalink, lalu pastikan
+  draft/pending/private/trash tak tampak. Jangan merge PR sebelum pemeriksaan itu.
+
 ## Ringkasan Proyek (untuk agent baru)
 
 - Platform edukasi & analisis kasus hukum berbasis WordPress, XAMPP localhost.
