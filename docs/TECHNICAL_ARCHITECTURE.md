@@ -85,7 +85,7 @@ Ringkasan (detail field: `docs/CONTENT_MODEL.md`):
 
 | Taxonomy | Berlaku untuk | Hierarkis |
 |---|---|---|
-| `bidang_hukum` | kasus, post | ya |
+| `bidang_hukum` | kasus, post, usulan-kasus | ya |
 | `topik` | post | ya |
 | `jenis_media` | media-edukasi | tidak |
 | `status_kasus` | kasus | tidak |
@@ -146,3 +146,20 @@ hak kelola dibatasi Admin/Editor, status publik dicegah. Tidak menggunakan CPT
 rencana form kasus dan polling produksi. Cache, retensi transient/log dan batas
 mitigasi dijelaskan dalam `PANDUAN_PERTANYAAN.md`; render frontend dan POST
 diuji pada WordPress sementara terisolasi, bukan instalasi XAMPP pengguna.
+
+## Formulir Kirim Kasus (PR #6)
+
+Formulir publik menyimpan usulan ke CPT `usulan-kasus` yang sudah ada
+(tidak ada penyimpanan kedua). CPT diperketat: tidak publik/queryable/REST,
+kapabilitas `eh_manage_case_submissions` khusus Admin/Editor, dan
+publish/future dicegah sehingga "Disetujui untuk Penyuntingan" tidak
+memublikasikan. Handler di `includes/kirim-kasus.php` memakai nonce,
+validasi server-side, sanitasi, honeypot, throttle transient HMAC IP 60
+detik dan redirect 303; pesan sukses memerlukan token acak sekali pakai
+seperti formulir pertanyaan. Status moderasi dan catatan internal disimpan
+sebagai meta; bidang hukum disimpan sebagai meta dan term taxonomy
+`bidang_hukum`. Tema merender shortcode `[eh_case_form]` dengan fallback
+saat plugin nonaktif; filter `render_block_core/shortcode` hanya menangani
+blok dengan isi tepat shortcode formulir. Detail, batas dan checklist ada
+di `docs/PANDUAN_KIRIM_KASUS.md`; render frontend dan POST diuji pada
+WordPress sementara terisolasi, bukan instalasi XAMPP pengguna.

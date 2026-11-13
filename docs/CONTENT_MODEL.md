@@ -101,13 +101,19 @@ Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
 | Bidang hukum | taxonomy `bidang_hukum` | — | ✔ |
 | Nama pengirim | text | `eh_pengirim_nama` | opsional (boleh anonim) |
 | Kontak pengirim | email/text | `eh_pengirim_kontak` | opsional |
-| Setuju dipublikasikan | checkbox | `eh_setuju_publikasi` | ✔ |
-| Lampiran | attachment ID | `eh_lampiran` | opsional (batas ukuran TBD) |
-| Status kurasi | post status: `draft` (baru) → review → terbit sebagai `kasus` | — |
-| IP/waktu kirim | meta `eh_ip`, post date | otomatis |
+| Persetujuan pengiriman | checkbox | `eh_setuju_publikasi` | ✔ |
+| Status moderasi | meta `eh_status_moderasi`: `menunggu` / `revisi` / `ditolak` / `disetujui` | ✔ |
+| Catatan internal | textarea | `eh_catatan_internal` | opsional |
 
-**Aturan:** CPT `publicly_queryable = false`, `exclude_from_search = true`.
-Hanya Editor/Administrator yang bisa membaca. Tidak pernah tampil publik.
+Lampiran tidak didukung pada versi pertama. IP tidak disimpan bersama
+usulan; waktu kirim mengikuti tanggal post. Status post tetap non-publik
+(`pending`); "Disetujui untuk Penyuntingan" adalah status moderasi, bukan
+publikasi. Publikasi sebagai `kasus` memerlukan kurasi terpisah.
+
+**Aturan:** CPT `public=false`, `publicly_queryable = false`,
+`exclude_from_search = true`, `show_in_rest = false`, `query_var = false`.
+Kapabilitas khusus `eh_manage_case_submissions` hanya untuk
+Administrator/Editor; publish/future dicegah. Tidak pernah tampil publik.
 
 ## 8. Peran & Kapabilitas
 
@@ -125,7 +131,7 @@ Hanya Editor/Administrator yang bisa membaca. Tidak pernah tampil publik.
 kasus ←(eh_kasus_sumber)— post (artikel)
 kasus ←(eh_kasus_terkait)— media-edukasi
 kasus ←(eh_kasus_terkait)— kasus lain
-bidang_hukum — kasus, post
+bidang_hukum — kasus, post, usulan-kasus
 usulan-kasus →(kurasi)→ kasus baru
 ```
 

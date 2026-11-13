@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 function eh_core_register_bidang_hukum() {
 	register_taxonomy(
 		'bidang_hukum',
-		array( 'kasus', 'post' ),
+		array( 'kasus', 'post', 'usulan-kasus' ),
 		array(
 			'labels'            => array(
 				'name'                       => __( 'Bidang Hukum', 'edukasi-hukum-core' ),

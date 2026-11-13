@@ -94,7 +94,7 @@ add_action( 'wp_enqueue_scripts', 'eh_enqueue_local_poll' );
 
 /** Prevent page caches from serving stale guest nonces or another visitor's status. */
 function eh_question_page_no_cache() {
-	if ( is_page() && ( is_page( 'diskusi-agenda' ) || is_page_template( 'page-diskusi-agenda' ) ) ) {
+	if ( is_page() && ( is_page( 'diskusi-agenda' ) || is_page_template( 'page-diskusi-agenda' ) || is_page( 'kontak-kirim-kasus' ) || is_page_template( 'page-kontak-kirim-kasus' ) ) ) {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
@@ -156,6 +156,68 @@ function eh_render_question_shortcode_block( $block_content, $block ) {
 	if ( isset( $block['innerHTML'] ) && '[eh_question_form]' === trim( $block['innerHTML'] ) ) {
 		return eh_question_form_shortcode();
 	}
+	if ( isset( $block['innerHTML'] ) && '[eh_case_form]' === trim( $block['innerHTML'] ) ) {
+		return eh_case_form_shortcode();
+	}
 	return $block_content;
 }
 add_filter( 'render_block_core/shortcode', 'eh_render_question_shortcode_block', 10, 2 );
+
+/** Render the case-submission form in the theme, or an inactive-plugin fallback. */
+function eh_case_form_shortcode() {
+	if ( ! function_exists( 'eh_core_submit_case' ) ) {
+		return '<p class="eh-notice">' . esc_html__( 'Formulir kirim kasus belum tersedia. Silakan coba lagi nanti.', 'edukasi-hukum' ) . '</p>';
+	}
+	$messages = array(
+		'empty'        => __( 'Judul dan kronologi tidak boleh kosong.', 'edukasi-hukum' ),
+		'length'       => __( 'Input terlalu panjang. Periksa batas karakter setiap bidang.', 'edukasi-hukum' ),
+		'field'        => __( 'Bidang hukum tidak valid. Pilih salah satu bidang yang tersedia.', 'edukasi-hukum' ),
+		'email'        => __( 'Format email kontak tidak valid.', 'edukasi-hukum' ),
+		'consent'      => __( 'Persetujuan pengiriman wajib dicentang.', 'edukasi-hukum' ),
+		'nonce'        => __( 'Sesi formulir kedaluwarsa atau tidak valid. Muat ulang halaman dan coba lagi.', 'edukasi-hukum' ),
+		'invalid'      => __( 'Pengiriman tidak dapat diproses. Silakan coba lagi.', 'edukasi-hukum' ),
+		'rate'         => __( 'Terlalu banyak pengiriman dari jaringan ini. Tunggu satu menit dan coba lagi.', 'edukasi-hukum' ),
+		'unavailable'  => __( 'Usulan belum dapat disimpan. Silakan coba lagi nanti.', 'edukasi-hukum' ),
+		'confirmation' => __( 'Konfirmasi tidak tersedia; usulan mungkin sudah tersimpan. Jangan kirim ulang sebelum diperiksa pengelola.', 'edukasi-hukum' ),
+	);
+	$status  = isset( $_GET['eh_case_status'] ) && is_string( $_GET['eh_case_status'] ) ? sanitize_key( wp_unslash( $_GET['eh_case_status'] ) ) : '';
+	$receipt = isset( $_GET['eh_case_receipt'] ) && is_string( $_GET['eh_case_receipt'] ) ? wp_unslash( $_GET['eh_case_receipt'] ) : '';
+	$success = function_exists( 'eh_core_consume_case_receipt' ) && eh_core_consume_case_receipt( $receipt );
+	$fields  = function_exists( 'eh_core_case_fields' ) ? eh_core_case_fields() : array();
+	ob_start();
+	?>
+	<p><?php esc_html_e( 'Usulan hanya digunakan untuk peninjauan dan pengembangan konten edukasi. Pengiriman bukan konsultasi hukum dan tidak menjamin publikasi. Identitas dan informasi sensitif harus disamarkan sebelum materi dipublikasikan; informasi kontak hanya digunakan bila diperlukan untuk tindak lanjut.', 'edukasi-hukum' ); ?></p>
+	<p><?php esc_html_e( 'Jangan cantumkan data pribadi pihak lain, nomor identitas, alamat rumah, atau data sensitif yang tidak diperlukan. Versi pertama tidak menerima lampiran.', 'edukasi-hukum' ); ?></p>
+	<?php if ( $success ) : ?>
+		<p class="eh-notice" role="status"><?php esc_html_e( 'Usulan terkirim dan menunggu moderasi. Usulan tidak ditampilkan kepada publik.', 'edukasi-hukum' ); ?></p>
+	<?php elseif ( isset( $messages[ $status ] ) ) : ?>
+		<p class="eh-notice" role="status"><?php echo esc_html( $messages[ $status ] ); ?></p>
+	<?php endif; ?>
+	<form class="eh-case-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+		<input type="hidden" name="action" value="eh_submit_case">
+		<input type="hidden" name="eh_page_id" value="<?php echo esc_attr( get_queried_object_id() ); ?>">
+		<?php wp_nonce_field( 'eh_submit_case', 'eh_case_nonce', false ); ?>
+		<div class="eh-question-form__trap" aria-hidden="true"><label for="eh-case-website"><?php esc_html_e( 'Biarkan bidang ini kosong', 'edukasi-hukum' ); ?></label><input id="eh-case-website" name="eh_website" type="text" tabindex="-1" autocomplete="off"></div>
+		<label for="eh-case-name"><?php esc_html_e( 'Nama (opsional)', 'edukasi-hukum' ); ?></label>
+		<input id="eh-case-name" name="eh_case_name" type="text" maxlength="120" autocomplete="name">
+		<label for="eh-case-email"><?php esc_html_e( 'Email kontak (opsional)', 'edukasi-hukum' ); ?></label>
+		<input id="eh-case-email" name="eh_case_email" type="email" maxlength="254" autocomplete="email">
+		<label for="eh-case-title"><?php esc_html_e( 'Judul kasus', 'edukasi-hukum' ); ?></label>
+		<input id="eh-case-title" name="eh_case_title" type="text" maxlength="200" required>
+		<label for="eh-case-field"><?php esc_html_e( 'Bidang hukum', 'edukasi-hukum' ); ?></label>
+		<select id="eh-case-field" name="eh_case_field" required>
+			<option value=""><?php esc_html_e( 'Pilih bidang hukum', 'edukasi-hukum' ); ?></option>
+			<?php foreach ( $fields as $slug => $label ) : ?>
+				<option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<label for="eh-case-chronology"><?php esc_html_e( 'Kronologi singkat', 'edukasi-hukum' ); ?></label>
+		<p id="eh-case-chronology-help"><?php esc_html_e( 'Wajib diisi, maksimal 5.000 karakter. Tulis ringkasan tanpa data pribadi pihak lain.', 'edukasi-hukum' ); ?></p>
+		<textarea id="eh-case-chronology" name="eh_case_chronology" rows="6" maxlength="5000" required aria-describedby="eh-case-chronology-help"></textarea>
+		<label class="eh-check" for="eh-case-consent"><input id="eh-case-consent" name="eh_case_consent" type="checkbox" value="1" required> <?php esc_html_e( 'Saya memahami bahwa usulan hanya untuk peninjauan edukasi, bukan konsultasi hukum, dan tidak menjamin publikasi.', 'edukasi-hukum' ); ?></label>
+		<button type="submit" class="wp-element-button"><?php esc_html_e( 'Kirim usulan kasus', 'edukasi-hukum' ); ?></button>
+	</form>
+	<?php
+	return ob_get_clean();
+}
+add_shortcode( 'eh_case_form', 'eh_case_form_shortcode' );

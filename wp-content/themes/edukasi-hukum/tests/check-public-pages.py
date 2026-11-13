@@ -145,15 +145,17 @@ class DemoFields(HTMLParser):
             self.fieldsets.pop()
 
 assert '[eh_question_form]' in discussion
-for name in ('halaman-diskusi-agenda', 'halaman-kontak-kirim-kasus'):
-    parser = DemoFields()
-    parser.feed(patterns[name])
-    assert not parser.forms and parser.controls and not parser.fieldsets
-    ids = {attrs.get('id') for _, attrs in parser.controls}
-    assert all(target in ids for target in parser.label_targets)
-assert 'Persetujuan publikasi' in patterns['halaman-kontak-kirim-kasus']
-assert 'Jangan memasukkan informasi pribadi' in patterns['halaman-kontak-kirim-kasus']
-assert 'Formulir belum aktif' in patterns['halaman-kontak-kirim-kasus']
+parser = DemoFields()
+parser.feed(patterns['halaman-diskusi-agenda'])
+assert not parser.forms and parser.controls and not parser.fieldsets
+ids = {attrs.get('id') for _, attrs in parser.controls}
+assert all(target in ids for target in parser.label_targets)
+contact = patterns['halaman-kontak-kirim-kasus']
+assert '[eh_case_form]' in contact
+assert 'type="file"' not in contact and 'eh-demo-fields' not in contact
+assert 'Jangan cantumkan data pribadi pihak lain' in contact
+assert 'bukan konsultasi hukum' in contact
+assert 'tidak menjamin publikasi' in contact
 css = (THEME / 'assets/css/eh-styles.css').read_text(encoding='utf-8')
 assert '.eh-demo-fields__field' in css and '.eh-poll-options' in css
 assert '@media (max-width: 1024px)' in css and '@media (max-width: 640px)' in css
