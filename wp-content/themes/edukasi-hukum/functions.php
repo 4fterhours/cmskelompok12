@@ -142,3 +142,20 @@ function eh_question_form_shortcode() {
 	return ob_get_clean();
 }
 add_shortcode( 'eh_question_form', 'eh_question_form_shortcode' );
+
+/**
+ * Render only our standalone shortcode block when a block template calls a
+ * pattern via do_blocks(), where WordPress does not apply the_content filters.
+ * Other shortcode blocks are left to WordPress and its normal content pipeline.
+ *
+ * @param string $block_content Rendered block content.
+ * @param array  $block         Parsed block.
+ * @return string Rendered form/fallback, or unchanged content.
+ */
+function eh_render_question_shortcode_block( $block_content, $block ) {
+	if ( isset( $block['innerHTML'] ) && '[eh_question_form]' === trim( $block['innerHTML'] ) ) {
+		return eh_question_form_shortcode();
+	}
+	return $block_content;
+}
+add_filter( 'render_block_core/shortcode', 'eh_render_question_shortcode_block', 10, 2 );

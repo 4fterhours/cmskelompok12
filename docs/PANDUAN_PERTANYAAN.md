@@ -2,8 +2,9 @@
 
 Fitur ini dibuat sebagai pengecualian terbatas yang disetujui pengguna; bukan
 forum komentar, bukan form kirim kasus, dan tidak mengubah rencana polling global
-atau status fase roadmap. PR #1 tidak diperlukan. Integrasi WordPress/XAMPP,
-akses per peran dan tampilan browser **masih perlu diuji lokal**.
+atau status fase roadmap. PR #1 tidak diperlukan. Render frontend dan pengiriman
+diuji di WordPress sementara terisolasi; XAMPP, akses per peran dan tampilan
+browser **masih perlu diuji lokal**.
 
 ## Aktivasi lokal
 
@@ -20,6 +21,9 @@ akses per peran dan tampilan browser **masih perlu diuji lokal**.
    membuat duplikat atau mengganti konten tanpa memeriksa slug/template. Jika
    Site Editor menyimpan template/pola lama di database, file baru mungkin tidak
    tampil; periksa terlebih dahulu, jangan reset kustomisasi tanpa backup/izin.
+   Filter tema merender blok `core/shortcode` yang isinya tepat
+   `[eh_question_form]` saat pattern dipanggil oleh template FSE; shortcode
+   lainnya tidak dijalankan oleh filter ini.
 4. Buka halaman dan bagian **Punya pertanyaan?**. Jika plugin tidak aktif, pesan
    tidak tersedia menggantikan formulir. Formulir usulan kasus tetap nonaktif.
 5. Kecualikan URL halaman ini **dan query string-nya** dari seluruh full-page
@@ -68,6 +72,32 @@ akses per peran dan tampilan browser **masih perlu diuji lokal**.
   log URL: jangan membagikan URL tersebut. Jika token gagal dibuat, pertanyaan
   mungkin sudah tersimpan dan pesan meminta agar tidak langsung mengirim ulang.
   Konfirmasi bukan pengganti pemeriksaan dashboard.
+
+## Verifikasi render frontend di XAMPP
+
+Perbarui file tema dan plugin dari PR, lalu kunjungi **halaman frontend** Diskusi
+& Agenda yang sudah ada, bukan hanya preview editor atau `the_content`. Lihat
+sumber/Inspect: teks `[eh_question_form]` tidak boleh muncul dan saat plugin
+aktif harus ada `<form class="eh-question-form" ...>` dengan input nonce dan
+`eh_website`. Nonaktifkan plugin sementara melalui **Plugins**, muat ulang,
+dan pastikan pesan "Formulir pertanyaan belum tersedia" muncul tanpa form atau
+shortcode mentah. Aktifkan kembali plugin setelahnya. Jika situs tidak boleh
+mengalami downtime, lakukan pada salinan lokal/staging saja. Jangan ubah isi
+halaman atau reset template yang tersimpan di database.
+
+Pemeriksaan HTTP read-only opsional (Python 3, URL sesuaikan halaman aktual):
+
+```text
+python wp-content/themes/edukasi-hukum/tests/test-fse-frontend.py http://localhost/cms/diskusi-agenda/ --expect active
+# Setelah plugin dinonaktifkan sementara:
+python wp-content/themes/edukasi-hukum/tests/test-fse-frontend.py http://localhost/cms/diskusi-agenda/ --expect inactive
+```
+
+Pada sandbox terisolasi, frontend WordPress 6.8.3 (Playground, SQLite; respons
+PHP 8.3.36) menghasilkan form dan nonce saat plugin aktif, serta fallback saat
+nonaktif; keduanya tanpa shortcode mentah. POST HTTP terpisah lulus untuk nonce
+salah, honeypot, kosong, panjang, penyimpanan pending, redirect dan token sekali
+pakai. Ini bukan uji instalasi XAMPP atau browser visual pengguna.
 
 ## Checklist uji XAMPP (gunakan teks contoh tanpa data pribadi)
 

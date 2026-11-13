@@ -2,6 +2,7 @@
 /** Isolated theme shortcode tests; not a WordPress or browser integration test. */
 define( 'ABSPATH', __DIR__ );
 function add_action( ...$args ) {}
+function add_filter( ...$args ) {}
 function add_shortcode( ...$args ) {}
 function __( $text, $domain = '' ) { return $text; }
 function esc_html__( $text, $domain = '' ) { return htmlspecialchars( $text, ENT_QUOTES ); }
@@ -18,12 +19,18 @@ function check( $condition, $message ) { if ( ! $condition ) { throw new Excepti
 require dirname( __DIR__ ) . '/functions.php';
 $inactive = eh_question_form_shortcode();
 check( str_contains( $inactive, 'belum tersedia' ) && ! str_contains( $inactive, '<form' ), 'plugin inactive fallback' );
+check( str_contains( eh_render_question_shortcode_block( '<p>[eh_question_form]</p>', array( 'innerHTML' => "\n[eh_question_form]\n" ) ), 'belum tersedia' ), 'block fallback' );
+foreach ( array( '[other]', '[eh_question_form] [other]', '[eh_question_form x="1"]', '[[eh_question_form]]' ) as $other ) {
+	check( 'unchanged' === eh_render_question_shortcode_block( 'unchanged', array( 'innerHTML' => $other ) ), 'other shortcode blocks unchanged' );
+}
+check( 'unchanged' === eh_render_question_shortcode_block( 'unchanged', array() ), 'missing content unchanged' );
 eval( 'function eh_core_submit_question() {} function eh_core_consume_question_receipt( $token ) { if ( isset( $GLOBALS["valid_receipt"] ) && $GLOBALS["valid_receipt"] === $token ) { unset( $GLOBALS["valid_receipt"] ); return true; } return false; }' );
 $_GET['eh_question_status'] = 'success';
 $form = eh_question_form_shortcode();
 check( ! str_contains( $form, 'Pertanyaan terkirim' ), 'status URL alone must not claim success' );
 foreach ( array( 'https://example.test/cms/wp-admin/admin-post.php', 'name="eh_question_nonce"', 'name="eh_website"', 'name="eh_question"', 'maxlength="2000"', 'name="eh_page_id" value="42"' ) as $needle ) { check( str_contains( $form, $needle ), $needle ); }
 check( ! str_contains( $form, 'name="email"' ), 'no personal data field' );
+check( str_contains( eh_render_question_shortcode_block( '[eh_question_form]', array( 'innerHTML' => '[eh_question_form]' ) ), 'class="eh-question-form"' ), 'active block form' );
 $_GET['eh_question_receipt'] = 'unknown';
 check( ! str_contains( eh_question_form_shortcode(), 'Pertanyaan terkirim' ), 'unknown receipt denied' );
 $GLOBALS['valid_receipt'] = 'valid';
