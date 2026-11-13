@@ -4,6 +4,26 @@
 > (manual); sesi baru dibuka via `/resume-project` (manual, read-only).
 > Aturan lengkap: `AGENTS.md` § 7. Jangan mencantumkan rahasia di file ini.
 
+## Sesi 2026-11-12 — Dashboard Admin/CMS (PR #7, aktif)
+
+- Branch sesi `arena/6a2fa426-cmskelompok12` berasal dari main setelah PR #6
+  merge (`ac4f2eb`). Pekerjaan CMS ini merupakan pengecualian terbatas sesuai
+  permintaan; roadmap/fase produksi tidak diubah dan PR #1 tidak dipakai.
+- Audit: belum ada ringkasan CMS khusus; editor native WP, CPT publik,
+  taxonomy, meta box moderasi, dan kapabilitas privat pertanyaan/usulan sudah
+  tersedia. Implementasi memakai ulang semua storage dan editor tersebut.
+- Implementasi saat ini: halaman **Edukasi Hukum** untuk Admin/Editor, enam
+  jumlah dinamis dengan tautan daftar, struktur menu yang mengelompokkan
+  artikel `post` standar dan CPT existing, kolom/filter list sesuai taxonomy
+  dan status, serta CSS dashboard responsif. CPT pertanyaan/usulan tetap
+  privat, capability gate dan pencegahan publish tidak berubah.
+- Tes terisolasi `test-admin-dashboard.php`, `test-pertanyaan.php`, dan
+  `test-kirim-kasus.php` sudah lulus dengan PHP WASM; ini bukan uji WordPress
+  XAMPP/browser nyata. Perlu rerun setelah perubahan selanjutnya dan lakukan
+  instruksi manual `docs/PANDUAN_DASHBOARD_ADMIN.md` di XAMPP.
+- PR #7 belum dibuat saat handoff ini ditulis. Setelah verifikasi penuh,
+  commit/push ke branch ini dan buka PR draft menuju `main`; jangan merge.
+
 ## Ringkasan Proyek (untuk agent baru)
 
 - Platform edukasi & analisis kasus hukum berbasis WordPress, XAMPP localhost.

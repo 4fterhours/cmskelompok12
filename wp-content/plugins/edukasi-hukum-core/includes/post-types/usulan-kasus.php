@@ -46,7 +46,7 @@ function eh_core_register_usulan_kasus() {
 			'publicly_queryable'  => false,
 			'exclude_from_search' => true,
 			'show_ui'             => true,
-			'show_in_menu'        => true,
+			'show_in_menu'        => 'eh-dashboard',
 			'show_in_rest'        => false,
 			'has_archive'         => false,
 			'rewrite'             => false,
@@ -198,6 +198,9 @@ add_action( 'save_post_usulan-kasus', 'eh_core_save_case_moderation', 10, 2 );
  * @return array
  */
 function eh_core_case_admin_columns( $columns ) {
+	// The meta column below is the authoritative display; avoid duplicating
+	// the taxonomy's auto-generated Bidang Hukum column in this table.
+	unset( $columns['taxonomy-bidang_hukum'] );
 	$columns['eh_bidang']  = __( 'Bidang Hukum', 'edukasi-hukum-core' );
 	$columns['eh_status']  = __( 'Status Moderasi', 'edukasi-hukum-core' );
 	$columns['eh_tanggal'] = __( 'Tanggal Pengiriman', 'edukasi-hukum-core' );

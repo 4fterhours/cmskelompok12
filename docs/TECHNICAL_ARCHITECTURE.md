@@ -163,3 +163,18 @@ saat plugin nonaktif; filter `render_block_core/shortcode` hanya menangani
 blok dengan isi tepat shortcode formulir. Detail, batas dan checklist ada
 di `docs/PANDUAN_KIRIM_KASUS.md`; render frontend dan POST diuji pada
 WordPress sementara terisolasi, bukan instalasi XAMPP pengguna.
+
+## Dashboard Admin/CMS (PR #7)
+
+`includes/admin-dashboard.php` menambahkan menu **Edukasi Hukum** untuk
+Administrator/Editor. Dashboard menghitung konten melalui API post count
+WordPress dan pertanyaan/usulan pending melalui post type privat yang sudah
+ada. Menu artikel menunjuk ke `post` standar; menu CPT kasus, media, agenda,
+pertanyaan, dan usulan hanya dipindahkan sebagai submenu tanpa mengubah CPT,
+taxonomy, storage, atau alur moderasi. Kapabilitas dashboard khusus
+`eh_view_editorial_dashboard` dibatasi dengan `map_meta_cap`; kedua CPT privat
+tetap memakai gate masing-masing yang telah ada. `assets/css/admin-dashboard.css`
+dimuat hanya pada layar dashboard; list table menggunakan editor dan taxonomy
+native WordPress ditambah kolom status/filter yang relevan. Panduan akses,
+perhitungan, moderasi, XAMPP dan uji lokal: `docs/PANDUAN_DASHBOARD_ADMIN.md`.
+Tidak ada fase roadmap atau fitur produksi lain yang ditandai selesai/diubah.
