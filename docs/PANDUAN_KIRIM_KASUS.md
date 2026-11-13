@@ -61,7 +61,9 @@ fitur.
   logis, namun database/object cache dan backup dapat menyimpan nilai
   kedaluwarsa sampai pembersihan; log server/proxy di luar fitur ini mungkin
   tetap merekam IP. Nonce anonim bukan autentikasi atau anti-spam; honeypot
-  dan transient hanyalah mitigasi sederhana dan tidak atomik.
+  dan transient hanyalah mitigasi sederhana dan tidak atomik, bukan
+  pencegahan spam yang mutlak. Throttle dapat terlewati oleh permintaan
+  bersamaan atau terdistribusi, dan bukan pengganti layanan anti-abuse khusus.
 - Tidak ada isi usulan di URL atau pesan; setelah POST respons 303 kembali
   ke halaman. Sukses memerlukan token acak 256-bit yang dibuat setelah
   penyimpanan berhasil; server menyimpan hanya hash token dan batas waktunya
@@ -138,7 +140,11 @@ Tes terisolasi (PHP 8+): `php
 wp-content/plugins/edukasi-hukum-core/tests/test-kirim-kasus.php` dan `php
 wp-content/themes/edukasi-hukum/tests/test-case-form.php`, ditambah tes
 pertanyaan PR #5 dan `check-public-pages.py`. Stub hanya memeriksa logika,
-bukan WP, database, jaringan, akses peran nyata atau browser.
+bukan WP, database, jaringan, akses peran nyata atau browser. Tes Kirim Kasus
+juga mensimulasikan kegagalan tulis setiap metadata penting (termasuk nilai
+opsional kosong), memeriksa tidak ada receipt sukses dan usulan parsial
+dihapus; simulasi kegagalan penghapusan memastikan entri tetap pending privat
+serta dicatat berdasarkan ID saja untuk ditindaklanjuti administrator.
 
 ## Checklist uji XAMPP (gunakan teks contoh tanpa data pribadi)
 

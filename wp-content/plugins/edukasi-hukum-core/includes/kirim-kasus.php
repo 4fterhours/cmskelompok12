@@ -99,6 +99,28 @@ function eh_core_case_text_length( $text ) {
 	return false === $length ? false : $length;
 }
 
+/**
+ * Roll back a partially stored submission so no half-saved entry remains
+ * without a clear outcome. The throttle is released so the visitor may
+ * retry. If the force-delete itself fails, the entry stays private and
+ * pending (never public, no receipt issued) and an administrator can
+ * remove it; the visitor still receives no success confirmation.
+ *
+ * @param int    $post_id     Partially stored post ID.
+ * @param string $throttle_key Transient throttle key.
+ * @return void
+ */
+function eh_core_case_rollback( $post_id, $throttle_key ) {
+	delete_transient( $throttle_key );
+	$deleted = wp_delete_post( $post_id, true );
+	if ( ! $deleted ) {
+		// Keep the CPT's private/pending safeguards; log only the ID so an
+		// administrator can locate and remove this incomplete entry without
+		// exposing its content or contact details in logs.
+		error_log( 'Edukasi Hukum: gagal menghapus usulan kasus parsial dengan ID ' . absint( $post_id ) . '.' );
+	}
+}
+
 /** Validate and store a public case submission as a private pending entry. */
 function eh_core_submit_case() {
 	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
@@ -162,6 +184,9 @@ function eh_core_submit_case() {
 		eh_core_case_redirect( 'unavailable' );
 	}
 	// A salted, temporary digest is used only as a throttle key, never stored with the submission.
+	// This transient throttle is a simple mitigation, not absolute spam
+	// prevention: it is not atomic, shares limits across NAT/proxy users,
+	// and can be bypassed with distributed addresses or concurrent requests.
 	$key = 'eh_c_' . hash_hmac( 'sha256', $ip, wp_salt( 'nonce' ) );
 	if ( get_transient( $key ) ) {
 		eh_core_case_redirect( 'rate' );
@@ -184,22 +209,50 @@ function eh_core_submit_case() {
 		delete_transient( $key );
 		eh_core_case_redirect( 'unavailable' );
 	}
-	update_post_meta( $result, 'eh_pengirim_nama', $name );
-	update_post_meta( $result, 'eh_pengirim_kontak', $email );
-	update_post_meta( $result, 'eh_bidang_hukum', $fields[ $field_raw ] );
-	update_post_meta( $result, 'eh_setuju_publikasi', '1' );
-	update_post_meta( $result, 'eh_status_moderasi', 'menunggu' );
+
+	// Verify important metadata before issuing any success confirmation.
+	// update_post_meta() alone is not proof of storage: it returns false
+	// both on failure and when the value is unchanged, so the stored value
+	// is read back and compared. For a fresh post, a mismatch means the
+	// write did not persist. Check metadata_exists() as well as the value,
+	// because optional name/contact fields may legitimately be empty and
+	// get_post_meta() alone cannot distinguish a missing row from an empty
+	// stored value. On any mismatch the partial entry is rolled back and
+	// the visitor is told the submission could not be saved (no receipt).
+	$important_meta = array(
+		'eh_pengirim_nama'    => $name,
+		'eh_pengirim_kontak'  => $email,
+		'eh_bidang_hukum'     => $fields[ $field_raw ],
+		'eh_setuju_publikasi' => '1',
+		'eh_status_moderasi'  => 'menunggu',
+	);
+	foreach ( $important_meta as $meta_key => $meta_value ) {
+		update_post_meta( $result, $meta_key, $meta_value );
+		if ( ! metadata_exists( 'post', $result, $meta_key ) || get_post_meta( $result, $meta_key, true ) !== $meta_value ) {
+			eh_core_case_rollback( $result, $key );
+			eh_core_case_redirect( 'unavailable' );
+		}
+	}
 	update_post_meta( $result, 'eh_catatan_internal', '' );
 
 	// Mirror the validated field into the shared taxonomy when available.
+	// The meta value above is authoritative for the dashboard; the term
+	// assignment must also succeed, otherwise the entry is rolled back
+	// rather than left half-stored.
 	if ( function_exists( 'term_exists' ) && function_exists( 'wp_insert_term' ) && function_exists( 'wp_set_post_terms' ) ) {
 		$term_id = term_exists( $fields[ $field_raw ], 'bidang_hukum' );
 		if ( ! $term_id ) {
 			$inserted = wp_insert_term( $fields[ $field_raw ], 'bidang_hukum' );
 			$term_id  = is_wp_error( $inserted ) ? 0 : (int) $inserted['term_id'];
 		}
-		if ( $term_id ) {
-			wp_set_post_terms( $result, array( (int) $term_id ), 'bidang_hukum', false );
+		if ( ! $term_id ) {
+			eh_core_case_rollback( $result, $key );
+			eh_core_case_redirect( 'unavailable' );
+		}
+		$assigned = wp_set_post_terms( $result, array( (int) $term_id ), 'bidang_hukum', false );
+		if ( is_wp_error( $assigned ) || false === $assigned ) {
+			eh_core_case_rollback( $result, $key );
+			eh_core_case_redirect( 'unavailable' );
 		}
 	}
 

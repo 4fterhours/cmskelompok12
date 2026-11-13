@@ -12,6 +12,9 @@ $GLOBALS['terms']      = array();
 $GLOBALS['term_posts'] = array();
 $GLOBALS['schedule_failure'] = false;
 $GLOBALS['insert_failure'] = false;
+$GLOBALS['meta_failures'] = array();
+$GLOBALS['deleted_posts'] = array();
+$GLOBALS['delete_failure'] = false;
 $GLOBALS['can_manage'] = true;
 /** Minimal atomic-delete stand-in, not a real database test. */
 class Test_WPDB {
@@ -50,7 +53,9 @@ function current_user_can( $cap ) { return $GLOBALS['can_manage']; }
 function wp_is_post_autosave( $id ) { return false; }
 function wp_is_post_revision( $id ) { return false; }
 function get_post_meta( $id, $key, $single ) { return $GLOBALS['meta'][ $id ][ $key ] ?? ''; }
-function update_post_meta( $id, $key, $value ) { $GLOBALS['meta'][ $id ][ $key ] = $value; return true; }
+function metadata_exists( $type, $id, $key ) { return array_key_exists( $key, $GLOBALS['meta'][ $id ] ?? array() ); }
+function update_post_meta( $id, $key, $value ) { if ( in_array( $key, $GLOBALS['meta_failures'], true ) ) { return false; } $GLOBALS['meta'][ $id ][ $key ] = $value; return true; }
+function wp_delete_post( $post_id, $force = false ) { if ( $GLOBALS['delete_failure'] ) { return false; } $GLOBALS['deleted_posts'][] = array( $post_id, $force ); return true; }
 function wp_unslash( $text ) { return stripslashes( $text ); }
 function wp_slash( $text ) { return addslashes( $text ); }
 function sanitize_text_field( $text ) { return trim( strip_tags( $text ) ); }
@@ -192,4 +197,55 @@ $GLOBALS['transients'] = array();
 $GLOBALS['schedule_failure'] = true;
 status_is( 'confirmation', submit() );
 check( empty( $GLOBALS['options'] ), 'failed receipt setup cleaned up' );
+$GLOBALS['schedule_failure'] = false;
+
+/** Metadata write failure: no success receipt, partial entry rolled back. */
+foreach ( array( 'eh_pengirim_nama', 'eh_pengirim_kontak', 'eh_bidang_hukum', 'eh_setuju_publikasi', 'eh_status_moderasi' ) as $failed_key ) {
+	$GLOBALS['transients'] = array();
+	$GLOBALS['meta_failures'] = array( $failed_key );
+	$GLOBALS['deleted_posts'] = array();
+	$GLOBALS['term_posts'] = array();
+	$GLOBALS['meta'][456] = array();
+	$GLOBALS['options'] = array();
+	$before = count( $GLOBALS['inserted'] );
+	status_is( 'unavailable', submit( array( 'eh_case_name' => 'Penguji', 'eh_case_email' => 'penguji@example.test' ) ) );
+	check( count( $GLOBALS['inserted'] ) === $before + 1, 'insert attempted before meta failure: ' . $failed_key );
+	check( array( array( 456, true ) ) === $GLOBALS['deleted_posts'], 'partial entry force-deleted: ' . $failed_key );
+	check( empty( $GLOBALS['options'] ), 'no receipt after meta failure: ' . $failed_key );
+	check( empty( $GLOBALS['transients'] ), 'throttle released after meta failure: ' . $failed_key );
+	check( empty( $GLOBALS['term_posts'] ), 'taxonomy not assigned after meta failure: ' . $failed_key );
+	$GLOBALS['meta_failures'] = array();
+}
+/** Empty optional values still require a stored metadata row. */
+foreach ( array( 'eh_pengirim_nama', 'eh_pengirim_kontak' ) as $empty_meta_key ) {
+	$GLOBALS['transients'] = array();
+	$GLOBALS['meta_failures'] = array( $empty_meta_key );
+	$GLOBALS['deleted_posts'] = array();
+	$GLOBALS['meta'][456] = array();
+	$GLOBALS['options'] = array();
+	status_is( 'unavailable', submit() );
+	check( array( array( 456, true ) ) === $GLOBALS['deleted_posts'], 'empty optional metadata failure rolled back: ' . $empty_meta_key );
+	check( empty( $GLOBALS['options'] ), 'no receipt for empty optional metadata failure: ' . $empty_meta_key );
+	$GLOBALS['meta_failures'] = array();
+}
+/** Rollback delete itself failing: still no success, entry stays private pending. */
+$GLOBALS['transients'] = array();
+$GLOBALS['meta_failures'] = array( 'eh_bidang_hukum' );
+$GLOBALS['delete_failure'] = true;
+$GLOBALS['deleted_posts'] = array();
+$GLOBALS['meta'][456] = array();
+$GLOBALS['options'] = array();
+status_is( 'unavailable', submit() );
+$last_post = end( $GLOBALS['inserted'] );
+check( 'usulan-kasus' === $last_post['post_type'] && 'pending' === $last_post['post_status'], 'incomplete entry remains private pending if force-delete fails' );
+check( empty( $GLOBALS['options'] ), 'no receipt when rollback delete fails' );
+check( empty( $GLOBALS['transients'] ), 'throttle released when rollback delete fails' );
+check( empty( $GLOBALS['deleted_posts'] ), 'failed delete recorded no deletion' );
+$GLOBALS['delete_failure'] = false;
+$GLOBALS['meta_failures'] = array();
+/** Retry after meta failure succeeds because the throttle was released. */
+$GLOBALS['transients'] = array();
+$redirect = submit();
+check( preg_match( '/eh_case_receipt=([a-f0-9]{64})/', $redirect, $matches ) === 1, 'retry after meta failure succeeds' );
+check( eh_core_consume_case_receipt( $matches[1] ), 'retry receipt consumable' );
 echo "PASS: isolated case CPT, capabilities, publication guard, moderation, validation, spam, throttling, storage, PRG and one-use receipts\n";
