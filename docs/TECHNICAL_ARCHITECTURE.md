@@ -134,7 +134,9 @@ Fase 6 untuk polling global di plugin kustom tetap berlaku dan belum selesai.
 ## Pengecualian terbatas: pertanyaan privat
 
 Plugin mendaftarkan `eh_pertanyaan` dan handler admin-post dengan nonce, validasi,
-honeypot, transient throttle berbasis HMAC IP 60 detik dan redirect 303; tema
+honeypot, transient throttle berbasis HMAC IP 60 detik dan redirect 303. Pesan
+sukses memerlukan token acak sekali pakai, dibuat setelah penyimpanan, yang hash
+dan masa berlakunya disimpan sebagai option (hapus atomik, pembersihan WP-Cron); tema
 merender shortcode form dan fallback saat plugin nonaktif. CPT tidak publik/REST,
 hak kelola dibatasi Admin/Editor, status publik dicegah. Tidak menggunakan CPT
 `usulan-kasus` maupun perubahan PR #1. Ini tidak menggantikan forum native atau

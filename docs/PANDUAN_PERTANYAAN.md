@@ -58,7 +58,16 @@ akses per peran dan tampilan browser **masih perlu diuji lokal**.
 - Tidak ada teks pertanyaan di URL atau pesan; setelah POST respons 303 kembali
   ke halaman. Input yang gagal tidak dipulihkan demi menghindari pemantulan teks;
   simpan sendiri teks nonpribadi jika ingin mengulang. Pesan status pada URL
-  bukan bukti penyimpanan; periksa dashboard.
+  tidak memantulkan isi pertanyaan atau data pribadi. Sukses memerlukan token
+  acak 256-bit yang dibuat setelah `wp_insert_post` berhasil; server menyimpan
+  hanya hash token dan batas waktunya dalam option tanpa autoload. Penggunaan
+  menghapus option secara atomik; token berlaku 10 menit dan tidak dapat dipakai
+  ulang. WP-Cron menghapus token yang tidak dipakai setelah kedaluwarsa; jika
+  cron tidak berjalan, pembersihan fisiknya tertunda meskipun token tetap tidak
+  berlaku. Redirect mengandung token pembawa yang bisa muncul di riwayat atau
+  log URL: jangan membagikan URL tersebut. Jika token gagal dibuat, pertanyaan
+  mungkin sudah tersimpan dan pesan meminta agar tidak langsung mengirim ulang.
+  Konfirmasi bukan pengganti pemeriksaan dashboard.
 
 ## Checklist uji XAMPP (gunakan teks contoh tanpa data pribadi)
 
@@ -77,7 +86,13 @@ atau skrip HTTP lokal dengan nonce valid dari halaman. Jangan ubah DB secara man
 - [ ] Kirim nonce yang diubah atau kedaluwarsa: pesan sesi tidak valid, tidak ada
       entri. Isi `eh_website` (honeypot) dengan POST: gagal, tidak ada entri.
 - [ ] Kirim pertanyaan valid; cek konfirmasi dan respons 303, refresh tidak
-      menghasilkan entri kedua. Cek ada satu entri **Pending** di dashboard;
+      menghasilkan entri kedua atau mengulangi pesan sukses. Buka URL
+      `?eh_question_status=success` tanpa token: pesan sukses tidak muncul.
+      Salin URL konfirmasi, muat ulang atau buka kembali: token yang telah
+      digunakan tidak lagi menampilkan sukses. Untuk uji kedaluwarsa, kirim
+      pertanyaan contoh lagi dan tangkap URL `Location` respons 303 tanpa
+      mengikutinya (mis. klien HTTP tanpa follow redirect); buka setelah lebih
+      dari 10 menit: sukses tidak tampil. Cek entri **Pending** di dashboard;
       teks telah disanitasi, tidak ada metadata identitas atau IP dari fitur.
 - [ ] Kirim pertanyaan valid lain dalam satu menit dari jaringan yang sama: pesan
       batas, tidak ada entri baru; setelah satu menit dapat mengirim lagi.

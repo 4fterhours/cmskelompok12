@@ -109,19 +109,23 @@ function eh_question_form_shortcode() {
 		return '<p class="eh-notice">' . esc_html__( 'Formulir pertanyaan belum tersedia. Silakan coba lagi nanti.', 'edukasi-hukum' ) . '</p>';
 	}
 	$messages = array(
-		'success'     => __( 'Pertanyaan terkirim dan menunggu moderasi. Pertanyaan tidak ditampilkan kepada publik.', 'edukasi-hukum' ),
 		'empty'       => __( 'Pertanyaan tidak boleh kosong.', 'edukasi-hukum' ),
 		'length'      => __( 'Pertanyaan terlalu panjang. Maksimal 2.000 karakter.', 'edukasi-hukum' ),
 		'nonce'       => __( 'Sesi formulir kedaluwarsa atau tidak valid. Muat ulang halaman dan coba lagi.', 'edukasi-hukum' ),
 		'invalid'     => __( 'Pengiriman tidak dapat diproses. Silakan coba lagi.', 'edukasi-hukum' ),
 		'rate'        => __( 'Terlalu banyak pengiriman dari jaringan ini. Tunggu satu menit dan coba lagi.', 'edukasi-hukum' ),
 		'unavailable' => __( 'Pertanyaan belum dapat disimpan. Silakan coba lagi nanti.', 'edukasi-hukum' ),
+		'confirmation' => __( 'Konfirmasi tidak tersedia; pertanyaan mungkin sudah tersimpan. Jangan kirim ulang sebelum diperiksa pengelola.', 'edukasi-hukum' ),
 	);
 	$status = isset( $_GET['eh_question_status'] ) && is_string( $_GET['eh_question_status'] ) ? sanitize_key( wp_unslash( $_GET['eh_question_status'] ) ) : '';
+	$receipt = isset( $_GET['eh_question_receipt'] ) && is_string( $_GET['eh_question_receipt'] ) ? wp_unslash( $_GET['eh_question_receipt'] ) : '';
+	$success = function_exists( 'eh_core_consume_question_receipt' ) && eh_core_consume_question_receipt( $receipt );
 	ob_start();
 	?>
 	<p><?php esc_html_e( 'Pertanyaan akan diperiksa oleh pengelola dan tidak ditampilkan publik. Jangan sertakan nama, alamat, nomor telepon, email, atau data pribadi lainnya.', 'edukasi-hukum' ); ?></p>
-	<?php if ( isset( $messages[ $status ] ) ) : ?>
+	<?php if ( $success ) : ?>
+		<p class="eh-notice" role="status"><?php esc_html_e( 'Pertanyaan terkirim dan menunggu moderasi. Pertanyaan tidak ditampilkan kepada publik.', 'edukasi-hukum' ); ?></p>
+	<?php elseif ( isset( $messages[ $status ] ) ) : ?>
 		<p class="eh-notice" role="status"><?php echo esc_html( $messages[ $status ] ); ?></p>
 	<?php endif; ?>
 	<form class="eh-question-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">

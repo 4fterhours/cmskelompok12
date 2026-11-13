@@ -73,12 +73,73 @@ function eh_core_question_prevent_publication( $data ) {
 }
 add_filter( 'wp_insert_post_data', 'eh_core_question_prevent_publication' );
 
-/** Redirect to the referring local page without including submitted content. */
-function eh_core_question_redirect( $status ) {
+/**
+ * Create a one-use receipt only after storage succeeded. Store no content or IP.
+ * Expiry is enforced on consumption; WP-Cron removes unused expired receipts.
+ *
+ * @return string|false Random receipt, or false if it could not be created.
+ */
+function eh_core_create_question_receipt() {
+	try {
+		$token = bin2hex( random_bytes( 32 ) );
+	} catch ( Exception $exception ) {
+		return false;
+	}
+	$key    = 'eh_q_receipt_' . hash( 'sha256', $token );
+	$expiry = time() + 10 * MINUTE_IN_SECONDS;
+	if ( ! add_option( $key, $expiry, '', false ) ) {
+		return false;
+	}
+	if ( ! wp_schedule_single_event( $expiry, 'eh_core_expire_question_receipt', array( $key ) ) ) {
+		delete_option( $key );
+		return false;
+	}
+	return $token;
+}
+
+/** Clean up unused receipts after expiration (WP-Cron may run late). */
+function eh_core_expire_question_receipt( $key ) {
+	if ( is_string( $key ) && preg_match( '/^eh_q_receipt_[a-f0-9]{64}$/D', $key ) ) {
+		delete_option( $key );
+	}
+}
+add_action( 'eh_core_expire_question_receipt', 'eh_core_expire_question_receipt' );
+
+/**
+ * Atomically consume a live receipt; even concurrent requests cannot both win.
+ * A direct conditional delete avoids the get/delete race and object-cache behavior
+ * of transients. The only stored value is an expiry timestamp.
+ *
+ * @param string $token Bearer receipt from the redirect URL.
+ * @return bool Whether an unexpired receipt was consumed.
+ */
+function eh_core_consume_question_receipt( $token ) {
+	if ( ! is_string( $token ) || ! preg_match( '/^[a-f0-9]{64}$/D', $token ) ) {
+		return false;
+	}
+	global $wpdb;
+	$key = 'eh_q_receipt_' . hash( 'sha256', $token );
+	$deleted = $wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value > %d",
+			$key,
+			time()
+		)
+	);
+	if ( 1 === $deleted ) {
+		wp_cache_delete( $key, 'options' );
+		return true;
+	}
+	return false;
+}
+
+/** Redirect to the submitted local page without including question content. */
+function eh_core_question_redirect( $status, $receipt = '' ) {
 	$page_id = isset( $_POST['eh_page_id'] ) && is_scalar( $_POST['eh_page_id'] ) ? absint( $_POST['eh_page_id'] ) : 0;
 	$target  = $page_id && 'page' === get_post_type( $page_id ) && 'publish' === get_post_status( $page_id ) ? get_permalink( $page_id ) : home_url( '/' );
 	$target  = wp_validate_redirect( $target, home_url( '/' ) );
-	wp_safe_redirect( add_query_arg( 'eh_question_status', $status, $target ) . '#pertanyaan', 303 );
+	$target = $receipt ? add_query_arg( 'eh_question_receipt', $receipt, $target ) : add_query_arg( 'eh_question_status', $status, $target );
+	wp_safe_redirect( $target . '#pertanyaan', 303 );
 	exit;
 }
 
@@ -134,7 +195,11 @@ function eh_core_submit_question() {
 		delete_transient( $key );
 		eh_core_question_redirect( 'unavailable' );
 	}
-	eh_core_question_redirect( 'success' );
+	$receipt = eh_core_create_question_receipt();
+	if ( ! $receipt ) {
+		eh_core_question_redirect( 'confirmation' );
+	}
+	eh_core_question_redirect( '', $receipt );
 }
 add_action( 'admin_post_eh_submit_question', 'eh_core_submit_question' );
 add_action( 'admin_post_nopriv_eh_submit_question', 'eh_core_submit_question' );
