@@ -4,26 +4,31 @@
 > (manual); sesi baru dibuka via `/resume-project` (manual, read-only).
 > Aturan lengkap: `AGENTS.md` § 7. Jangan mencantumkan rahasia di file ini.
 
-## Sesi 2026-11-12 — Dashboard Admin/CMS (PR #7, aktif)
+## Sesi 2026-11-12 — Dashboard Admin/CMS dan integrasi Posts (PR #7, aktif)
 
 - Branch sesi `arena/6a2fa426-cmskelompok12` berasal dari main setelah PR #6
   merge (`ac4f2eb`). Pekerjaan CMS ini merupakan pengecualian terbatas sesuai
   permintaan; roadmap/fase produksi tidak diubah dan PR #1 tidak dipakai.
-- Audit: belum ada ringkasan CMS khusus; editor native WP, CPT publik,
-  taxonomy, meta box moderasi, dan kapabilitas privat pertanyaan/usulan sudah
-  tersedia. Implementasi memakai ulang semua storage dan editor tersebut.
-- Implementasi saat ini: halaman **Edukasi Hukum** untuk Admin/Editor, enam
-  jumlah dinamis dengan tautan daftar, struktur menu yang mengelompokkan
-  artikel `post` standar dan CPT existing, kolom/filter list sesuai taxonomy
-  dan status, serta CSS dashboard responsif. CPT pertanyaan/usulan tetap
-  privat, capability gate dan pencegahan publish tidak berubah.
-- Tes terisolasi `test-admin-dashboard.php`, `test-pertanyaan.php`, dan
-  `test-kirim-kasus.php` sudah lulus dengan PHP WASM; ini bukan uji WordPress
-  XAMPP/browser nyata. Perlu rerun setelah perubahan selanjutnya dan lakukan
-  instruksi manual `docs/PANDUAN_DASHBOARD_ADMIN.md` di XAMPP.
-- Commit implementasi `4619df9` sudah di-push ke `arena/6a2fa426-cmskelompok12`.
-  PR #7 Draft terbuka menuju `main`: https://github.com/4fterhours/cmskelompok12/pull/7.
-  PR belum di-merge; uji XAMPP/browser tetap menunggu pemeriksaan lokal.
+- Audit: editor native WP, CPT publik, taxonomy, meta box moderasi, dan
+  kapabilitas privat pertanyaan/usulan sudah tersedia. Perubahan memakai ulang
+  storage/editor tersebut; artikel edukasi baru menggunakan `post` standar.
+- Dashboard Admin/Editor memakai enam jumlah dinamis dengan tautan daftar,
+  menu untuk `post` standar dan CPT existing, kolom/filter list sesuai taxonomy
+  dan status, serta CSS responsif. CPT pertanyaan/usulan tetap privat, capability
+  gate dan pencegahan publish tidak berubah.
+- Integrasi Posts: Beranda menampilkan tiga post terbaru dan halaman Belajar dari
+  Kasus sembilan post per halaman melalui Query Loop native, kategori, gambar
+  unggulan, judul/permalink, tanggal, ringkasan, tautan baca, dan pagination.
+  Materi statis tetap ada; tes source memeriksa Query Loop serta materi itu.
+- Commit dashboard `4619df9` dan integrasi Posts `28b1f46` telah di-push ke branch
+  sesi. PR #7 tetap Draft terbuka menuju `main`:
+  https://github.com/4fterhours/cmskelompok12/pull/7; tidak di-merge.
+- `check-public-pages.py`, `test-dynamic-posts.py`, lint PHP statis via PHP WASM,
+  dan `git diff --check` lulus. Belum ada uji publikasi post percobaan yang
+  berhasil diverifikasi di XAMPP/browser pengguna. Tindak lanjut wajib: ikuti
+  `docs/PANDUAN_DASHBOARD_ADMIN.md`, buat/publish post di XAMPP, cek Beranda,
+  Belajar dari Kasus, pagination, kategori/gambar dan permalink, lalu pastikan
+  draft/pending/private/trash tak tampak. Jangan merge PR sebelum pemeriksaan itu.
 
 ## Ringkasan Proyek (untuk agent baru)
 
