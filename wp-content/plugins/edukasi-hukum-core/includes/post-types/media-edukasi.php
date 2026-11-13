@@ -51,7 +51,7 @@ function eh_core_register_media_edukasi() {
 				'with_front' => false,
 			),
 			'menu_icon'     => 'dashicons-format-video',
-			'menu_position' => 6,
+			'show_in_menu'  => 'eh-dashboard',
 		)
 	);
 }

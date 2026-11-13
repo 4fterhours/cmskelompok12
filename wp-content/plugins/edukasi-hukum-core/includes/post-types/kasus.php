@@ -54,7 +54,7 @@ function eh_core_register_kasus() {
 				'with_front' => false,
 			),
 			'menu_icon'       => 'dashicons-portfolio',
-			'menu_position'   => 5,
+			'show_in_menu'    => 'eh-dashboard',
 			'map_meta_cap'    => true,
 			'capability_type' => 'post',
 		)

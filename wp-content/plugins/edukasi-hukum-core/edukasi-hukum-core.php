@@ -23,10 +23,13 @@ require_once EH_CORE_DIR . 'includes/post-types/kasus.php';
 require_once EH_CORE_DIR . 'includes/post-types/media-edukasi.php';
 require_once EH_CORE_DIR . 'includes/post-types/agenda.php';
 require_once EH_CORE_DIR . 'includes/post-types/usulan-kasus.php';
+require_once EH_CORE_DIR . 'includes/kirim-kasus.php';
+require_once EH_CORE_DIR . 'includes/pertanyaan.php';
 require_once EH_CORE_DIR . 'includes/taxonomies/bidang-hukum.php';
 require_once EH_CORE_DIR . 'includes/taxonomies/topik.php';
 require_once EH_CORE_DIR . 'includes/taxonomies/jenis-media.php';
 require_once EH_CORE_DIR . 'includes/taxonomies/status-kasus.php';
+require_once EH_CORE_DIR . 'includes/admin-dashboard.php';
 
 /**
  * Load plugin translations.

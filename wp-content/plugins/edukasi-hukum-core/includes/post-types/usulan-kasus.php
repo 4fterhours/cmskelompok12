@@ -2,6 +2,10 @@
 /**
  * Registrasi CPT Usulan Kasus (privat, admin-only).
  *
+ * CPT ini dipakai ulang untuk formulir Kirim Kasus; tidak ada penyimpanan
+ * kedua. Akses dibatasi pada Administrator dan Editor, tidak terdaftar di
+ * REST, tidak dapat di-query publik, dan tidak pernah terbit otomatis.
+ *
  * @package Edukasi_Hukum_Core
  */
 
@@ -13,6 +17,7 @@ defined( 'ABSPATH' ) || exit;
  * @return void
  */
 function eh_core_register_usulan_kasus() {
+	$manage = 'eh_manage_case_submissions';
 	register_post_type(
 		'usulan-kasus',
 		array(
@@ -36,17 +41,17 @@ function eh_core_register_usulan_kasus() {
 				'item_published'     => __( 'Usulan kasus diterbitkan.', 'edukasi-hukum-core' ),
 				'item_updated'       => __( 'Usulan kasus diperbarui.', 'edukasi-hukum-core' ),
 			),
-			'description'         => __( 'Usulan kasus dari pengunjung; hanya dapat dikelola editor dan administrator.', 'edukasi-hukum-core' ),
+			'description'         => __( 'Usulan kasus dari pengunjung; hanya dapat dikelola editor dan administrator. Tidak pernah tampil publik.', 'edukasi-hukum-core' ),
 			'public'              => false,
 			'publicly_queryable'  => false,
 			'exclude_from_search' => true,
 			'show_ui'             => true,
-			'show_in_menu'        => true,
-			'show_in_rest'        => true,
-			'rest_base'           => 'usulan-kasus',
-			'supports'            => array( 'title', 'editor', 'revisions', 'custom-fields', 'author' ),
-			'rewrite'             => false,
+			'show_in_menu'        => 'eh-dashboard',
+			'show_in_rest'        => false,
 			'has_archive'         => false,
+			'rewrite'             => false,
+			'query_var'           => false,
+			'supports'            => array( 'title', 'editor' ),
 			'menu_icon'           => 'dashicons-email-alt',
 			'menu_position'       => 8,
 			'capability_type'     => array( 'eh_usulan', 'eh_usulan_items' ),

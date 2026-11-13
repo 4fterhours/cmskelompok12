@@ -889,6 +889,37 @@ body.admin-bar header.wp-block-template-part {
 	list-style: none;
 }
 
+.eh-article-query .eh-article-card__image {
+	margin: -24px -24px 4px;
+	overflow: hidden;
+	border-radius: var(--eh-radius-card) var(--eh-radius-card) 0 0;
+}
+
+.eh-article-query .eh-article-card__image img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+.eh-article-query .eh-article-card__categories {
+	margin-block: 0;
+}
+
+.eh-article-query .wp-block-post-excerpt__more-link {
+	display: inline-block;
+	margin-top: 8px;
+	border-bottom: 1px solid var(--eh-gold);
+	color: var(--eh-navy);
+	font-size: 14px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.eh-article-query .wp-block-post-excerpt__more-link:hover {
+	color: var(--eh-navy-light);
+}
+
 .eh-pagination {
 	margin-top: 48px;
 	padding-top: 24px;
@@ -1361,4 +1392,354 @@ body.admin-bar header.wp-block-template-part {
 		transition-duration: 0.01ms;
 		animation-duration: 0.01ms;
 	}
+}
+
+/* Halaman presentasi: perluasan komponen editorial yang sudah ada. */
+.eh-public-page .eh-public-section {
+	padding-top: 48px;
+	padding-bottom: 48px;
+}
+
+.eh-section-intro {
+	max-width: 72ch;
+	margin: 0 0 24px;
+	color: var(--eh-ink-muted);
+}
+
+.eh-topic-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.eh-topic-links a {
+	padding: 8px 16px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-pill);
+	background: var(--eh-surface);
+	color: var(--eh-navy);
+	font-weight: 600;
+}
+
+.eh-case-detail {
+	height: auto;
+	max-width: 720px;
+	margin-inline: auto;
+}
+
+.eh-case-step {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr);
+	gap: 8px 16px;
+	padding: 24px 0;
+	border-top: 1px solid var(--eh-line);
+}
+
+.eh-case-step .eh-num {
+	grid-row: span 2;
+	font-size: 32px;
+}
+
+.eh-case-step > * {
+	margin: 0;
+}
+
+.eh-notice {
+	padding: 16px;
+	border-left: 3px solid var(--eh-gold);
+	background: var(--eh-gold-light);
+	color: var(--eh-navy);
+}
+
+.eh-demo-fields {
+	min-width: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* Fieldset memiliki anonymous box pada beberapa browser; grid pada anaknya. */
+.eh-demo-fields__fields {
+	display: grid;
+	gap: 24px;
+	margin-top: 16px;
+}
+
+.eh-demo-fields__field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.eh-demo-fields legend,
+.eh-demo-fields label {
+	font-weight: 700;
+	color: var(--eh-ink);
+}
+
+.eh-demo-fields input:not([type="checkbox"]),
+.eh-demo-fields select,
+.eh-demo-fields textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-paper);
+	color: var(--eh-ink-muted);
+	font: inherit;
+}
+
+.eh-demo-fields button {
+	justify-self: start;
+	padding: 12px 24px;
+	border: 0;
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-navy);
+	color: var(--eh-surface);
+	font: inherit;
+	opacity: 0.7;
+}
+
+.eh-demo-fields .eh-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-weight: 400;
+}
+
+@media (max-width: 640px) {
+	.eh-public-page .eh-public-section {
+		padding-top: 32px;
+		padding-bottom: 32px;
+	}
+
+	.eh-case-step {
+		grid-template-columns: 40px minmax(0, 1fr);
+	}
+}
+
+.eh-public-page [id] {
+	scroll-margin-top: 160px;
+}
+
+/* Variasi thumbnail media tetap memakai komponen dan token tema. */
+.eh-media-card--podcast {
+	background: linear-gradient(140deg, var(--eh-navy) 0%, var(--eh-navy-light) 100%);
+}
+
+.eh-media-card--podcast::after {
+	content: "♫";
+	width: auto;
+	height: auto;
+	border: 0;
+	background: none;
+	color: var(--eh-gold-light);
+	font-size: 48px;
+	line-height: 1;
+}
+
+.eh-media-card--pdf::after {
+	content: "PDF";
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--eh-gold-light);
+	font-size: 14px;
+	font-weight: 700;
+	background: none;
+}
+
+/* Infografis menggunakan blok native: setiap tahap terbaca tanpa CSS. */
+.eh-infographic {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.eh-infographic-step {
+	min-width: 0;
+	padding: 24px;
+	border-top: 3px solid var(--eh-gold);
+	border-radius: var(--eh-radius-card);
+	background: var(--eh-surface);
+	box-shadow: var(--eh-shadow-card);
+}
+
+.eh-infographic-step > * {
+	margin: 0 0 12px;
+}
+
+.eh-infographic-step > :last-child {
+	margin-bottom: 0;
+}
+
+.eh-infographic-step .eh-num {
+	font-size: 32px;
+	color: var(--eh-navy);
+}
+
+/* Polling lokal: pilihan dan status memakai komponen serta token tema. */
+.eh-poll-fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.eh-poll-fieldset legend {
+	padding: 0;
+	color: var(--eh-ink);
+	font-family: var(--eh-serif);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.eh-poll-options {
+	display: grid;
+	gap: 12px;
+	margin-top: 24px;
+}
+
+.eh-poll-option {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-card);
+	background: var(--eh-paper);
+	color: var(--eh-ink);
+}
+
+.eh-poll-option input {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	accent-color: var(--eh-navy);
+}
+
+.eh-poll-option:focus-within {
+	outline: 3px solid var(--eh-gold);
+	outline-offset: 2px;
+}
+
+.eh-poll-submit {
+	margin-top: 24px;
+	padding: 12px 24px;
+	border: 0;
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-navy);
+	color: var(--eh-surface);
+	font: inherit;
+	font-weight: 700;
+}
+
+.eh-poll-submit:disabled {
+	cursor: not-allowed;
+	opacity: 0.65;
+}
+
+.eh-poll-status {
+	margin-bottom: 0;
+}
+
+@media (max-width: 1024px) {
+	.eh-infographic {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.eh-infographic {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Formulir pertanyaan: tampilan saja; pemrosesan ada di plugin. */
+.eh-question-form {
+	display: grid;
+	gap: 12px;
+}
+
+.eh-question-form label {
+	font-weight: 700;
+	color: var(--eh-ink);
+}
+
+.eh-question-form p {
+	margin: 0;
+}
+
+.eh-question-form textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-paper);
+	color: var(--eh-ink);
+	font: inherit;
+}
+
+.eh-question-form button {
+	justify-self: start;
+}
+
+.eh-question-form__trap {
+	position: absolute;
+	left: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+/* Formulir kirim kasus: komponen sama dengan formulir pertanyaan. */
+.eh-case-form {
+	display: grid;
+	gap: 12px;
+}
+
+.eh-case-form label {
+	font-weight: 700;
+	color: var(--eh-ink);
+}
+
+.eh-case-form p {
+	margin: 0;
+}
+
+.eh-case-form input:not([type="checkbox"]),
+.eh-case-form select,
+.eh-case-form textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background: var(--eh-paper);
+	color: var(--eh-ink);
+	font: inherit;
+}
+
+.eh-case-form .eh-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-weight: 400;
+}
+
+.eh-case-form .eh-check input {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	accent-color: var(--eh-navy);
+}
+
+.eh-case-form button {
+	justify-self: start;
 }

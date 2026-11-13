@@ -51,7 +51,7 @@ function eh_core_register_agenda() {
 				'with_front' => false,
 			),
 			'menu_icon'     => 'dashicons-calendar-alt',
-			'menu_position' => 7,
+			'show_in_menu'  => 'eh-dashboard',
 		)
 	);
 }

@@ -111,6 +111,15 @@ publik; hanya gunakan nama term umum. Hitungan term hanya menghitung `post` dan
 | Video hosting | YouTube/Vimeo embed vs self-host | TBD |
 | SEO | plugin SEO (mis. Yoast/Rank Math) vs manual | TBD |
 
+### Demonstrasi polling lokal sementara
+
+Atas persetujuan pengguna, tema menyediakan polling lokal pada halaman Diskusi &
+Agenda memakai JavaScript vanilla dan `localStorage` untuk satu pilihan di browser.
+Script hanya di-enqueue pada halaman publik terkait, bukan editor. Penyimpanan
+ini tidak dikirim ke server, tidak menghasilkan statistik global, dan dapat
+hilang atau dimanipulasi; ia bukan mekanisme anti-double-vote produksi. Keputusan
+Fase 6 untuk polling global di plugin kustom tetap berlaku dan belum selesai.
+
 ## 8. Keamanan & Backup
 
 - Semua input di-sanitize, output di-escape, query pakai `$wpdb->prepare()`.
@@ -122,3 +131,72 @@ publik; hanya gunakan nama term umum. Hitungan term hanya menghitung `post` dan
   `.htaccess` → disimpan **di luar webroot** (`C:\backup-edukasi-hukum\`),
   tidak pernah masuk Git. Uji restore wajib di lingkungan scratch terpisah
   (folder + DB khusus), dibersihkan setelah verifikasi.
+
+## Pengecualian terbatas: pertanyaan privat
+
+Plugin mendaftarkan `eh_pertanyaan` dan handler admin-post dengan nonce, validasi,
+honeypot, transient throttle berbasis HMAC IP 60 detik dan redirect 303. Pesan
+sukses memerlukan token acak sekali pakai, dibuat setelah penyimpanan, yang hash
+dan masa berlakunya disimpan sebagai option (hapus atomik, pembersihan WP-Cron); tema
+merender shortcode form dan fallback saat plugin nonaktif. Filter khusus
+`render_block_core/shortcode` merender hanya blok dengan isi tepat
+`[eh_question_form]` agar pattern dalam template FSE berfungsi tanpa menjalankan
+shortcode lain secara global. CPT tidak publik/REST,
+hak kelola dibatasi Admin/Editor, status publik dicegah. Tidak menggunakan CPT
+`usulan-kasus` maupun perubahan PR #1. Ini tidak menggantikan forum native atau
+rencana form kasus dan polling produksi. Cache, retensi transient/log dan batas
+mitigasi dijelaskan dalam `PANDUAN_PERTANYAAN.md`; render frontend dan POST
+diuji pada WordPress sementara terisolasi, bukan instalasi XAMPP pengguna.
+
+## Artikel edukasi standar WordPress (PR #7)
+
+Artikel edukasi publik menggunakan tipe konten bawaan `post` (bukan CPT atau
+storage tambahan). Pattern beranda `patterns/belajar.php` menampilkan tiga post
+terbit terbaru; pattern halaman Belajar dari Kasus
+`patterns/halaman-belajar-dari-kasus.php` menampilkan sembilan post per halaman
+beserta navigasi pagination. Keduanya memakai Query Loop native dengan urutan
+tanggal menurun, kategori, judul/permalink, tanggal, ringkasan, tautan baca
+selengkapnya, dan featured image yang hanya tampil saat post memilikinya.
+Konten edukasi statis yang telah ada tetap dipertahankan. WordPress Query Loop
+publik mengikuti visibilitas post publik; draft, pending, private, dan trash
+tidak dimasukkan untuk pengunjung umum. Template `single.html` menjadi tujuan
+permalink standar. Pembuatan/penerbitan post baru melalui editor WordPress
+langsung memasukkannya ke Query Loop tanpa perubahan tema.
+
+Checklist statis integrasi ada di
+`wp-content/themes/edukasi-hukum/tests/test-dynamic-posts.py`. Opsi HTTP-nya
+dapat memeriksa tampilan post terbit pada situs lokal dengan `--expect-title`
+dan judul non-publik opsional `--hidden-title`; uji pembuatan post dan tampilan
+sebenarnya di XAMPP tetap perlu dilakukan sebelum PR #7 di-merge.
+
+## Formulir Kirim Kasus (PR #6)
+
+Formulir publik menyimpan usulan ke CPT `usulan-kasus` yang sudah ada
+(tidak ada penyimpanan kedua). CPT diperketat: tidak publik/queryable/REST,
+kapabilitas `eh_manage_case_submissions` khusus Admin/Editor, dan
+publish/future dicegah sehingga "Disetujui untuk Penyuntingan" tidak
+memublikasikan. Handler di `includes/kirim-kasus.php` memakai nonce,
+validasi server-side, sanitasi, honeypot, throttle transient HMAC IP 60
+detik dan redirect 303; pesan sukses memerlukan token acak sekali pakai
+seperti formulir pertanyaan. Status moderasi dan catatan internal disimpan
+sebagai meta; bidang hukum disimpan sebagai meta dan term taxonomy
+`bidang_hukum`. Tema merender shortcode `[eh_case_form]` dengan fallback
+saat plugin nonaktif; filter `render_block_core/shortcode` hanya menangani
+blok dengan isi tepat shortcode formulir. Detail, batas dan checklist ada
+di `docs/PANDUAN_KIRIM_KASUS.md`; render frontend dan POST diuji pada
+WordPress sementara terisolasi, bukan instalasi XAMPP pengguna.
+
+## Dashboard Admin/CMS (PR #7)
+
+`includes/admin-dashboard.php` menambahkan menu **Edukasi Hukum** untuk
+Administrator/Editor. Dashboard menghitung konten melalui API post count
+WordPress dan pertanyaan/usulan pending melalui post type privat yang sudah
+ada. Menu artikel menunjuk ke `post` standar; menu CPT kasus, media, agenda,
+pertanyaan, dan usulan hanya dipindahkan sebagai submenu tanpa mengubah CPT,
+taxonomy, storage, atau alur moderasi. Kapabilitas dashboard khusus
+`eh_view_editorial_dashboard` dibatasi dengan `map_meta_cap`; kedua CPT privat
+tetap memakai gate masing-masing yang telah ada. `assets/css/admin-dashboard.css`
+dimuat hanya pada layar dashboard; list table menggunakan editor dan taxonomy
+native WordPress ditambah kolom status/filter yang relevan. Panduan akses,
+perhitungan, moderasi, XAMPP dan uji lokal: `docs/PANDUAN_DASHBOARD_ADMIN.md`.
+Tidak ada fase roadmap atau fitur produksi lain yang ditandai selesai/diubah.

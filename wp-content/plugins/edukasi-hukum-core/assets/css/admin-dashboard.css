@@ -1,0 +1,140 @@
+.eh-admin-dashboard {
+	--eh-admin-navy: #142b4c;
+	--eh-admin-gold: #c8963e;
+	--eh-admin-paper: #faf8f4;
+	--eh-admin-ink: #1e2a38;
+	--eh-admin-muted: #5d6873;
+	--eh-admin-line: #e5e1d8;
+	max-width: 1280px;
+	color: var(--eh-admin-ink);
+}
+
+.eh-admin-dashboard__header {
+	margin: 20px 0 24px;
+	padding: 26px 30px;
+	border-left: 5px solid var(--eh-admin-gold);
+	border-radius: 4px;
+	background: var(--eh-admin-navy);
+	color: #fff;
+}
+
+.eh-admin-dashboard__header h1 {
+	margin: 4px 0 8px;
+	color: #fff;
+	font-size: 28px;
+	line-height: 1.25;
+}
+
+.eh-admin-dashboard__header > p:last-child {
+	margin: 0;
+	color: #f2f4f7;
+	font-size: 14px;
+}
+
+.eh-admin-dashboard__eyebrow {
+	margin: 0;
+	color: #f2d9ad;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .12em;
+}
+
+.eh-admin-dashboard__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.eh-admin-dashboard__card {
+	display: flex;
+	min-height: 190px;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 21px 22px;
+	border: 1px solid var(--eh-admin-line);
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 2px 8px rgb(20 43 76 / 6%);
+	color: var(--eh-admin-ink);
+	text-decoration: none;
+	transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.eh-admin-dashboard__card:hover {
+	transform: translateY(-2px);
+	border-color: var(--eh-admin-gold);
+	box-shadow: 0 5px 14px rgb(20 43 76 / 12%);
+	color: var(--eh-admin-navy);
+}
+
+.eh-admin-dashboard__card:focus-visible {
+	outline: 3px solid var(--eh-admin-gold);
+	outline-offset: 2px;
+}
+
+.eh-admin-dashboard__label {
+	color: var(--eh-admin-navy);
+	font-size: 15px;
+	font-weight: 650;
+	line-height: 1.35;
+}
+
+.eh-admin-dashboard__count {
+	margin: 8px 0 2px;
+	color: var(--eh-admin-navy);
+	font-size: 32px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
+.eh-admin-dashboard__note {
+	color: var(--eh-admin-muted);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.eh-admin-dashboard__link {
+	margin-top: auto;
+	padding-top: 14px;
+	color: #76500f;
+	font-size: 13px;
+	font-weight: 650;
+}
+
+.eh-admin-dashboard__footnote {
+	margin-top: 18px;
+	padding: 12px 15px;
+	border-left: 3px solid var(--eh-admin-gold);
+	background: var(--eh-admin-paper);
+	color: var(--eh-admin-ink);
+}
+
+@media (max-width: 960px) {
+	.eh-admin-dashboard__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 600px) {
+	.eh-admin-dashboard__header {
+		padding: 22px 20px;
+	}
+
+	.eh-admin-dashboard__header h1 {
+		font-size: 24px;
+	}
+
+	.eh-admin-dashboard__grid {
+		grid-template-columns: 1fr;
+	}
+
+	.eh-admin-dashboard__card {
+		min-height: 165px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.eh-admin-dashboard__card {
+		transition: none;
+	}
+}

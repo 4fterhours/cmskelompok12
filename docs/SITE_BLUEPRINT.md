@@ -85,6 +85,10 @@ kasus, daftar pasal/rujukan.
 
 **Tujuan:** kanal konten visual — video, foto dokumentasi, infografis.
 
+**Cakupan demo presentasi:** sesuai prioritas pengguna, galeri demo menonjolkan
+Video, Infografis, Podcast, dan PDF. Foto tetap kebutuhan rancangan produksi
+di bawah; belum ditampilkan pada galeri demo. Podcast/PDF belum tersedia.
+
 **Subfitur:**
 - Galeri media dengan tab/filter: Video, Infografis, Foto.
 - Kartu media: thumbnail, judul, jenis media, durasi (video), tanggal.
@@ -169,3 +173,10 @@ kasus, daftar pasal/rujukan.
 | Diskusi & Agenda | Arsip + single CPT | `agenda`, diskusi (TBD), polling | daftar, vote, diskusi |
 | Kontak & Kirim Kasus | Halaman statis + form | `usulan-kasus` | kirim form |
 | Admin/CMS | wp-admin | semua | kelola konten |
+
+## Tambahan terbatas — pertanyaan privat pada Diskusi & Agenda
+
+Formulir menerima pertanyaan untuk moderasi privat dalam plugin ketika plugin
+aktif; bukan forum publik dan tidak mengubah rencana komentar native. Agenda
+dan topik masih contoh, polling tetap lokal. Uji dan batasnya tercatat pada
+`PANDUAN_PERTANYAAN.md`.

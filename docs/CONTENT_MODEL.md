@@ -69,7 +69,9 @@ panjang ber-anchor, (b) CPT kecil `istilah` — **TBD** saat implementasi.
 ## 5. Polling
 
 Mekanisme **diputuskan (Fase 0): custom di plugin kustom**, bukan plugin pihak
-ketiga. Struktur data:
+ketiga. Demonstrasi sementara di tema menyimpan satu pilihan lokal per browser;
+itu bukan data polling global dan tidak mengubah model produksi berikut.
+Struktur data:
 
 | Data | Catatan |
 |---|---|
@@ -99,10 +101,9 @@ Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
 | Bidang hukum | taxonomy `bidang_hukum` | — | ✔ |
 | Nama pengirim | text | `eh_pengirim_nama` | opsional (boleh anonim) |
 | Kontak pengirim | email/text | `eh_pengirim_kontak` | opsional |
-| Setuju dipublikasikan | checkbox | `eh_setuju_publikasi` | ✔ |
-| Lampiran | attachment ID | `eh_lampiran` | opsional (batas ukuran TBD) |
-| Status kurasi | post status: `draft` (baru) → review → terbit sebagai `kasus` | — |
-| IP/waktu kirim | meta `eh_ip`, post date | otomatis |
+| Persetujuan pemrosesan informasi | checkbox | `eh_setuju_pengolahan` | ✔ |
+| Status moderasi | meta `eh_status_moderasi`: `menunggu` / `revisi` / `ditolak` / `disetujui` | ✔ |
+| Catatan internal | textarea | `eh_catatan_internal` | opsional |
 
 **Aturan:** CPT `publicly_queryable = false`, `exclude_from_search = true`.
 Hanya Editor/Administrator yang diberi capability khusus usulan saat aktivasi;
@@ -133,3 +134,12 @@ kasus ←(eh_kasus_terkait)— kasus lain
 bidang_hukum — kasus, post, usulan-kasus
 usulan-kasus →(kurasi)→ kasus baru
 ```
+
+## Implementasi terbatas — pertanyaan Diskusi & Agenda
+
+CPT `eh_pertanyaan` terpisah dari `usulan-kasus`: isi berupa teks yang
+disanitasi, judul generik, author 0 dan status awal pending; komentar dan ping
+ditutup. Tidak publik, tidak queryable, tidak di REST/pencarian; kapabilitas
+khusus dibatasi peran Admin/Editor. Publish/future dicegah; moderasi hanya di
+dashboard, bukan alur publikasi. Lihat `PANDUAN_PERTANYAAN.md` untuk privasi,
+batas dan pengujian yang masih diperlukan. Tidak menggantikan rancangan forum.

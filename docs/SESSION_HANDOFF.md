@@ -4,6 +4,32 @@
 > (manual); sesi baru dibuka via `/resume-project` (manual, read-only).
 > Aturan lengkap: `AGENTS.md` § 7. Jangan mencantumkan rahasia di file ini.
 
+## Sesi 2026-11-12 — Dashboard Admin/CMS dan integrasi Posts (PR #7, aktif)
+
+- Branch sesi `arena/6a2fa426-cmskelompok12` berasal dari main setelah PR #6
+  merge (`ac4f2eb`). Pekerjaan CMS ini merupakan pengecualian terbatas sesuai
+  permintaan; roadmap/fase produksi tidak diubah dan PR #1 tidak dipakai.
+- Audit: editor native WP, CPT publik, taxonomy, meta box moderasi, dan
+  kapabilitas privat pertanyaan/usulan sudah tersedia. Perubahan memakai ulang
+  storage/editor tersebut; artikel edukasi baru menggunakan `post` standar.
+- Dashboard Admin/Editor memakai enam jumlah dinamis dengan tautan daftar,
+  menu untuk `post` standar dan CPT existing, kolom/filter list sesuai taxonomy
+  dan status, serta CSS responsif. CPT pertanyaan/usulan tetap privat, capability
+  gate dan pencegahan publish tidak berubah.
+- Integrasi Posts: Beranda menampilkan tiga post terbaru dan halaman Belajar dari
+  Kasus sembilan post per halaman melalui Query Loop native, kategori, gambar
+  unggulan, judul/permalink, tanggal, ringkasan, tautan baca, dan pagination.
+  Materi statis tetap ada; tes source memeriksa Query Loop serta materi itu.
+- Commit dashboard `4619df9` dan integrasi Posts `28b1f46` telah di-push ke branch
+  sesi. PR #7 tetap Draft terbuka menuju `main`:
+  https://github.com/4fterhours/cmskelompok12/pull/7; tidak di-merge.
+- `check-public-pages.py`, `test-dynamic-posts.py`, lint PHP statis via PHP WASM,
+  dan `git diff --check` lulus. Belum ada uji publikasi post percobaan yang
+  berhasil diverifikasi di XAMPP/browser pengguna. Tindak lanjut wajib: ikuti
+  `docs/PANDUAN_DASHBOARD_ADMIN.md`, buat/publish post di XAMPP, cek Beranda,
+  Belajar dari Kasus, pagination, kategori/gambar dan permalink, lalu pastikan
+  draft/pending/private/trash tak tampak. Jangan merge PR sebelum pemeriksaan itu.
+
 ## Ringkasan Proyek (untuk agent baru)
 
 - Platform edukasi & analisis kasus hukum berbasis WordPress, XAMPP localhost.
@@ -25,6 +51,24 @@
 | 4–8 | ☐ |
 
 ## Konteks Kunci Sesi Terakhir (baca riwayat di bawah untuk detail)
+
+- Dengan persetujuan pengecualian roadmap, fitur pertanyaan privat ditambahkan
+  pada plugin dan tema, terpisah dari `usulan-kasus` dan PR #1. Rincian aktivasi,
+  privasi dan checklist XAMPP ada di `docs/PANDUAN_PERTANYAAN.md`. PR #5
+  menggunakan token acak sekali pakai untuk pesan sukses. Filter khusus blok
+  shortcode memperbaiki render FSE; frontend WordPress 6.8.3 sementara (SQLite)
+  diuji dengan plugin aktif dan nonaktif serta POST dan token. XAMPP pengguna,
+  akses per peran, pembersihan WP-Cron dan browser visual belum diuji. Tidak ada
+  fase yang ditandai selesai, dan forum/polling produksi tidak berubah.
+
+- Polling demo Diskusi & Agenda kini menyimpan pilihan hanya di browser; belum
+  diuji di WordPress/browser lokal. Fase 6 dan polling global tetap tertunda.
+
+- Pengguna melaporkan lima halaman demo versi sebelumnya tampil di WordPress
+  lokal; polish berikutnya ditulis dan diuji statis, belum diuji ulang lokal.
+
+- Prioritas baru: lima halaman demo ditulis; lihat `docs/PANDUAN_PRESENTASI.md`.
+  Belum diuji di WordPress lokal atau browser, dan belum dibuat di database.
 
 - Tema `edukasi-hukum` (block theme FSE) lengkap: 7 template, 2 parts,
   10 pattern Beranda, theme.json v3 valid, komponen `.eh-*` di CSS.
@@ -74,6 +118,146 @@
 - Dokumen ini diperbarui manual; perintah `/handoff` tidak dijalankan.
 
 ## Riwayat Sesi
+
+### Sesi 2026-11-13 — Formulir Kirim Kasus (PR #6, draft)
+
+- **Fase aktif:** pengecualian terbatas yang disetujui pengguna untuk
+  mengerjakan Kirim Kasus sebelum Fase 2 selesai; status fase tidak berubah
+  dan fitur lain tidak dimulai. PR #1 tidak dipakai.
+- **Selesai:** CPT `usulan-kasus` diperketat (tanpa REST/query publik,
+  kapabilitas Admin/Editor, anti-publikasi) dan dipakai ulang untuk
+  formulir publik dengan nonce, validasi, honeypot, throttle, PRG dan
+  token konfirmasi sekali pakai; dashboard moderasi (status + catatan
+  internal) tanpa publikasi otomatis; formulir tema `[eh_case_form]`
+  dengan fallback dan render FSE; tanpa lampiran. Dokumentasi:
+  `docs/PANDUAN_KIRIM_KASUS.md`.
+- **Pengujian:** tes terisolasi PHP lulus; frontend WordPress 6.8.3
+  sementara (SQLite) diuji aktif/nonaktif, POST, penyimpanan pending,
+  peran, REST dan anti-publikasi. Bug `sanitize_email` ditemukan dan
+  diperbaiki. XAMPP pengguna, akun peran nyata, WP-Cron dan browser
+  visual belum diuji. PR #6 tetap draft, belum merge.
+
+### Sesi 2026-11-12 23:18 UTC — Polling lokal sementara
+
+- **Fase aktif:** Fase 2 belum selesai, Fase 3 berjalan; Fase 6 tetap belum
+  selesai. Pengguna secara eksplisit menyetujui pengecualian terbatas untuk
+  polling demonstrasi localStorage di tema, dan melarang perubahan roadmap atau
+  rencana polling global melalui plugin.
+- **Selesai (terverifikasi dalam pengujian terisolasi):** tiga opsi radio,
+  tombol aktif hanya setelah memilih, konfirmasi lokal, pemulihan pilihan,
+  penguncian tampilan, pesan kegagalan storage, dan sinkronisasi event antartab.
+  Script di-enqueue pada halaman publik Diskusi & Agenda, bukan editor.
+- **Belum selesai:** WordPress/XAMPP pengguna, browser sesungguhnya, keyboard,
+  dan layout pada 375/768/1280 belum diuji untuk perubahan ini. Belum ada polling
+  global, statistik, backend, migrasi, atau perlindungan anti-manipulasi.
+- **Keputusan teknis:** penyimpanan localStorage hanya per origin/browser dan
+  kunci memuat `home_url`, sehingga instalasi `/cms/` terpisah dari situs root.
+  Menghapus atau mengubah storage bisa memungkinkan pemilihan ulang; pilihan
+  tidak dikirim ke server. Fieldset default nonaktif jika JS/config tidak ada.
+  Keputusan plugin custom Fase 6 tetap berlaku; roadmap tidak diubah.
+- **File berubah:** `docs/CONTENT_MODEL.md`, `docs/DESIGN_SYSTEM.md`,
+  `docs/PANDUAN_PRESENTASI.md`, `docs/SITE_BLUEPRINT.md`,
+  `docs/TECHNICAL_ARCHITECTURE.md`, dan file handoff ini; di tema
+  `edukasi-hukum`: `functions.php`, `assets/css/eh-styles.css`,
+  `assets/js/eh-local-poll.js`, `patterns/halaman-diskusi-agenda.php`,
+  `tests/check-public-pages.py`, `tests/check-poll-enqueue.php`, dan
+  `tests/local-poll.test.cjs`.
+- **Pengujian:** `node --check` lulus; `node --test` + jsdom: 9/9 lulus
+  (ketiga pilihan, simpan/pulihkan, larangan UI, storage gagal, nilai asing,
+  event antartab, dan fallback). PHP WASM 8.1.34 lint untuk `functions.php`,
+  pattern, dan tes PHP: lulus. Stub PHP enqueue dan `check-public-pages.py`
+  lulus; parser WordPress membaca 29 file/695 blok; parser HTML5 dan CSS lulus;
+  `git diff --check` lulus. Semua ini uji terisolasi, bukan runtime WP.
+- **Masalah terbuka:** `curl http://localhost/cms` gagal di sandbox (HTTP 000).
+  Chromium headless sandbox gagal memulai karena `libnspr4.so` tidak tersedia;
+  karenanya tidak ada klaim uji visual/browser sebenarnya. Template atau pola
+  yang disimpan di database dapat mengalahkan file tema.
+- **Langkah berikutnya:** gunakan checklist `docs/PANDUAN_PRESENTASI.md` untuk
+  menguji XAMPP, reload, browser yang menolak storage, keyboard, console dan
+  responsif; periksa override template sebelum melakukan perubahan database.
+  Jalankan `/resume-project` pada awal sesi berikutnya.
+
+### Sesi 2026-11-12 15:28 UTC — Polish demo presentasi
+
+- **Fase aktif:** Fase 2 belum selesai, Fase 3 berjalan; pengecualian urutan
+  untuk demo Fase 3–5 tetap berlaku. Fitur backend tidak dikerjakan.
+- **Selesai (terverifikasi secara statis):** isi dan alur simulasi bedah kasus,
+  ilustrasi Pasal 28D dan glosarium, galeri empat format dengan infografis blok
+  native, mock polling/pertanyaan, mock usulan, serta label navigasi/footer
+  diperbarui. URL/anchor dan kontrol nonaktif diperiksa dengan uji source.
+- **Belum selesai:** pengguna melaporkan lima halaman versi sebelum polish telah
+  tampil di WordPress lokal. Perubahan sesi ini belum diuji di WordPress/browser
+  lokal; uji keyboard dan 375/768/1280 masih terbuka. Form, polling, forum,
+  konsultasi, video, podcast dan PDF tetap tidak aktif/tidak tersedia.
+- **Keputusan teknis:** memakai komponen/tokens tema yang ada; grid infografis
+  4→2→1 dan fieldset nonaktif memakai wrapper agar label/field terpisah. Tidak
+  ada tautan sumber hukum eksternal karena alamat resmi belum diverifikasi.
+  Blueprint mencantumkan Foto, namun instruksi pengguna memprioritaskan empat
+  format demo; foto tetap di rancangan produksi dan tidak ditampilkan pada demo.
+- **File berubah:** `docs/{DESIGN_SYSTEM,DEVELOPMENT_ROADMAP,PANDUAN_PRESENTASI,
+  SITE_BLUEPRINT,SESSION_HANDOFF}.md`; pada tema `edukasi-hukum`:
+  `assets/css/eh-styles.css`, `patterns/header-bar.php`,
+  `patterns/footer-columns.php`, `patterns/halaman-{bedah-kasus,
+  belajar-dari-kasus,media,diskusi-agenda,kontak-kirim-kasus}.php`, dan
+  `tests/check-public-pages.py`. Tidak ada perubahan plugin atau database.
+- **Pengujian:** PHP WASM 8.1.34 `-l` untuk 7 pattern PHP yang diubah: lulus.
+  `PHP=8.1 EH_PHP=<php-wasm-cli> python .../tests/check-public-pages.py`: lulus
+  untuk tautan `/cms/`, anchor, urutan alur, label dan kontrol demo nonaktif.
+  WordPress block serialization parser: 29 file/699 blok tanpa freeform tak
+  terduga; parser HTML5: 15 pola tanpa parse error; parser CSS dan JSON lulus;
+  `git diff --check` lulus. Pemeriksaan breakpoint hanya statis.
+- **Masalah terbuka:** `curl http://localhost/cms` di sandbox gagal (HTTP 000);
+  tidak dapat mengakses XAMPP pengguna atau memastikan kustomisasi template/part
+  di database tidak mengalahkan source. Pengujian lokal setelah polish wajib.
+  Blueprint dan model media mencakup foto; keputusan empat format hanya untuk demo.
+- **Langkah berikutnya:** ikuti `docs/PANDUAN_PRESENTASI.md` untuk memasang
+  perubahan dan menguji ulang enam menu, focus, layout, dan status nonaktif pada
+  375/768/1280px tanpa menimpa kustomisasi. Setelah presentasi lanjutkan fase
+  sesuai roadmap. Jalankan `/resume-project` pada awal sesi berikutnya.
+
+### Sesi 2026-11-12 — Demo lima halaman untuk deadline
+
+- **Fase aktif:** Fase 2 belum selesai; Fase 3 berjalan. Atas prioritas pengguna,
+  demo tampilan untuk area Fase 3–5 ditulis lebih awal tanpa menyatakan fase
+  dependensi selesai; backend lanjutan dan Fase 6 dibekukan untuk presentasi.
+- **Selesai (terverifikasi secara statis):** lima template halaman dan pola
+  demonstrasi, navigasi/CTA menuju slug baru, serta panduan dan checklist lokal.
+  Setiap simulasi tidak mengklaim sebagai kasus nyata; form tidak mengirim data.
+- **Belum selesai:** belum ada uji WordPress, editor, visual browser atau
+  keyboard di XAMPP; halaman belum dibuat/diterbitkan di database lokal. Fitur
+  dinamis dan pengiriman, polling, konsultasi, diskusi, media riil tetap tertunda.
+- **Keputusan teknis:** template block `page-{slug}` menggunakan satu pola
+  statis masing-masing dan tidak menampilkan Post Content; slug juga didaftarkan
+  sebagai custom template. Ini menghindari ketergantungan data yang belum ada.
+  Email/jam pada footer lama diganti TBD karena belum diverifikasi. Nama branch
+  sesi adalah `arena/ae8d8af5-cmskelompok12` dari commit `a569c3e` main, bukan
+  branch yang diminta pengguna; branch sesi tidak dapat diganti. PR #1 tidak
+  dipakai. Navbar mobile tetap wrap sebagaimana implementasi lama; design system
+  juga menyebut hamburger, sehingga keputusan final masih terbuka.
+- **File berubah:** `docs/DEVELOPMENT_ROADMAP.md`, `docs/SESSION_HANDOFF.md`,
+  `docs/PANDUAN_PRESENTASI.md`; `theme.json`; `assets/css/eh-styles.css`;
+  lima `templates/page-{bedah-kasus,belajar-dari-kasus,media,diskusi-agenda,
+  kontak-kirim-kasus}.html`; lima pola `patterns/halaman-<slug>.php`;
+  `patterns/{header-bar,footer-columns,hero,cta,belajar,media,kasus-terbaru,
+  kasus-trending,kasus-pilihan,kategori}.php`; dan
+  `tests/check-public-pages.py` — semuanya di tema `edukasi-hukum` kecuali docs.
+- **Pengujian:** PHP WASM 8.1.34 `-l` untuk 15 pattern PHP berubah: lulus.
+  `PHP=8.1 EH_PHP=<php-wasm-cli> python .../tests/check-public-pages.py`:
+  lulus, validasi struktur blok/JSON, tujuan header/footer dan anchor `/cms/`.
+  `@wordpress/block-serialization-default-parser`: 29 template/part/pola,
+  657 blok terbaca, tanpa markup bebas tak terduga. `python -m json.tool
+  theme.json` dan `git diff --check` lulus. Pemeriksaan breakpoint 1024/640
+  dilakukan secara statis, bukan di browser.
+- **Masalah terbuka:** sandbox tidak memiliki instalasi WordPress lokal;
+  `curl http://localhost/cms` gagal tersambung (HTTP 000). Salinan template/part
+  di database atau slug yang telah terpakai dapat mengalahkan source baru. Dokumen
+  arsitektur/blueprint memiliki TBD lama; sebagian registrasi plugin sudah ada di
+  main meskipun handoff lama menulis Fase 2 berikutnya, dan tidak diuji di sesi ini.
+- **Langkah berikutnya:** pengguna mengikuti `docs/PANDUAN_PRESENTASI.md`,
+  memeriksa konflik slug, menyiapkan halaman dan melakukan checklist lokal;
+  setelah presentasi selesaikan Fase 2 dan lanjutkan fitur berurutan. Jalankan
+  `/resume-project` pada awal sesi berikutnya.
+
 
 ### Sesi 2026-11-12 (3) — Fase 1: Tema edukasi-hukum + Beranda ✅
 

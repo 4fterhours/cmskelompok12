@@ -77,7 +77,10 @@ Wajib diuji di 375px, 768px, 1280px (lihat `AGENTS.md` § 5).
 | Skip-link + `:focus-visible` | Aksesibilitas (gold 3px, `prefers-reduced-motion` dihormati) | ✅ |
 | Tombol primary/outline | navy / outline gold (fallback CSS agar konsisten) | ✅ |
 | `.eh-query-list` | Query loop daftar post (index/archive) | ✅ |
-| Pagination, breadcrumb, form field, widget polling, kartu agenda | Belum dibutuhkan (Fase 3+) | ☐ |
+| `.eh-demo-fields*` | Formulir contoh nonaktif dengan field dan label berjarak; bukan form produksi | 🔄 demo |
+| `.eh-poll-options` / `.eh-poll-option` / `.eh-poll-submit` | Radio dan tombol polling demonstrasi, status inline; pilihan hanya tersimpan di browser | 🔄 demo lokal |
+| `.eh-infographic*` | Alur empat langkah berbasis blok native, responsif 4→2→1 pada 1024/640 | 🔄 demo |
+| Pagination, breadcrumb, form produksi, widget polling aktif, kartu agenda dinamis | Fase 3+ | ☐ |
 
 ## 7. Navigasi
 
