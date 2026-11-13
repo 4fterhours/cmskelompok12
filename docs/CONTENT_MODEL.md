@@ -101,7 +101,7 @@ Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
 | Bidang hukum | taxonomy `bidang_hukum` | — | ✔ |
 | Nama pengirim | text | `eh_pengirim_nama` | opsional (boleh anonim) |
 | Kontak pengirim | email/text | `eh_pengirim_kontak` | opsional |
-| Persetujuan pengiriman | checkbox | `eh_setuju_publikasi` | ✔ |
+| Persetujuan pemrosesan informasi | checkbox | `eh_setuju_pengolahan` | ✔ |
 | Status moderasi | meta `eh_status_moderasi`: `menunggu` / `revisi` / `ditolak` / `disetujui` | ✔ |
 | Catatan internal | textarea | `eh_catatan_internal` | opsional |
 
@@ -109,6 +109,11 @@ Lampiran tidak didukung pada versi pertama. IP tidak disimpan bersama
 usulan; waktu kirim mengikuti tanggal post. Status post tetap non-publik
 (`pending`); "Disetujui untuk Penyuntingan" adalah status moderasi, bukan
 publikasi. Publikasi sebagai `kasus` memerlukan kurasi terpisah.
+
+Persetujuan checkbox adalah persetujuan pemrosesan informasi untuk
+peninjauan, moderasi, dan komunikasi terkait usulan; bukan persetujuan/izin
+publikasi. Jika publikasi kelak dipertimbangkan, diperlukan proses persetujuan
+publikasi terpisah. Tidak ada izin publikasi otomatis dari pengiriman.
 
 **Aturan:** CPT `public=false`, `publicly_queryable = false`,
 `exclude_from_search = true`, `show_in_rest = false`, `query_var = false`.

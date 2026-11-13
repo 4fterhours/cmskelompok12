@@ -46,14 +46,19 @@ fitur.
 - Field: nama (opsional), email kontak (opsional), judul kasus (wajib),
   bidang hukum (wajib: Pidana, Perdata, ITE, Konsumen, Ketenagakerjaan),
   kronologi singkat (wajib, maks. 5.000 karakter), dan persetujuan
-  pengiriman (wajib). Tidak ada unggah lampiran pada versi pertama.
+  pemrosesan informasi (wajib, meta `eh_setuju_pengolahan`). Tidak ada unggah
+  lampiran pada versi pertama. Checkbox menyatakan pemrosesan informasi untuk
+  peninjauan, moderasi, dan komunikasi terkait usulan bila diperlukan.
 - Nama dan email hanya digunakan untuk komunikasi terkait usulan dan hanya
   bila diperlukan untuk tindak lanjut. Formulir tidak meminta nomor
   identitas, alamat rumah, atau data sensitif lain; pengunjung diminta tidak
   mencantumkan data pribadi pihak lain.
-- Pengiriman bukan konsultasi hukum dan tidak menjamin publikasi. Usulan
-  hanya digunakan untuk peninjauan dan pengembangan konten edukasi;
-  identitas dan informasi sensitif harus disamarkan sebelum materi
+- Pengiriman bukan konsultasi hukum dan tidak menjamin publikasi. Persetujuan
+  pengiriman hanya mencakup pemrosesan informasi untuk peninjauan, moderasi,
+  dan komunikasi terkait usulan bila diperlukan; persetujuan ini bukan izin
+  atau persetujuan publikasi. Jika usulan kelak dipertimbangkan untuk
+  dipublikasikan, diperlukan proses persetujuan publikasi yang terpisah.
+  Identitas dan informasi sensitif harus disamarkan sebelum materi
   dipublikasikan.
 - Plugin tidak menyimpan IP bersama usulan. Throttle memakai HMAC IP
   `REMOTE_ADDR` bersalt WordPress sebagai kunci transient selama 60 detik;
@@ -141,10 +146,12 @@ wp-content/plugins/edukasi-hukum-core/tests/test-kirim-kasus.php` dan `php
 wp-content/themes/edukasi-hukum/tests/test-case-form.php`, ditambah tes
 pertanyaan PR #5 dan `check-public-pages.py`. Stub hanya memeriksa logika,
 bukan WP, database, jaringan, akses peran nyata atau browser. Tes Kirim Kasus
-juga mensimulasikan kegagalan tulis setiap metadata penting (termasuk nilai
-opsional kosong), memeriksa tidak ada receipt sukses dan usulan parsial
-dihapus; simulasi kegagalan penghapusan memastikan entri tetap pending privat
-serta dicatat berdasarkan ID saja untuk ditindaklanjuti administrator.
+juga memeriksa bahwa persetujuan disimpan hanya di `eh_setuju_pengolahan`
+dan tidak membuat metadata izin publikasi. Tes tersebut mensimulasikan
+kegagalan tulis setiap metadata penting (termasuk nilai opsional kosong),
+memeriksa tidak ada receipt sukses dan usulan parsial dihapus; simulasi
+kegagalan penghapusan memastikan entri tetap pending privat serta dicatat
+berdasarkan ID saja untuk ditindaklanjuti administrator.
 
 ## Checklist uji XAMPP (gunakan teks contoh tanpa data pribadi)
 

@@ -156,6 +156,10 @@ assert 'type="file"' not in contact and 'eh-demo-fields' not in contact
 assert 'Jangan cantumkan data pribadi pihak lain' in contact
 assert 'bukan konsultasi hukum' in contact
 assert 'tidak menjamin publikasi' in contact
+assert 'Fitur pengiriman belum aktif' not in contact
+assert 'tidak langsung terbit' in contact
+assert 'bukan izin publikasi' in contact
+assert 'persetujuan publikasi yang terpisah' in contact
 css = (THEME / 'assets/css/eh-styles.css').read_text(encoding='utf-8')
 assert '.eh-demo-fields__field' in css and '.eh-poll-options' in css
 assert '@media (max-width: 1024px)' in css and '@media (max-width: 640px)' in css

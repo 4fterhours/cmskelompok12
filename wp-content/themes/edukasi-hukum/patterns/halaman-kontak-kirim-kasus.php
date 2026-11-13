@@ -76,7 +76,7 @@
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">FAQ</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Apakah usulan langsung terbit?</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Rencana alur mengharuskan kurasi sebelum publikasi. Fitur pengiriman belum aktif.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Usulan masuk untuk peninjauan dan moderasi, tidak langsung terbit. Persetujuan saat mengirim hanya mencakup pemrosesan informasi untuk tujuan tersebut, bukan izin publikasi. Jika usulan kelak dipertimbangkan untuk dipublikasikan, diperlukan proses persetujuan publikasi yang terpisah.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->

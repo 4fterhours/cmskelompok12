@@ -173,7 +173,7 @@ function eh_case_form_shortcode() {
 		'length'       => __( 'Input terlalu panjang. Periksa batas karakter setiap bidang.', 'edukasi-hukum' ),
 		'field'        => __( 'Bidang hukum tidak valid. Pilih salah satu bidang yang tersedia.', 'edukasi-hukum' ),
 		'email'        => __( 'Format email kontak tidak valid.', 'edukasi-hukum' ),
-		'consent'      => __( 'Persetujuan pengiriman wajib dicentang.', 'edukasi-hukum' ),
+		'consent'      => __( 'Persetujuan pemrosesan informasi wajib dicentang.', 'edukasi-hukum' ),
 		'nonce'        => __( 'Sesi formulir kedaluwarsa atau tidak valid. Muat ulang halaman dan coba lagi.', 'edukasi-hukum' ),
 		'invalid'      => __( 'Pengiriman tidak dapat diproses. Silakan coba lagi.', 'edukasi-hukum' ),
 		'rate'         => __( 'Terlalu banyak pengiriman dari jaringan ini. Tunggu satu menit dan coba lagi.', 'edukasi-hukum' ),
@@ -186,7 +186,7 @@ function eh_case_form_shortcode() {
 	$fields  = function_exists( 'eh_core_case_fields' ) ? eh_core_case_fields() : array();
 	ob_start();
 	?>
-	<p><?php esc_html_e( 'Usulan hanya digunakan untuk peninjauan dan pengembangan konten edukasi. Pengiriman bukan konsultasi hukum dan tidak menjamin publikasi. Identitas dan informasi sensitif harus disamarkan sebelum materi dipublikasikan; informasi kontak hanya digunakan bila diperlukan untuk tindak lanjut.', 'edukasi-hukum' ); ?></p>
+	<p><?php esc_html_e( 'Informasi yang Anda kirim diproses untuk peninjauan dan moderasi usulan serta komunikasi terkait bila diperlukan. Persetujuan pengiriman ini bukan persetujuan atau izin publikasi. Jika usulan kelak dipertimbangkan untuk dipublikasikan, akan ada proses persetujuan publikasi yang terpisah. Nama dan email hanya digunakan bila diperlukan untuk tindak lanjut. Pengiriman bukan konsultasi hukum dan tidak menjamin publikasi; identitas dan informasi sensitif harus disamarkan sebelum materi dipublikasikan.', 'edukasi-hukum' ); ?></p>
 	<p><?php esc_html_e( 'Jangan cantumkan data pribadi pihak lain, nomor identitas, alamat rumah, atau data sensitif yang tidak diperlukan. Versi pertama tidak menerima lampiran.', 'edukasi-hukum' ); ?></p>
 	<?php if ( $success ) : ?>
 		<p class="eh-notice" role="status"><?php esc_html_e( 'Usulan terkirim dan menunggu moderasi. Usulan tidak ditampilkan kepada publik.', 'edukasi-hukum' ); ?></p>
@@ -214,7 +214,7 @@ function eh_case_form_shortcode() {
 		<label for="eh-case-chronology"><?php esc_html_e( 'Kronologi singkat', 'edukasi-hukum' ); ?></label>
 		<p id="eh-case-chronology-help"><?php esc_html_e( 'Wajib diisi, maksimal 5.000 karakter. Tulis ringkasan tanpa data pribadi pihak lain.', 'edukasi-hukum' ); ?></p>
 		<textarea id="eh-case-chronology" name="eh_case_chronology" rows="6" maxlength="5000" required aria-describedby="eh-case-chronology-help"></textarea>
-		<label class="eh-check" for="eh-case-consent"><input id="eh-case-consent" name="eh_case_consent" type="checkbox" value="1" required> <?php esc_html_e( 'Saya memahami bahwa usulan hanya untuk peninjauan edukasi, bukan konsultasi hukum, dan tidak menjamin publikasi.', 'edukasi-hukum' ); ?></label>
+		<label class="eh-check" for="eh-case-consent"><input id="eh-case-consent" name="eh_case_consent" type="checkbox" value="1" required> <?php esc_html_e( 'Saya setuju informasi yang saya kirim diproses untuk peninjauan dan moderasi usulan serta komunikasi terkait bila diperlukan. Persetujuan ini bukan izin publikasi; jika usulan kelak dipertimbangkan untuk dipublikasikan, diperlukan persetujuan publikasi yang terpisah.', 'edukasi-hukum' ); ?></label>
 		<button type="submit" class="wp-element-button"><?php esc_html_e( 'Kirim usulan kasus', 'edukasi-hukum' ); ?></button>
 	</form>
 	<?php

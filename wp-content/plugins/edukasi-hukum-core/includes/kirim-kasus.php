@@ -223,7 +223,7 @@ function eh_core_submit_case() {
 		'eh_pengirim_nama'    => $name,
 		'eh_pengirim_kontak'  => $email,
 		'eh_bidang_hukum'     => $fields[ $field_raw ],
-		'eh_setuju_publikasi' => '1',
+		'eh_setuju_pengolahan' => '1',
 		'eh_status_moderasi'  => 'menunggu',
 	);
 	foreach ( $important_meta as $meta_key => $meta_value ) {

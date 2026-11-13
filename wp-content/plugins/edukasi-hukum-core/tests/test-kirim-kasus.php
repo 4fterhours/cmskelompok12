@@ -167,7 +167,8 @@ check( 'closed' === $post['comment_status'] && 'closed' === $post['ping_status']
 check( 'Anon' === get_post_meta( 456, 'eh_pengirim_nama', true ), 'name meta' );
 check( 'contoh@example.test' === get_post_meta( 456, 'eh_pengirim_kontak', true ), 'contact meta' );
 check( 'Pidana' === get_post_meta( 456, 'eh_bidang_hukum', true ), 'field meta' );
-check( '1' === get_post_meta( 456, 'eh_setuju_publikasi', true ), 'consent meta' );
+check( '1' === get_post_meta( 456, 'eh_setuju_pengolahan', true ), 'processing consent meta' );
+check( ! metadata_exists( 'post', 456, 'eh_setuju_publikasi' ), 'no implied publication consent meta' );
 check( 'menunggu' === get_post_meta( 456, 'eh_status_moderasi', true ), 'initial moderation status' );
 check( isset( $GLOBALS['term_posts'][456] ), 'taxonomy term assigned' );
 check( 60 === $GLOBALS['ttl'] && ! str_contains( implode( '', array_keys( $GLOBALS['transients'] ) ), '192.0.2.10' ), 'temporary digest, no IP stored' );
@@ -200,7 +201,7 @@ check( empty( $GLOBALS['options'] ), 'failed receipt setup cleaned up' );
 $GLOBALS['schedule_failure'] = false;
 
 /** Metadata write failure: no success receipt, partial entry rolled back. */
-foreach ( array( 'eh_pengirim_nama', 'eh_pengirim_kontak', 'eh_bidang_hukum', 'eh_setuju_publikasi', 'eh_status_moderasi' ) as $failed_key ) {
+foreach ( array( 'eh_pengirim_nama', 'eh_pengirim_kontak', 'eh_bidang_hukum', 'eh_setuju_pengolahan', 'eh_status_moderasi' ) as $failed_key ) {
 	$GLOBALS['transients'] = array();
 	$GLOBALS['meta_failures'] = array( $failed_key );
 	$GLOBALS['deleted_posts'] = array();
