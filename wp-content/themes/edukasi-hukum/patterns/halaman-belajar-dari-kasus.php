@@ -3,28 +3,21 @@
  * Title: Halaman — Belajar dari Kasus
  * Slug: edukasi-hukum/halaman-belajar-dari-kasus
  * Categories: edukasi-hukum
- * Description: Konten presentasi Belajar dari Kasus dengan contoh dan penanda fitur yang belum tersedia.
+ * Description: Arsip artikel WordPress dengan filter topik, pagination, serta materi statis yang sudah ada.
  *
  * @package Edukasi_Hukum
  */
 ?>
-<!-- wp:group {"className":"eh-section eh-section--hero","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section eh-section--hero"><!-- wp:group {"className":"eh-hero","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-hero"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Belajar dari kasus / untuk semua</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Pahami istilahnya. Kenali langkahnya.</h1><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Hukum terasa lebih dekat ketika dijelaskan dengan bahasa sehari-hari. Mulai dari satu konsep, lalu ikuti contoh dan panduan singkat.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#pasal">Pasal sederhana</a> <a href="#glosarium">Glosarium</a> <a href="#kuis">Kuis contoh</a></p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
+<!-- wp:group {"className":"eh-page-header eh-learning-page-header","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-page-header eh-learning-page-header"><!-- wp:paragraph {"className":"eh-eyebrow"} --><p class="eh-eyebrow">BELAJAR DARI KASUS</p><!-- /wp:paragraph --><!-- wp:heading {"level":1,"className":"eh-page-title"} --><h1 class="wp-block-heading eh-page-title">Pertanyaan kecil yang membuka pemahaman hukum.</h1><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-page-lead"} --><p class="eh-page-lead">Sembilan materi per halaman. Mulai dari satu pertanyaan, lalu telusuri konsep dan contoh penerapannya.</p><!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-section eh-public-section eh-article-section","layout":{"type":"default"},"anchor":"artikel-edukasi"} -->
 <div class="wp-block-group eh-section eh-public-section eh-article-section" id="artikel-edukasi"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Artikel Edukasi</h2><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Artikel terbaru ditampilkan lebih dahulu. Gunakan halaman berikutnya untuk menemukan tulisan yang lebih lama.</p><!-- /wp:paragraph --></div>
-<!-- /wp:group --><!-- wp:query {"queryId":22,"query":{"perPage":9,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false},"className":"eh-query eh-article-query"} -->
+<!-- /wp:group --><!-- wp:tag-cloud {"taxonomy":"topik","number":30,"showTagCounts":false,"smallestFontSize":11,"largestFontSize":11,"className":"eh-filter-tabs"} /--><!-- wp:query {"queryId":22,"query":{"perPage":9,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"ignore","inherit":false},"className":"eh-query eh-article-query"} -->
 <div class="wp-block-query eh-query eh-article-query"><!-- wp:post-template {"className":"eh-query-list","layout":{"type":"default"}} -->
 <!-- wp:group {"className":"eh-card eh-article-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card eh-article-card"><!-- wp:post-featured-image {"isLink":true,"aspectRatio":"16/9","className":"eh-article-card__image"} /--><!-- wp:post-terms {"term":"category","className":"eh-badge eh-article-card__categories"} /--><!-- wp:post-title {"level":3,"isLink":true,"className":"eh-card-title"} /--><!-- wp:post-date {"className":"eh-meta"} /--><!-- wp:post-excerpt {"excerptLength":24,"moreText":"Baca Selengkapnya","showMoreOnNewLine":true,"className":"eh-card-excerpt eh-article-card__excerpt"} /--></div>
+<div class="wp-block-group eh-card eh-article-card"><!-- wp:post-featured-image {"isLink":true,"aspectRatio":"16/9","className":"eh-article-card__image"} /--><!-- wp:post-terms {"term":"topik","className":"eh-badge eh-article-card__categories"} /--><!-- wp:post-title {"level":3,"isLink":true,"className":"eh-card-title"} /--><!-- wp:post-date {"className":"eh-meta"} /--><!-- wp:post-excerpt {"excerptLength":24,"moreText":"Baca Selengkapnya","showMoreOnNewLine":true,"className":"eh-card-excerpt eh-article-card__excerpt"} /--></div>
 <!-- /wp:group -->
 <!-- /wp:post-template --><!-- wp:query-pagination {"className":"eh-pagination","layout":{"type":"flex","justifyContent":"space-between"}} -->
 <!-- wp:query-pagination-previous {"label":"Artikel lebih baru"} /-->
@@ -64,7 +57,7 @@
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Lihat cara menyusun pertanyaan dalam <a href="<?php echo esc_url( home_url( '/bedah-kasus/#contoh-detail' ) ); ?>">simulasi kasus konsumen</a>.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Lihat cara menyusun pertanyaan dalam <a href="<?php echo esc_url( home_url( '/bedah-kasus/#daftar-kasus' ) ); ?>">simulasi kasus konsumen</a>.</p><!-- /wp:paragraph -->
 <!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"glosarium"} -->
 <div class="wp-block-group eh-section eh-public-section" id="glosarium"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Glosarium kecil</h2><!-- /wp:heading -->

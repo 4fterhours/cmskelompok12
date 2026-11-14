@@ -1,440 +1,230 @@
 {
-	"$schema": "https://schemas.wp.org/trunk/theme.json",
-	"version": 3,
-	"settings": {
-		"appearanceTools": true,
-		"useRootPaddingAwareAlignments": true,
-		"layout": {
-			"contentSize": "720px",
-			"wideSize": "1200px"
-		},
-		"color": {
-			"custom": false,
-			"customDuotone": false,
-			"customGradient": false,
-			"defaultDuotone": false,
-			"defaultGradients": false,
-			"defaultPalette": false,
-			"palette": [
-				{
-					"slug": "navy-primary",
-					"color": "#142B4C",
-					"name": "Navy Primary"
-				},
-				{
-					"slug": "navy-light",
-					"color": "#2A4A7B",
-					"name": "Navy Light"
-				},
-				{
-					"slug": "gold",
-					"color": "#C8963E",
-					"name": "Gold"
-				},
-				{
-					"slug": "gold-light",
-					"color": "#F5EAD3",
-					"name": "Gold Light"
-				},
-				{
-					"slug": "paper",
-					"color": "#FAF8F4",
-					"name": "Paper"
-				},
-				{
-					"slug": "surface",
-					"color": "#FFFFFF",
-					"name": "Surface"
-				},
-				{
-					"slug": "ink",
-					"color": "#1E2A38",
-					"name": "Ink"
-				},
-				{
-					"slug": "ink-muted",
-					"color": "#5D6873",
-					"name": "Ink Muted"
-				},
-				{
-					"slug": "line",
-					"color": "#E5E1D8",
-					"name": "Line"
-				},
-				{
-					"slug": "success",
-					"color": "#2F7D4F",
-					"name": "Success"
-				},
-				{
-					"slug": "warning",
-					"color": "#C77E1E",
-					"name": "Warning"
-				},
-				{
-					"slug": "danger",
-					"color": "#B3261E",
-					"name": "Danger"
-				}
-			],
-			"gradients": [
-				{
-					"slug": "navy-depth",
-					"gradient": "linear-gradient(135deg, #142B4C 0%, #2A4A7B 100%)",
-					"name": "Navy Depth"
-				}
-			]
-		},
-		"spacing": {
-			"units": [
-				"px"
-			],
-			"defaultSpacingSizes": false,
-			"blockGap": true,
-			"spacingSizes": [
-				{
-					"slug": "4",
-					"name": "4",
-					"size": "4px"
-				},
-				{
-					"slug": "8",
-					"name": "8",
-					"size": "8px"
-				},
-				{
-					"slug": "12",
-					"name": "12",
-					"size": "12px"
-				},
-				{
-					"slug": "16",
-					"name": "16",
-					"size": "16px"
-				},
-				{
-					"slug": "24",
-					"name": "24",
-					"size": "24px"
-				},
-				{
-					"slug": "32",
-					"name": "32",
-					"size": "32px"
-				},
-				{
-					"slug": "48",
-					"name": "48",
-					"size": "48px"
-				},
-				{
-					"slug": "64",
-					"name": "64",
-					"size": "64px"
-				},
-				{
-					"slug": "96",
-					"name": "96",
-					"size": "96px"
-				}
-			]
-		},
-		"typography": {
-			"customFontSize": false,
-			"dropCap": false,
-			"fluid": false,
-			"fontFamilies": [
-				{
-					"slug": "heading",
-					"name": "Heading Serif",
-					"fontFamily": "Georgia, Cambria, 'Times New Roman', serif"
-				},
-				{
-					"slug": "body",
-					"name": "Body Sans",
-					"fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
-				}
-			],
-			"fontSizes": [
-				{
-					"slug": "small",
-					"name": "Small",
-					"size": "14px"
-				},
-				{
-					"slug": "medium",
-					"name": "Medium",
-					"size": "16px"
-				},
-				{
-					"slug": "lead",
-					"name": "Lead",
-					"size": "18px"
-				},
-				{
-					"slug": "subheading",
-					"name": "Subheading",
-					"size": "20px"
-				},
-				{
-					"slug": "heading",
-					"name": "Heading",
-					"size": "24px"
-				},
-				{
-					"slug": "title",
-					"name": "Title",
-					"size": "32px"
-				},
-				{
-					"slug": "display",
-					"name": "Display",
-					"size": "40px"
-				},
-				{
-					"slug": "hero",
-					"name": "Hero",
-					"size": "48px"
-				}
-			],
-			"lineHeight": true,
-			"fontStyle": true,
-			"fontWeight": true,
-			"letterSpacing": true,
-			"textDecoration": true,
-			"textTransform": true
-		},
-		"border": {
-			"color": true,
-			"radius": true,
-			"style": true,
-			"width": true
-		},
-		"custom": {
-			"radius": {
-				"card": "8px",
-				"button": "6px"
-			},
-			"shadow": {
-				"card": "0 2px 8px rgba(20, 43, 76, 0.08)",
-				"cardHover": "0 14px 30px rgba(20, 43, 76, 0.12)"
-			},
-			"headerHeight": "72px"
-		}
-	},
-	"styles": {
-		"color": {
-			"background": "var(--wp--preset--color--paper)",
-			"text": "var(--wp--preset--color--ink)"
-		},
-		"typography": {
-			"fontFamily": "var(--wp--preset--font-family--body)",
-			"fontSize": "var(--wp--preset--font-size--medium)",
-			"lineHeight": "1.7"
-		},
-		"spacing": {
-			"padding": {
-				"top": "0",
-				"bottom": "0",
-				"left": "0",
-				"right": "0"
-			}
-		},
-		"elements": {
-			"heading": {
-				"color": {
-					"text": "var(--wp--preset--color--ink)"
-				},
-				"typography": {
-					"fontFamily": "var(--wp--preset--font-family--heading)",
-					"fontWeight": "700",
-					"lineHeight": "1.25",
-					"letterSpacing": "-0.01em"
-				}
-			},
-			"h1": {
-				"typography": {
-					"fontSize": "var(--wp--preset--font-size--display)"
-				}
-			},
-			"h2": {
-				"typography": {
-					"fontSize": "var(--wp--preset--font-size--title)"
-				}
-			},
-			"h3": {
-				"typography": {
-					"fontSize": "var(--wp--preset--font-size--heading)"
-				}
-			},
-			"h4": {
-				"typography": {
-					"fontSize": "var(--wp--preset--font-size--subheading)"
-				}
-			},
-			"link": {
-				"color": {
-					"text": "var(--wp--preset--color--navy-primary)"
-				},
-				"typography": {
-					"textDecoration": "underline"
-				},
-				":hover": {
-					"color": {
-						"text": "var(--wp--preset--color--navy-light)"
-					},
-					"typography": {
-						"textDecorationThickness": "2px"
-					}
-				}
-			},
-			"button": {
-				"color": {
-					"background": "var(--wp--preset--color--navy-primary)",
-					"text": "var(--wp--preset--color--surface)"
-				},
-				"typography": {
-					"fontFamily": "var(--wp--preset--font-family--body)",
-					"fontSize": "var(--wp--preset--font-size--medium)",
-					"fontWeight": "600",
-					"textDecoration": "none",
-					"letterSpacing": "0.01em"
-				},
-				"border": {
-					"radius": "6px"
-				},
-				"spacing": {
-					"padding": {
-						"top": "14px",
-						"bottom": "14px",
-						"left": "24px",
-						"right": "24px"
-					}
-				},
-				":hover": {
-					"color": {
-						"background": "var(--wp--preset--color--navy-light)",
-						"text": "var(--wp--preset--color--surface)"
-					}
-				}
-			}
-		},
-		"blocks": {
-			"core/button": {
-				"variations": {
-					"outline": {
-						"color": {
-							"background": "transparent",
-							"text": "var(--wp--preset--color--navy-primary)"
-						},
-						"border": {
-							"color": "var(--wp--preset--color--navy-primary)",
-							"style": "solid",
-							"width": "1px"
-						}
-					}
-				}
-			},
-			"core/quote": {
-				"color": {
-					"text": "var(--wp--preset--color--ink)"
-				},
-				"border": {
-					"left": {
-						"color": "var(--wp--preset--color--gold)",
-						"style": "solid",
-						"width": "3px"
-					}
-				},
-				"spacing": {
-					"padding": {
-						"top": "16px",
-						"bottom": "16px",
-						"left": "24px",
-						"right": "24px"
-					}
-				},
-				"typography": {
-					"fontFamily": "var(--wp--preset--font-family--heading)",
-					"fontSize": "var(--wp--preset--font-size--subheading)",
-					"fontStyle": "normal",
-					"lineHeight": "1.5"
-				}
-			},
-			"core/pullquote": {
-				"color": {
-					"text": "var(--wp--preset--color--navy-primary)"
-				},
-				"border": {
-					"left": {
-						"color": "var(--wp--preset--color--gold)",
-						"style": "solid",
-						"width": "3px"
-					}
-				},
-				"spacing": {
-					"padding": {
-						"top": "16px",
-						"bottom": "16px",
-						"left": "24px",
-						"right": "24px"
-					}
-				},
-				"typography": {
-					"fontFamily": "var(--wp--preset--font-family--heading)",
-					"fontSize": "var(--wp--preset--font-size--heading)",
-					"lineHeight": "1.4"
-				}
-			}
-		}
-	},
-	"templateParts": [
-		{
-			"name": "header",
-			"title": "Header",
-			"area": "header"
-		},
-		{
-			"name": "footer",
-			"title": "Footer",
-			"area": "footer"
-		}
-	],
-	"customTemplates": [
-		{
-			"name": "page-bedah-kasus",
-			"title": "Presentasi — Bedah Kasus",
-			"postTypes": [
-				"page"
-			]
-		},
-		{
-			"name": "page-belajar-dari-kasus",
-			"title": "Presentasi — Belajar dari Kasus",
-			"postTypes": [
-				"page"
-			]
-		},
-		{
-			"name": "page-media",
-			"title": "Presentasi — Media",
-			"postTypes": [
-				"page"
-			]
-		},
-		{
-			"name": "page-diskusi-agenda",
-			"title": "Presentasi — Diskusi dan Agenda",
-			"postTypes": [
-				"page"
-			]
-		},
-		{
-			"name": "page-kontak-kirim-kasus",
-			"title": "Presentasi — Kontak dan Kirim Kasus",
-			"postTypes": [
-				"page"
-			]
-		}
-	]
+  "$schema": "https://schemas.wp.org/wp/6.6/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "useRootPaddingAwareAlignments": true,
+    "layout": {
+      "contentSize": "680px",
+      "wideSize": "1200px"
+    },
+    "color": {
+      "custom": false,
+      "customDuotone": false,
+      "customGradient": false,
+      "defaultDuotone": false,
+      "defaultGradients": false,
+      "defaultPalette": false,
+      "palette": [
+        { "slug": "bg", "color": "#080808", "name": "Background" },
+        { "slug": "bg-secondary", "color": "#101010", "name": "Background Secondary" },
+        { "slug": "surface", "color": "#171717", "name": "Surface" },
+        { "slug": "text", "color": "#F5F5F5", "name": "Text" },
+        { "slug": "text-secondary", "color": "#A3A3A3", "name": "Text Secondary" },
+        { "slug": "text-muted", "color": "#737373", "name": "Text Muted" },
+        { "slug": "border", "color": "#292929", "name": "Border" },
+        { "slug": "gold", "color": "#B99555", "name": "Gold" },
+        { "slug": "error", "color": "#B4574E", "name": "Error" },
+        { "slug": "success", "color": "#7D9471", "name": "Success" }
+      ]
+    },
+    "spacing": {
+      "units": [ "px", "rem", "%", "vw" ],
+      "defaultSpacingSizes": false,
+      "blockGap": true,
+      "spacingSizes": [
+        { "slug": "4", "name": "4", "size": "4px" },
+        { "slug": "8", "name": "8", "size": "8px" },
+        { "slug": "12", "name": "12", "size": "12px" },
+        { "slug": "16", "name": "16", "size": "16px" },
+        { "slug": "24", "name": "24", "size": "24px" },
+        { "slug": "32", "name": "32", "size": "32px" },
+        { "slug": "48", "name": "48", "size": "48px" },
+        { "slug": "64", "name": "64", "size": "64px" },
+        { "slug": "96", "name": "96", "size": "96px" },
+        { "slug": "128", "name": "128", "size": "128px" }
+      ]
+    },
+    "typography": {
+      "customFontSize": false,
+      "dropCap": false,
+      "fluid": false,
+      "fontFamilies": [
+        {
+          "slug": "newsreader",
+          "name": "Newsreader",
+          "fontFamily": "Newsreader",
+          "fontFace": [
+            {
+              "fontFamily": "Newsreader",
+              "fontStyle": "normal",
+              "fontWeight": "200 800",
+              "src": [ "file:./assets/fonts/newsreader-latin-variable.woff2" ],
+              "fontDisplay": "swap"
+            },
+            {
+              "fontFamily": "Newsreader",
+              "fontStyle": "italic",
+              "fontWeight": "200 800",
+              "src": [ "file:./assets/fonts/newsreader-latin-italic-variable.woff2" ],
+              "fontDisplay": "swap"
+            }
+          ]
+        },
+        {
+          "slug": "plus-jakarta-sans",
+          "name": "Plus Jakarta Sans",
+          "fontFamily": "Plus Jakarta Sans",
+          "fontFace": [
+            {
+              "fontFamily": "Plus Jakarta Sans",
+              "fontStyle": "normal",
+              "fontWeight": "200 800",
+              "src": [ "file:./assets/fonts/plus-jakarta-sans-latin-variable.woff2" ],
+              "fontDisplay": "swap"
+            }
+          ]
+        }
+      ],
+      "fontSizes": [
+        { "slug": "meta", "name": "Meta", "size": "11px" },
+        { "slug": "small", "name": "Small", "size": "14px" },
+        { "slug": "body", "name": "Body", "size": "16px" },
+        { "slug": "lead", "name": "Lead", "size": "18px" },
+        { "slug": "h4", "name": "H4", "size": "22px" },
+        { "slug": "quote", "name": "Quote", "size": "26px" },
+        { "slug": "h3", "name": "H3", "size": "28px" },
+        { "slug": "h2", "name": "H2", "size": "38px" },
+        { "slug": "h1", "name": "H1", "size": "56px" },
+        { "slug": "display", "name": "Display", "size": "76px" }
+      ],
+      "lineHeight": true,
+      "fontStyle": true,
+      "fontWeight": true,
+      "letterSpacing": true,
+      "textDecoration": true,
+      "textTransform": true
+    },
+    "border": {
+      "color": true,
+      "radius": true,
+      "style": true,
+      "width": true
+    },
+    "custom": {
+      "eh": {
+        "grid": {
+          "desktopColumns": 12,
+          "tabletColumns": 8,
+          "mobileColumns": 4,
+          "desktopGutter": "24px",
+          "mobileGutter": "16px"
+        },
+        "headerHeight": "88px",
+        "radius": "0px"
+      }
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var(--wp--preset--color--bg)",
+      "text": "var(--wp--preset--color--text)"
+    },
+    "typography": {
+      "fontFamily": "var(--wp--preset--font-family--plus-jakarta-sans)",
+      "fontSize": "var(--wp--preset--font-size--body)",
+      "lineHeight": "1.75"
+    },
+    "spacing": {
+      "blockGap": "24px",
+      "padding": {
+        "top": "0",
+        "bottom": "0",
+        "left": "0",
+        "right": "0"
+      }
+    },
+    "elements": {
+      "heading": {
+        "color": { "text": "var(--wp--preset--color--text)" },
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--newsreader)",
+          "fontWeight": "400",
+          "lineHeight": "1.22"
+        }
+      },
+      "h1": {
+        "typography": {
+          "fontSize": "var(--wp--preset--font-size--h1)",
+          "lineHeight": "1.11",
+          "letterSpacing": "-1px"
+        }
+      },
+      "h2": {
+        "typography": {
+          "fontSize": "var(--wp--preset--font-size--h2)",
+          "lineHeight": "1.21",
+          "letterSpacing": "-0.5px"
+        }
+      },
+      "h3": {
+        "typography": {
+          "fontSize": "var(--wp--preset--font-size--h3)",
+          "lineHeight": "1.36"
+        }
+      },
+      "h4": {
+        "typography": {
+          "fontSize": "var(--wp--preset--font-size--h4)",
+          "lineHeight": "1.36"
+        }
+      },
+      "link": {
+        "color": { "text": "var(--wp--preset--color--text)" },
+        "typography": { "textDecoration": "none" },
+        ":hover": {
+          "color": { "text": "var(--wp--preset--color--gold)" }
+        }
+      },
+      "button": {
+        "color": {
+          "background": "var(--wp--preset--color--gold)",
+          "text": "var(--wp--preset--color--bg)"
+        },
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--plus-jakarta-sans)",
+          "fontSize": "14px",
+          "fontWeight": "600",
+          "letterSpacing": "0.02em",
+          "textDecoration": "none"
+        },
+        "border": { "radius": "0px" },
+        "spacing": {
+          "padding": {
+            "top": "14px",
+            "bottom": "14px",
+            "left": "20px",
+            "right": "20px"
+          }
+        },
+        ":hover": {
+          "color": {
+            "background": "var(--wp--preset--color--text)",
+            "text": "var(--wp--preset--color--bg)"
+          }
+        }
+      }
+    }
+  },
+  "templateParts": [
+    { "name": "header", "title": "Header", "area": "header" },
+    { "name": "footer", "title": "Footer", "area": "footer" }
+  ],
+  "customTemplates": [
+    { "name": "page-bedah-kasus", "title": "FigCraft — Bedah Kasus", "postTypes": [ "page" ] },
+    { "name": "page-belajar-dari-kasus", "title": "FigCraft — Belajar dari Kasus", "postTypes": [ "page" ] },
+    { "name": "page-media", "title": "FigCraft — Media", "postTypes": [ "page" ] },
+    { "name": "page-diskusi-agenda", "title": "FigCraft — Diskusi & Agenda", "postTypes": [ "page" ] },
+    { "name": "page-kontak-kirim-kasus", "title": "FigCraft — Kontak & Kirim Kasus", "postTypes": [ "page" ] }
+  ]
 }
