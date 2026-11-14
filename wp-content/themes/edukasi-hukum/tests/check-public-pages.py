@@ -53,10 +53,18 @@ for path in list((THEME / 'templates').glob('*.html')) + list((THEME / 'parts').
         assert '"slug":"header"' in path.read_text(encoding='utf-8')
         assert '"slug":"footer"' in path.read_text(encoding='utf-8')
 
+# Post-type-specific templates preserve dynamic body, metadata and taxonomy.
+for template_name, taxonomy in (('single-post.html', 'topik'), ('single-kasus.html', 'bidang_hukum')):
+    detail = (THEME / 'templates' / template_name).read_text(encoding='utf-8')
+    for block in ('wp:post-title', 'wp:post-date', 'wp:post-featured-image', 'wp:post-content'):
+        assert block in detail, f'{template_name} is missing {block}'
+    assert f'"term":"{taxonomy}"' in detail, f'{template_name} is missing {taxonomy}'
+
 header = patterns['header-bar']
 nav_urls = re.findall(r'<!-- wp:navigation-link (\{.*?\}) /-->', header)
 nav = [json.loads(x)['url'] for x in nav_urls]
-assert nav == ['https://example.test/cms/'] + ['https://example.test/cms/' + s + '/' for s in SLUGS]
+assert nav == ['https://example.test/cms/' + s + '/' for s in SLUGS]
+assert 'href="https://example.test/cms/"' in header, 'Brand link should route to the subdirectory-aware home URL'
 all_ids = {}
 for slug in SLUGS:
     template = (THEME / 'templates' / ('page-' + slug + '.html')).read_text(encoding='utf-8')
@@ -89,28 +97,27 @@ print('PASS: 5 templates, 5 patterns, block delimiters/JSON, header/footer and s
 # Presentation-specific safety, content and navigation checks.
 nav_blocks = [json.loads(x) for x in nav_urls]
 assert [item['label'] for item in nav_blocks] == [
-    'Beranda', 'Bedah Kasus', 'Belajar dari Kasus', 'Media',
-    'Diskusi & Agenda', 'Kontak & Kirim Kasus',
+    'Bedah Kasus', 'Belajar dari Kasus', 'Media',
+    'Diskusi & Agenda', 'Kontak',
 ]
 assert 'Kirim Kasus</a>' in header
-assert '>Kontak &amp; Kirim Kasus</a>' in patterns['footer-columns']
+assert '>Kontak</a>' in patterns['footer-columns']
 case = patterns['halaman-bedah-kasus']
-assert case.count('SIMULASI ·') == 6
-assert 'Detail contoh belum tersedia' not in case
-steps = ['>Kronologi</h3>', '>Dasar Hukum &amp; Pasal</h3>',
-         '>Proses Penyelesaian</h3>', '>Analisis</h3>', '>Pelajaran Praktis</h3>']
-assert [case.index(step) for step in steps] == sorted(case.index(step) for step in steps)
+assert '"postType":"kasus"' in case and '"perPage":9' in case
+assert '"taxonomy":"bidang_hukum"' in case
+assert all(block in case for block in ('wp:query-pagination-previous', 'wp:query-pagination-numbers', 'wp:query-pagination-next'))
+assert 'Belum ada analisis yang diterbitkan.' in case
 learn = patterns['halaman-belajar-dari-kasus']
 for term in ['Wanprestasi', 'Perjanjian', 'Somasi', 'Legalitas', 'Mediasi']:
     assert f'>{term}</h3>' in learn
 assert 'Pasal 28D ayat (1)' in learn and 'tidak otomatis menunjukkan pelanggaran' in learn
 media = patterns['halaman-media']
-assert 'href="#foto"' not in media
-assert 'href="#alur-infografis"' in media
-assert media.count('class="wp-block-group eh-infographic-step"') == 4
-assert all(text in media for text in ['Video belum tersedia', 'Rekaman audio belum tersedia', 'Berkas belum tersedia'])
+assert '"postType":"media-edukasi"' in media and '"perPage":9' in media
+assert '"taxonomy":"jenis_media"' in media
+assert 'Belum ada media yang diterbitkan.' in media
+assert 'wp:query-pagination-numbers' in media
 discussion = patterns['halaman-diskusi-agenda']
-assert discussion.count('CONTOH AGENDA') == 3
+assert '"postType":"agenda"' in discussion and '"perPage":9' in discussion
 assert 'DEMONSTRASI · PILIHAN LOKAL' in discussion
 assert discussion.count('class="eh-poll-option"') == 3
 assert 'tidak dihitung sebagai hasil polling seluruh pengunjung' in discussion
@@ -161,6 +168,6 @@ assert 'tidak langsung terbit' in contact
 assert 'bukan izin publikasi' in contact
 assert 'persetujuan publikasi yang terpisah' in contact
 css = (THEME / 'assets/css/eh-styles.css').read_text(encoding='utf-8')
-assert '.eh-demo-fields__field' in css and '.eh-poll-options' in css
+assert '.eh-case-form' in css and '.eh-poll-options' in css
 assert '@media (max-width: 1024px)' in css and '@media (max-width: 640px)' in css
-print('PASS: labels, simulations, demo control fallbacks, infographics, navigation and responsive CSS rules')
+print('PASS: dynamic public archives, safe form copy, local polling fallback and responsive CSS rules')

@@ -1,33 +1,21 @@
 <?php
 /**
- * Title: Beranda — Telusuri Bidang Hukum
+ * Title: Beranda — Topik Belajar
  * Slug: edukasi-hukum/kategori
  * Categories: edukasi-hukum
- * Keywords: kategori, bidang hukum, pidana, perdata, ite, konsumen, ketenagakerjaan
+ * Keywords: topik, taxonomy, belajar
  * Block Types: core/group
- * Description: Lima kartu bidang hukum dengan angka editorial, deskripsi singkat, dan tautan jelajah.
+ * Description: Navigasi topik dinamis memakai taxonomy topik yang sudah tersedia.
  *
  * @package Edukasi_Hukum
  */
 
-$eh_url = esc_url( home_url( '/bedah-kasus/' ) );
+$eh_url = esc_url( home_url( '/belajar-dari-kasus/' ) );
 
 echo <<<HTML
-<!-- wp:group {"className":"eh-section","layout":{"type":"constrained","contentSize":"1200px"}} -->
-<div class="wp-block-group eh-section"><!-- wp:group {"className":"eh-section-head","layout":{"type":"flex","justifyContent":"space-between","alignItems":"flex-end","flexWrap":"wrap"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Telusuri Berdasarkan Bidang Hukum</h2><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-section-link"} --><p class="eh-section-link"><a href="{$eh_url}">Semua bidang &rarr;</a></p><!-- /wp:paragraph --></div>
-<!-- /wp:group --><!-- wp:group {"className":"eh-grid eh-grid--kategori","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-grid eh-grid--kategori"><!-- wp:group {"className":"eh-card eh-card--kategori","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card eh-card--kategori"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">01</p><!-- /wp:paragraph --><!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Pidana</h3><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Memahami unsur perbuatan, proses pembuktian, dan tahapan peradilan pidana.</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"eh-card-link"} --><p class="eh-card-link"><a href="{$eh_url}#pidana">Jelajahi &rarr;</a></p><!-- /wp:paragraph --></div>
-<!-- /wp:group --><!-- wp:group {"className":"eh-card eh-card--kategori","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card eh-card--kategori"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">02</p><!-- /wp:paragraph --><!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Perdata</h3><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Sengketa antarpihak: kontrak, utang, waris, tanah, dan hubungan keluarga.</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"eh-card-link"} --><p class="eh-card-link"><a href="{$eh_url}#perdata">Jelajahi &rarr;</a></p><!-- /wp:paragraph --></div>
-<!-- /wp:group --><!-- wp:group {"className":"eh-card eh-card--kategori","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card eh-card--kategori"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">03</p><!-- /wp:paragraph --><!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">ITE</h3><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Hukum informasi &amp; transaksi elektronik: jejak digital, data pribadi, dan konten daring.</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"eh-card-link"} --><p class="eh-card-link"><a href="{$eh_url}#ite">Jelajahi &rarr;</a></p><!-- /wp:paragraph --></div>
-<!-- /wp:group --><!-- wp:group {"className":"eh-card eh-card--kategori","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card eh-card--kategori"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">04</p><!-- /wp:paragraph --><!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Konsumen</h3><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Hak dan kewajiban saat membeli barang atau jasa yang tidak sesuai kesepakatan.</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"eh-card-link"} --><p class="eh-card-link"><a href="{$eh_url}#konsumen">Jelajahi &rarr;</a></p><!-- /wp:paragraph --></div>
-<!-- /wp:group --><!-- wp:group {"className":"eh-card eh-card--kategori","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card eh-card--kategori"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">05</p><!-- /wp:paragraph --><!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Ketenagakerjaan</h3><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Hubungan kerja, kontrak, upah, dan pemutusan hubungan kerja.</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"eh-card-link"} --><p class="eh-card-link"><a href="{$eh_url}#ketenagakerjaan">Jelajahi &rarr;</a></p><!-- /wp:paragraph --></div>
-<!-- /wp:group --></div>
-<!-- /wp:group --></div>
+<!-- wp:group {"className":"eh-section eh-home-topics","layout":{"type":"default"},"anchor":"belajar"} -->
+<div class="wp-block-group eh-section eh-home-topics" id="belajar"><!-- wp:group {"className":"eh-section-head","layout":{"type":"flex","justifyContent":"space-between","alignItems":"flex-end","flexWrap":"wrap"}} -->
+<div class="wp-block-group eh-section-head"><div class="eh-section-heading"><!-- wp:paragraph {"className":"eh-section-kicker"} --><p class="eh-section-kicker">BELAJAR DARI KASUS</p><!-- /wp:paragraph --><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Pertanyaan pemandu</h2><!-- /wp:heading --></div><!-- wp:paragraph {"className":"eh-section-link"} --><p class="eh-section-link"><a href="{$eh_url}">Sembilan materi per halaman <span aria-hidden="true">→</span></a></p><!-- /wp:paragraph --></div>
+<!-- /wp:group --><!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Mulai dari satu topik, lalu telusuri konsep dan penerapannya melalui artikel yang diterbitkan redaksi.</p><!-- /wp:paragraph --><!-- wp:tag-cloud {"taxonomy":"topik","number":20,"showTagCounts":false,"smallestFontSize":12,"largestFontSize":12,"className":"eh-topic-links"} /--></div>
 <!-- /wp:group -->
 HTML;

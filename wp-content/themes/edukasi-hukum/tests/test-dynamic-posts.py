@@ -43,20 +43,18 @@ assert home_query['postType'] == learn_query['postType'] == 'post'
 for field in ('post-featured-image', 'post-terms', 'post-title', 'post-date', 'post-excerpt'):
     assert f'wp:{field}' in home, f'Home card is missing {field}'
     assert f'wp:{field}' in learn, f'Learning page card is missing {field}'
-assert '"term":"category"' in home and '"term":"category"' in learn
+assert '"term":"topik"' in home and '"term":"topik"' in learn, 'Article cards use the registered topik taxonomy'
 assert '"isLink":true' in home and '"isLink":true' in learn
-assert '"moreText":"Baca Selengkapnya"' in home and '"moreText":"Baca Selengkapnya"' in learn
+assert '"moreText":"Baca analisis"' in home and '"moreText":"Baca Selengkapnya"' in learn
 for pagination in ('query-pagination-previous', 'query-pagination-numbers', 'query-pagination-next'):
     assert f'wp:{pagination}' in learn, f'Learning page is missing {pagination}'
 assert 'wp:query-pagination' not in home, 'Home preview should stay limited to three posts'
 
-# Keep static educational/demo content while adding a live posts query.
-for text in (
-    'Contoh Panduan: Cara Membaca Putusan Pengadilan dalam 5 Langkah',
-    'Contoh Artikel: Membedakan Perbuatan Pidana dan Pelanggaran Perdata',
-    'Contoh Checklist: Dokumen yang Perlu Disiapkan Sebelum Konsultasi Hukum',
-):
-    assert text in home, f'Existing home education sample was removed: {text}'
+# Homepage uses real WordPress content, never editorial/demo sample cards.
+assert '"postType":"kasus"' in (THEME / 'patterns' / 'kasus-terbaru.php').read_text(encoding='utf-8')
+for sample_pattern in ('hero.php', 'belajar.php', 'kasus-terbaru.php', 'kategori.php', 'kasus-pilihan.php', 'kasus-trending.php', 'media.php'):
+    text = (THEME / 'patterns' / sample_pattern).read_text(encoding='utf-8')
+    assert 'Contoh' not in text and 'contoh' not in text, f'FigCraft sample content leaked into {sample_pattern}'
 for text in ('Pasal, dengan bahasa sederhana', 'Glosarium kecil', 'Pertanyaan yang sering muncul', 'Tips praktis sebelum berkonsultasi', 'Uji pemahaman'):
     assert text in learn, f'Existing static learning content was removed: {text}'
 
