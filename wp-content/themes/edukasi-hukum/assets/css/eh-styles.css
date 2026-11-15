@@ -8,25 +8,25 @@
  * 1. Tokens
  * ------------------------------------------------------------------ */
 :root {
-	--eh-navy: var(--wp--preset--color--navy-primary, #142B4C);
-	--eh-navy-light: var(--wp--preset--color--navy-light, #2A4A7B);
-	--eh-gold: var(--wp--preset--color--gold, #C8963E);
-	--eh-gold-light: var(--wp--preset--color--gold-light, #F5EAD3);
-	--eh-paper: var(--wp--preset--color--paper, #FAF8F4);
-	--eh-surface: var(--wp--preset--color--surface, #FFFFFF);
-	--eh-ink: var(--wp--preset--color--ink, #1E2A38);
-	--eh-ink-muted: var(--wp--preset--color--ink-muted, #5D6873);
-	--eh-line: var(--wp--preset--color--line, #E5E1D8);
-	--eh-success: var(--wp--preset--color--success, #2F7D4F);
-	--eh-warning: var(--wp--preset--color--warning, #C77E1E);
-	--eh-danger: var(--wp--preset--color--danger, #B3261E);
+	--eh-navy: var(--wp--preset--color--navy-primary, #080808);
+	--eh-navy-light: var(--wp--preset--color--navy-light, #101010);
+	--eh-gold: var(--wp--preset--color--gold, #B99555);
+	--eh-gold-light: var(--wp--preset--color--gold-light, #B99555);
+	--eh-paper: var(--wp--preset--color--paper, #080808);
+	--eh-surface: var(--wp--preset--color--surface, #171717);
+	--eh-ink: var(--wp--preset--color--ink, #F5F5F5);
+	--eh-ink-muted: var(--wp--preset--color--ink-muted, #737373);
+	--eh-line: var(--wp--preset--color--line, #292929);
+	--eh-success: var(--wp--preset--color--success, #7D9471);
+	--eh-warning: var(--wp--preset--color--warning, #B99555);
+	--eh-danger: var(--wp--preset--color--danger, #B4574E);
 	--eh-serif: Georgia, Cambria, "Times New Roman", serif;
 	--eh-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 	--eh-radius-card: 8px;
 	--eh-radius-button: 6px;
 	--eh-radius-pill: 999px;
-	--eh-shadow-card: 0 2px 8px rgba(20, 43, 76, 0.08);
-	--eh-shadow-lift: 0 18px 38px rgba(20, 43, 76, 0.14);
+	--eh-shadow-card: 0 2px 8px rgba(8, 8, 8, 0.08);
+	--eh-shadow-lift: 0 18px 38px rgba(8, 8, 8, 0.14);
 	--eh-ease: 180ms ease-out;
 }
 
@@ -42,7 +42,7 @@ body {
 
 ::selection {
 	background-color: var(--eh-gold-light);
-	color: var(--eh-navy);
+	color: var(--eh-paper);
 }
 
 a:focus-visible,
@@ -86,7 +86,7 @@ summary:focus-visible,
 	display: block;
 	padding: 12px 20px;
 	background-color: var(--eh-navy);
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 	font-size: 14px;
 	font-weight: 600;
 	text-decoration: none;
@@ -139,7 +139,7 @@ body.admin-bar header.wp-block-template-part {
 	font-size: 24px;
 	font-weight: 700;
 	letter-spacing: -0.02em;
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	text-decoration: none;
 	line-height: 1;
 }
@@ -168,7 +168,7 @@ body.admin-bar header.wp-block-template-part {
 	font-weight: 600;
 	letter-spacing: 0.02em;
 	white-space: nowrap;
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	text-decoration: none;
 	border-bottom: 2px solid transparent;
 	transition: color var(--eh-ease), border-color var(--eh-ease);
@@ -176,7 +176,7 @@ body.admin-bar header.wp-block-template-part {
 
 .eh-nav .wp-block-navigation-item__content:hover,
 .eh-nav .wp-block-navigation-item__content:focus-visible {
-	color: var(--eh-navy-light);
+	color: #A3A3A3;
 	border-bottom-color: var(--eh-gold);
 }
 
@@ -233,7 +233,7 @@ body.admin-bar header.wp-block-template-part {
 	font-weight: 700;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	text-decoration: none;
 	border-bottom: 1px solid var(--eh-gold);
 	padding-bottom: 2px;
@@ -241,7 +241,7 @@ body.admin-bar header.wp-block-template-part {
 }
 
 .eh-section-link a:hover {
-	color: var(--eh-navy-light);
+	color: #A3A3A3;
 }
 
 .eh-section-action {
@@ -275,7 +275,7 @@ body.admin-bar header.wp-block-template-part {
 	font-size: 20px;
 	font-weight: 700;
 	line-height: 1.25;
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 }
 
 /* Penanda konten demo. */
@@ -284,7 +284,7 @@ body.admin-bar header.wp-block-template-part {
 	padding: 1px 8px;
 	border-radius: var(--eh-radius-pill);
 	background-color: var(--eh-gold-light);
-	color: var(--eh-navy);
+	color: var(--eh-paper);
 	font-size: 14px;
 	font-weight: 700;
 	letter-spacing: 0.04em;
@@ -313,14 +313,14 @@ body.admin-bar header.wp-block-template-part {
 	background-color: var(--eh-surface);
 	border: 1px solid var(--eh-line);
 	border-radius: var(--eh-radius-card);
-	box-shadow: 0 1px 2px rgba(20, 43, 76, 0.06);
+	box-shadow: 0 1px 2px rgba(8, 8, 8, 0.06);
 	transition: transform var(--eh-ease), box-shadow var(--eh-ease), border-color var(--eh-ease);
 }
 
 .eh-card:hover {
 	transform: translateY(-3px);
 	box-shadow: var(--eh-shadow-lift);
-	border-color: #d8d1c2;
+	border-color: #292929;
 }
 
 /* Jarak antaranak kartu diatur oleh gap flex, bukan margin alur blok. */
@@ -341,14 +341,14 @@ body.admin-bar header.wp-block-template-part {
 
 .eh-card-title a,
 .eh-card .wp-block-post-title a {
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	text-decoration: none;
 	transition: color var(--eh-ease);
 }
 
 .eh-card-title a:hover,
 .eh-card .wp-block-post-title a:hover {
-	color: var(--eh-navy-light);
+	color: #A3A3A3;
 	text-decoration: underline;
 	text-decoration-color: var(--eh-gold);
 	text-decoration-thickness: 2px;
@@ -363,14 +363,14 @@ body.admin-bar header.wp-block-template-part {
 	margin: 0;
 	font-size: 16px;
 	line-height: 1.65;
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 }
 
 .eh-meta {
 	margin: 0;
 	font-size: 14px;
 	letter-spacing: 0.02em;
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 }
 
 .eh-card-link {
@@ -382,7 +382,7 @@ body.admin-bar header.wp-block-template-part {
 	font-size: 14px;
 	font-weight: 700;
 	letter-spacing: 0.03em;
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	text-decoration: none;
 	border-bottom: 1px solid var(--eh-gold);
 	padding-bottom: 2px;
@@ -390,7 +390,7 @@ body.admin-bar header.wp-block-template-part {
 }
 
 .eh-card-link a:hover {
-	color: var(--eh-navy-light);
+	color: #A3A3A3;
 }
 
 /* Badge bidang hukum: pill dengan tint emas. */
@@ -400,10 +400,10 @@ body.admin-bar header.wp-block-template-part {
 	align-items: center;
 	margin: 0;
 	padding: 4px 10px;
-	border: 1px solid rgba(200, 150, 62, 0.35);
+	border: 1px solid rgba(185, 149, 85, 0.35);
 	border-radius: var(--eh-radius-pill);
 	background-color: var(--eh-gold-light);
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	font-size: 14px;
 	font-weight: 700;
 	line-height: 1.2;
@@ -419,7 +419,7 @@ body.admin-bar header.wp-block-template-part {
 	font-size: 14px;
 	line-height: 1.5;
 	letter-spacing: 0.01em;
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 }
 
 /* Area visual 16:9 tanpa gambar. */
@@ -442,8 +442,8 @@ body.admin-bar header.wp-block-template-part {
 	position: absolute;
 	inset: 0;
 	background-image:
-		linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+		linear-gradient(rgba(245, 245, 245, 0.06) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(245, 245, 245, 0.06) 1px, transparent 1px);
 	background-size: 32px 32px;
 	opacity: 0.7;
 	pointer-events: none;
@@ -457,12 +457,12 @@ body.admin-bar header.wp-block-template-part {
 	transform: translate(-50%, -50%);
 	width: 38px;
 	height: 46px;
-	border: 2px solid rgba(245, 234, 211, 0.8);
+	border: 2px solid rgba(185, 149, 85, 0.8);
 	border-radius: 3px;
 	background: repeating-linear-gradient(
 		to bottom,
 		transparent 0 9px,
-		rgba(245, 234, 211, 0.55) 9px 11px
+		rgba(185, 149, 85, 0.55) 9px 11px
 	);
 	pointer-events: none;
 }
@@ -483,10 +483,10 @@ body.admin-bar header.wp-block-template-part {
 	height: 18px;
 	border: none;
 	border-radius: 0;
-	background-color: rgba(245, 234, 211, 0.85);
+	background-color: rgba(185, 149, 85, 0.85);
 	box-shadow:
-		16px -10px 0 rgba(245, 234, 211, 0.85),
-		32px -22px 0 rgba(200, 150, 62, 0.9);
+		16px -10px 0 rgba(185, 149, 85, 0.85),
+		32px -22px 0 rgba(185, 149, 85, 0.9);
 }
 
 .eh-media-card-label {
@@ -495,8 +495,8 @@ body.admin-bar header.wp-block-template-part {
 	margin: 0;
 	padding: 2px 8px;
 	border-radius: 4px;
-	background-color: rgba(20, 43, 76, 0.55);
-	color: var(--eh-surface);
+	background-color: rgba(8, 8, 8, 0.55);
+	color: var(--eh-ink);
 	font-size: 14px;
 	letter-spacing: 0.04em;
 }
@@ -537,8 +537,8 @@ body.admin-bar header.wp-block-template-part {
 	overflow: hidden;
 	padding: clamp(32px, 5vw, 64px);
 	border-radius: var(--eh-radius-card);
-	background: linear-gradient(135deg, #142B4C 0%, #23426F 55%, #2A4A7B 100%);
-	color: var(--eh-surface);
+	background: linear-gradient(135deg, #080808 0%, #101010 55%, #101010 100%);
+	color: var(--eh-ink);
 }
 
 .eh-hero::before {
@@ -546,8 +546,8 @@ body.admin-bar header.wp-block-template-part {
 	position: absolute;
 	inset: 0;
 	background:
-		radial-gradient(circle at 85% 12%, rgba(200, 150, 62, 0.22), transparent 45%),
-		radial-gradient(circle at 8% 100%, rgba(255, 255, 255, 0.06), transparent 40%);
+		radial-gradient(circle at 85% 12%, rgba(185, 149, 85, 0.22), transparent 45%),
+		radial-gradient(circle at 8% 100%, rgba(245, 245, 245, 0.06), transparent 40%);
 	pointer-events: none;
 }
 
@@ -573,7 +573,7 @@ body.admin-bar header.wp-block-template-part {
 
 .eh-hero-title {
 	margin: 0 0 20px;
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 	font-size: 48px;
 	line-height: 1.15;
 	letter-spacing: -0.025em;
@@ -593,7 +593,7 @@ body.admin-bar header.wp-block-template-part {
 	margin: 0 0 32px;
 	max-width: 52ch;
 	font-size: 18px;
-	color: rgba(255, 255, 255, 0.82);
+	color: rgba(245, 245, 245, 0.82);
 }
 
 .eh-hero-cta {
@@ -608,13 +608,13 @@ body.admin-bar header.wp-block-template-part {
 	gap: 8px;
 	margin: 0;
 	font-size: 14px;
-	color: rgba(255, 255, 255, 0.6);
+	color: rgba(245, 245, 245, 0.6);
 }
 
 .eh-chips a {
 	display: inline-block;
 	padding: 4px 10px;
-	border: 1px solid rgba(245, 234, 211, 0.4);
+	border: 1px solid rgba(185, 149, 85, 0.4);
 	border-radius: var(--eh-radius-pill);
 	color: var(--eh-gold-light);
 	text-decoration: none;
@@ -626,15 +626,15 @@ body.admin-bar header.wp-block-template-part {
 .eh-chips a:focus-visible {
 	background-color: var(--eh-gold);
 	border-color: var(--eh-gold);
-	color: var(--eh-navy);
+	color: var(--eh-paper);
 }
 
 .eh-hero-panel {
 	padding: 28px;
-	border: 1px solid rgba(245, 234, 211, 0.22);
+	border: 1px solid rgba(185, 149, 85, 0.22);
 	border-left: 3px solid var(--eh-gold);
 	border-radius: var(--eh-radius-card);
-	background-color: rgba(255, 255, 255, 0.07);
+	background-color: rgba(245, 245, 245, 0.07);
 }
 
 .eh-stat {
@@ -643,7 +643,7 @@ body.admin-bar header.wp-block-template-part {
 	gap: 12px;
 	margin: 0;
 	padding: 16px 0;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+	border-bottom: 1px solid rgba(245, 245, 245, 0.12);
 }
 
 .eh-stat:last-of-type {
@@ -659,19 +659,19 @@ body.admin-bar header.wp-block-template-part {
 .eh-stat-label {
 	font-size: 14px;
 	line-height: 1.4;
-	color: rgba(255, 255, 255, 0.8);
+	color: rgba(245, 245, 245, 0.8);
 }
 
 .eh-hero-note {
 	margin: 12px 0 0;
 	font-size: 14px;
-	color: rgba(255, 255, 255, 0.55);
+	color: rgba(245, 245, 245, 0.55);
 }
 
 /* Tombol kustom tanpa pemaksaan prioritas. */
 .eh-btn--gold .wp-block-button__link {
 	background-color: var(--eh-gold);
-	color: var(--eh-navy);
+	color: var(--eh-paper);
 	border: 1px solid var(--eh-gold);
 }
 
@@ -679,33 +679,33 @@ body.admin-bar header.wp-block-template-part {
 .eh-btn--gold .wp-block-button__link:focus-visible {
 	background-color: var(--eh-gold-light);
 	border-color: var(--eh-gold-light);
-	color: var(--eh-navy);
+	color: var(--eh-paper);
 }
 
 .eh-btn--outline .wp-block-button__link {
 	background-color: transparent;
-	color: var(--eh-surface);
-	border: 1px solid rgba(255, 255, 255, 0.55);
+	color: var(--eh-ink);
+	border: 1px solid rgba(245, 245, 245, 0.55);
 }
 
 .eh-btn--outline .wp-block-button__link:hover,
 .eh-btn--outline .wp-block-button__link:focus-visible {
-	background-color: rgba(255, 255, 255, 0.1);
-	color: var(--eh-surface);
+	background-color: rgba(245, 245, 245, 0.1);
+	color: var(--eh-ink);
 	border-color: var(--eh-gold);
 }
 
 .wp-block-button.is-style-outline .wp-block-button__link {
 	background-color: transparent;
-	color: var(--eh-navy);
-	border: 1px solid var(--eh-navy);
+	color: var(--eh-ink);
+	border: 1px solid var(--eh-line);
 }
 
 .wp-block-button.is-style-outline .wp-block-button__link:hover,
 .wp-block-button.is-style-outline .wp-block-button__link:focus-visible {
 	background-color: var(--eh-navy);
-	color: var(--eh-surface);
-	border-color: var(--eh-navy);
+	color: var(--eh-ink);
+	border-color: var(--eh-gold);
 }
 
 .wp-block-button__link {
@@ -754,13 +754,13 @@ body.admin-bar header.wp-block-template-part {
 }
 
 .eh-trend-title a {
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	text-decoration: none;
 	transition: color var(--eh-ease);
 }
 
 .eh-trend-title a:hover {
-	color: var(--eh-navy-light);
+	color: #A3A3A3;
 	text-decoration: underline;
 	text-decoration-color: var(--eh-gold);
 	text-decoration-thickness: 2px;
@@ -770,7 +770,7 @@ body.admin-bar header.wp-block-template-part {
 .eh-trend-comments {
 	margin: 0;
 	font-size: 14px;
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 	text-align: right;
 }
 
@@ -822,8 +822,8 @@ body.admin-bar header.wp-block-template-part {
 	gap: 16px;
 	padding: 32px;
 	border-radius: var(--eh-radius-card);
-	background: linear-gradient(135deg, #142B4C 0%, #2A4A7B 100%);
-	color: var(--eh-surface);
+	background: linear-gradient(135deg, #080808 0%, #101010 100%);
+	color: var(--eh-ink);
 }
 
 .eh-cta-navy::before {
@@ -842,13 +842,13 @@ body.admin-bar header.wp-block-template-part {
 
 .eh-cta-navy .wp-block-heading {
 	margin: 0;
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 	font-size: 32px;
 }
 
 .eh-cta-navy p {
 	margin: 0;
-	color: rgba(255, 255, 255, 0.8);
+	color: rgba(245, 245, 245, 0.8);
 }
 
 .eh-cta-navy .wp-block-buttons {
@@ -872,7 +872,7 @@ body.admin-bar header.wp-block-template-part {
 .eh-archive-lead {
 	margin: 0 0 32px;
 	font-size: 18px;
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 }
 
 .eh-query-list {
@@ -910,14 +910,14 @@ body.admin-bar header.wp-block-template-part {
 	display: inline-block;
 	margin-top: 8px;
 	border-bottom: 1px solid var(--eh-gold);
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	font-size: 14px;
 	font-weight: 700;
 	text-decoration: none;
 }
 
 .eh-article-query .wp-block-post-excerpt__more-link:hover {
-	color: var(--eh-navy-light);
+	color: #A3A3A3;
 }
 
 .eh-pagination {
@@ -930,7 +930,7 @@ body.admin-bar header.wp-block-template-part {
 .eh-pagination a {
 	text-decoration: none;
 	font-weight: 600;
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	padding: 6px 12px;
 	border-radius: var(--eh-radius-button);
 	transition: background-color var(--eh-ease), color var(--eh-ease);
@@ -938,12 +938,12 @@ body.admin-bar header.wp-block-template-part {
 
 .eh-pagination a:hover {
 	background-color: var(--eh-gold-light);
-	color: var(--eh-navy);
+	color: var(--eh-paper);
 }
 
 .eh-pagination .page-numbers.current {
 	background-color: var(--eh-navy);
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 	padding: 6px 12px;
 	border-radius: var(--eh-radius-button);
 }
@@ -958,7 +958,7 @@ body.admin-bar header.wp-block-template-part {
 	margin: 0 0 24px;
 	font-size: 14px;
 	letter-spacing: 0.02em;
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 }
 
 .eh-entry-rule {
@@ -982,12 +982,12 @@ body.admin-bar header.wp-block-template-part {
 
 .eh-reading blockquote,
 .eh-reading .wp-block-quote {
-	background-color: var(--eh-gold-light);
+	background-color: var(--eh-surface);
 	border-radius: 0 var(--eh-radius-button) var(--eh-radius-button) 0;
 }
 
 .eh-reading .wp-block-pullquote {
-	background-color: var(--eh-gold-light);
+	background-color: var(--eh-surface);
 	border-radius: var(--eh-radius-card);
 }
 
@@ -1014,7 +1014,7 @@ body.admin-bar header.wp-block-template-part {
 .eh-search .wp-block-search__button {
 	border-radius: 0;
 	background-color: var(--eh-navy);
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 	font-weight: 600;
 	padding: 12px 20px;
 	transition: background-color var(--eh-ease);
@@ -1048,7 +1048,7 @@ body.admin-bar header.wp-block-template-part {
 .eh-error-text {
 	margin: 0 auto 32px;
 	max-width: 46ch;
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 }
 
 .eh-error .wp-block-buttons {
@@ -1067,7 +1067,7 @@ body.admin-bar header.wp-block-template-part {
  * ------------------------------------------------------------------ */
 .eh-footer {
 	background-color: var(--eh-navy);
-	color: rgba(255, 255, 255, 0.72);
+	color: rgba(245, 245, 245, 0.72);
 	padding: 64px 0 32px;
 }
 
@@ -1087,7 +1087,7 @@ body.admin-bar header.wp-block-template-part {
 	font-size: 24px;
 	font-weight: 700;
 	line-height: 1.2;
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 }
 
 .eh-footer-heading {
@@ -1104,15 +1104,15 @@ body.admin-bar header.wp-block-template-part {
 	margin: 0 0 12px;
 	font-size: 14px;
 	line-height: 1.7;
-	color: rgba(255, 255, 255, 0.72);
+	color: rgba(245, 245, 245, 0.72);
 }
 
 .eh-footer-note {
-	color: rgba(255, 255, 255, 0.55);
+	color: rgba(245, 245, 245, 0.55);
 }
 
 .eh-footer a {
-	color: rgba(255, 255, 255, 0.82);
+	color: rgba(245, 245, 245, 0.82);
 	text-decoration: none;
 	transition: color var(--eh-ease);
 }
@@ -1150,7 +1150,7 @@ body.admin-bar header.wp-block-template-part {
 }
 
 .eh-footer-rule {
-	border-color: rgba(255, 255, 255, 0.16);
+	border-color: rgba(245, 245, 245, 0.16);
 	margin: 48px 0 24px;
 }
 
@@ -1403,7 +1403,7 @@ body.admin-bar header.wp-block-template-part {
 .eh-section-intro {
 	max-width: 72ch;
 	margin: 0 0 24px;
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 }
 
 .eh-topic-links {
@@ -1417,7 +1417,7 @@ body.admin-bar header.wp-block-template-part {
 	border: 1px solid var(--eh-line);
 	border-radius: var(--eh-radius-pill);
 	background: var(--eh-surface);
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 	font-weight: 600;
 }
 
@@ -1448,7 +1448,7 @@ body.admin-bar header.wp-block-template-part {
 	padding: 16px;
 	border-left: 3px solid var(--eh-gold);
 	background: var(--eh-gold-light);
-	color: var(--eh-navy);
+	color: var(--eh-paper);
 }
 
 .eh-demo-fields {
@@ -1486,7 +1486,7 @@ body.admin-bar header.wp-block-template-part {
 	border: 1px solid var(--eh-line);
 	border-radius: var(--eh-radius-button);
 	background: var(--eh-paper);
-	color: var(--eh-ink-muted);
+	color: #A3A3A3;
 	font: inherit;
 }
 
@@ -1496,7 +1496,7 @@ body.admin-bar header.wp-block-template-part {
 	border: 0;
 	border-radius: var(--eh-radius-button);
 	background: var(--eh-navy);
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 	font: inherit;
 	opacity: 0.7;
 }
@@ -1576,7 +1576,7 @@ body.admin-bar header.wp-block-template-part {
 
 .eh-infographic-step .eh-num {
 	font-size: 32px;
-	color: var(--eh-navy);
+	color: var(--eh-ink);
 }
 
 /* Polling lokal: pilihan dan status memakai komponen serta token tema. */
@@ -1619,7 +1619,7 @@ body.admin-bar header.wp-block-template-part {
 	width: 20px;
 	height: 20px;
 	margin: 0;
-	accent-color: var(--eh-navy);
+	accent-color: var(--eh-gold);
 }
 
 .eh-poll-option:focus-within {
@@ -1633,7 +1633,7 @@ body.admin-bar header.wp-block-template-part {
 	border: 0;
 	border-radius: var(--eh-radius-button);
 	background: var(--eh-navy);
-	color: var(--eh-surface);
+	color: var(--eh-ink);
 	font: inherit;
 	font-weight: 700;
 }
@@ -1737,7 +1737,7 @@ body.admin-bar header.wp-block-template-part {
 	width: 20px;
 	height: 20px;
 	margin: 0;
-	accent-color: var(--eh-navy);
+	accent-color: var(--eh-gold);
 }
 
 .eh-case-form button {
