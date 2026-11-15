@@ -5,7 +5,7 @@
 		"appearanceTools": true,
 		"useRootPaddingAwareAlignments": true,
 		"layout": {
-			"contentSize": "720px",
+			"contentSize": "680px",
 			"wideSize": "1200px"
 		},
 		"color": {
@@ -17,77 +17,62 @@
 			"defaultPalette": false,
 			"palette": [
 				{
-					"slug": "navy-primary",
-					"color": "#142B4C",
-					"name": "Navy Primary"
+					"slug": "bg",
+					"color": "#080808",
+					"name": "Background"
 				},
 				{
-					"slug": "navy-light",
-					"color": "#2A4A7B",
-					"name": "Navy Light"
-				},
-				{
-					"slug": "gold",
-					"color": "#C8963E",
-					"name": "Gold"
-				},
-				{
-					"slug": "gold-light",
-					"color": "#F5EAD3",
-					"name": "Gold Light"
-				},
-				{
-					"slug": "paper",
-					"color": "#FAF8F4",
-					"name": "Paper"
+					"slug": "bg-secondary",
+					"color": "#101010",
+					"name": "Secondary background"
 				},
 				{
 					"slug": "surface",
-					"color": "#FFFFFF",
+					"color": "#171717",
 					"name": "Surface"
 				},
 				{
-					"slug": "ink",
-					"color": "#1E2A38",
-					"name": "Ink"
+					"slug": "text",
+					"color": "#F5F5F5",
+					"name": "Text"
 				},
 				{
-					"slug": "ink-muted",
-					"color": "#5D6873",
-					"name": "Ink Muted"
+					"slug": "text-secondary",
+					"color": "#A3A3A3",
+					"name": "Secondary text"
 				},
 				{
-					"slug": "line",
-					"color": "#E5E1D8",
-					"name": "Line"
+					"slug": "text-muted",
+					"color": "#737373",
+					"name": "Muted text"
+				},
+				{
+					"slug": "border",
+					"color": "#292929",
+					"name": "Border"
+				},
+				{
+					"slug": "gold",
+					"color": "#B99555",
+					"name": "Gold"
+				},
+				{
+					"slug": "error",
+					"color": "#B4574E",
+					"name": "Error"
 				},
 				{
 					"slug": "success",
-					"color": "#2F7D4F",
+					"color": "#7D9471",
 					"name": "Success"
-				},
-				{
-					"slug": "warning",
-					"color": "#C77E1E",
-					"name": "Warning"
-				},
-				{
-					"slug": "danger",
-					"color": "#B3261E",
-					"name": "Danger"
-				}
-			],
-			"gradients": [
-				{
-					"slug": "navy-depth",
-					"gradient": "linear-gradient(135deg, #142B4C 0%, #2A4A7B 100%)",
-					"name": "Navy Depth"
 				}
 			]
 		},
 		"spacing": {
 			"units": [
-				"px"
+				"px",
+				"rem",
+				"vw"
 			],
 			"defaultSpacingSizes": false,
 			"blockGap": true,
@@ -136,34 +121,44 @@
 					"slug": "96",
 					"name": "96",
 					"size": "96px"
+				},
+				{
+					"slug": "128",
+					"name": "128",
+					"size": "128px"
 				}
 			]
 		},
 		"typography": {
 			"customFontSize": false,
 			"dropCap": false,
-			"fluid": false,
+			"fluid": true,
 			"fontFamilies": [
 				{
 					"slug": "heading",
-					"name": "Heading Serif",
-					"fontFamily": "Georgia, Cambria, 'Times New Roman', serif"
+					"name": "Newsreader",
+					"fontFamily": "Newsreader, Georgia, serif"
 				},
 				{
 					"slug": "body",
-					"name": "Body Sans",
-					"fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+					"name": "Plus Jakarta Sans",
+					"fontFamily": "\"Plus Jakarta Sans\", Arial, sans-serif"
 				}
 			],
 			"fontSizes": [
+				{
+					"slug": "meta",
+					"name": "Meta",
+					"size": "11px"
+				},
 				{
 					"slug": "small",
 					"name": "Small",
 					"size": "14px"
 				},
 				{
-					"slug": "medium",
-					"name": "Medium",
+					"slug": "body",
+					"name": "Body",
 					"size": "16px"
 				},
 				{
@@ -172,29 +167,29 @@
 					"size": "18px"
 				},
 				{
-					"slug": "subheading",
-					"name": "Subheading",
-					"size": "20px"
+					"slug": "h4",
+					"name": "H4",
+					"size": "22px"
 				},
 				{
-					"slug": "heading",
-					"name": "Heading",
-					"size": "24px"
+					"slug": "h3",
+					"name": "H3",
+					"size": "28px"
 				},
 				{
-					"slug": "title",
-					"name": "Title",
-					"size": "32px"
+					"slug": "h2",
+					"name": "H2",
+					"size": "38px"
+				},
+				{
+					"slug": "h1",
+					"name": "H1",
+					"size": "56px"
 				},
 				{
 					"slug": "display",
 					"name": "Display",
-					"size": "40px"
-				},
-				{
-					"slug": "hero",
-					"name": "Hero",
-					"size": "48px"
+					"size": "76px"
 				}
 			],
 			"lineHeight": true,
@@ -212,25 +207,30 @@
 		},
 		"custom": {
 			"radius": {
-				"card": "8px",
-				"button": "6px"
+				"card": "0px",
+				"button": "0px"
 			},
-			"shadow": {
-				"card": "0 2px 8px rgba(20, 43, 76, 0.08)",
-				"cardHover": "0 14px 30px rgba(20, 43, 76, 0.12)"
+			"spacing": {
+				"unit": "px"
 			},
-			"headerHeight": "72px"
+			"headerHeight": "88px",
+			"contentWidths": {
+				"desktop": "1200px",
+				"laptop": "896px",
+				"tablet": "688px",
+				"mobile": "350px"
+			}
 		}
 	},
 	"styles": {
 		"color": {
-			"background": "var(--wp--preset--color--paper)",
-			"text": "var(--wp--preset--color--ink)"
+			"background": "var(--wp--preset--color--bg)",
+			"text": "var(--wp--preset--color--text)"
 		},
 		"typography": {
 			"fontFamily": "var(--wp--preset--font-family--body)",
-			"fontSize": "var(--wp--preset--font-size--medium)",
-			"lineHeight": "1.7"
+			"fontSize": "16px",
+			"lineHeight": "1.75"
 		},
 		"spacing": {
 			"padding": {
@@ -243,78 +243,79 @@
 		"elements": {
 			"heading": {
 				"color": {
-					"text": "var(--wp--preset--color--ink)"
+					"text": "var(--wp--preset--color--text)"
 				},
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--heading)",
-					"fontWeight": "700",
-					"lineHeight": "1.25",
-					"letterSpacing": "-0.01em"
+					"fontWeight": "400",
+					"lineHeight": "1.2",
+					"letterSpacing": "-0.02em"
 				}
 			},
 			"h1": {
 				"typography": {
-					"fontSize": "var(--wp--preset--font-size--display)"
+					"fontSize": "clamp(2.5rem,5.28vw,4.75rem)",
+					"lineHeight": "1.04"
 				}
 			},
 			"h2": {
 				"typography": {
-					"fontSize": "var(--wp--preset--font-size--title)"
+					"fontSize": "38px",
+					"lineHeight": "1.21"
 				}
 			},
 			"h3": {
 				"typography": {
-					"fontSize": "var(--wp--preset--font-size--heading)"
+					"fontSize": "28px",
+					"lineHeight": "1.35"
 				}
 			},
 			"h4": {
 				"typography": {
-					"fontSize": "var(--wp--preset--font-size--subheading)"
+					"fontSize": "22px",
+					"lineHeight": "1.36"
 				}
 			},
 			"link": {
 				"color": {
-					"text": "var(--wp--preset--color--navy-primary)"
+					"text": "var(--wp--preset--color--text)"
 				},
 				"typography": {
-					"textDecoration": "underline"
+					"textDecoration": "none"
 				},
 				":hover": {
 					"color": {
-						"text": "var(--wp--preset--color--navy-light)"
-					},
-					"typography": {
-						"textDecorationThickness": "2px"
+						"text": "var(--wp--preset--color--gold)"
 					}
 				}
 			},
 			"button": {
 				"color": {
-					"background": "var(--wp--preset--color--navy-primary)",
-					"text": "var(--wp--preset--color--surface)"
+					"background": "var(--wp--preset--color--text)",
+					"text": "var(--wp--preset--color--bg)"
 				},
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--body)",
-					"fontSize": "var(--wp--preset--font-size--medium)",
+					"fontSize": "12px",
 					"fontWeight": "600",
 					"textDecoration": "none",
-					"letterSpacing": "0.01em"
+					"letterSpacing": "0.02em"
 				},
 				"border": {
-					"radius": "6px"
+					"radius": "0"
 				},
 				"spacing": {
 					"padding": {
-						"top": "14px",
-						"bottom": "14px",
+						"top": "16px",
+						"bottom": "16px",
 						"left": "24px",
 						"right": "24px"
 					}
 				},
 				":hover": {
 					"color": {
-						"background": "var(--wp--preset--color--navy-light)",
-						"text": "var(--wp--preset--color--surface)"
+						"background": "var(--wp--preset--color--gold)",
+						"text": "var(--wp--preset--color--bg)"
 					}
 				}
 			}
@@ -325,10 +326,10 @@
 					"outline": {
 						"color": {
 							"background": "transparent",
-							"text": "var(--wp--preset--color--navy-primary)"
+							"text": "var(--wp--preset--color--text)"
 						},
 						"border": {
-							"color": "var(--wp--preset--color--navy-primary)",
+							"color": "var(--wp--preset--color--border)",
 							"style": "solid",
 							"width": "1px"
 						}
@@ -337,13 +338,13 @@
 			},
 			"core/quote": {
 				"color": {
-					"text": "var(--wp--preset--color--ink)"
+					"text": "var(--wp--preset--color--text-secondary)"
 				},
 				"border": {
 					"left": {
 						"color": "var(--wp--preset--color--gold)",
 						"style": "solid",
-						"width": "3px"
+						"width": "1px"
 					}
 				},
 				"spacing": {
@@ -356,34 +357,14 @@
 				},
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--heading)",
-					"fontSize": "var(--wp--preset--font-size--subheading)",
-					"fontStyle": "normal",
-					"lineHeight": "1.5"
+					"fontSize": "26px",
+					"fontStyle": "italic",
+					"lineHeight": "1.46"
 				}
 			},
-			"core/pullquote": {
+			"core/separator": {
 				"color": {
-					"text": "var(--wp--preset--color--navy-primary)"
-				},
-				"border": {
-					"left": {
-						"color": "var(--wp--preset--color--gold)",
-						"style": "solid",
-						"width": "3px"
-					}
-				},
-				"spacing": {
-					"padding": {
-						"top": "16px",
-						"bottom": "16px",
-						"left": "24px",
-						"right": "24px"
-					}
-				},
-				"typography": {
-					"fontFamily": "var(--wp--preset--font-family--heading)",
-					"fontSize": "var(--wp--preset--font-size--heading)",
-					"lineHeight": "1.4"
+					"background": "var(--wp--preset--color--border)"
 				}
 			}
 		}
@@ -403,35 +384,35 @@
 	"customTemplates": [
 		{
 			"name": "page-bedah-kasus",
-			"title": "Presentasi — Bedah Kasus",
+			"title": "Bedah Kasus",
 			"postTypes": [
 				"page"
 			]
 		},
 		{
 			"name": "page-belajar-dari-kasus",
-			"title": "Presentasi — Belajar dari Kasus",
+			"title": "Belajar dari Kasus",
 			"postTypes": [
 				"page"
 			]
 		},
 		{
 			"name": "page-media",
-			"title": "Presentasi — Media",
+			"title": "Media",
 			"postTypes": [
 				"page"
 			]
 		},
 		{
 			"name": "page-diskusi-agenda",
-			"title": "Presentasi — Diskusi dan Agenda",
+			"title": "Diskusi & Agenda",
 			"postTypes": [
 				"page"
 			]
 		},
 		{
 			"name": "page-kontak-kirim-kasus",
-			"title": "Presentasi — Kontak dan Kirim Kasus",
+			"title": "Kontak & Kirim Kasus",
 			"postTypes": [
 				"page"
 			]

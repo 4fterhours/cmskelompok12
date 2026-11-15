@@ -9,9 +9,7 @@ membedah kasus-kasus hukum nyata, menyajikan materi belajar dari kasus, media
 edukasi (video/foto/infografis), ruang diskusi & agenda kegiatan, serta kanal
 pengiriman kasus dari pengguna.
 
-Saat ini proyek telah menyelesaikan **Fase 0 (persiapan & fondasi)** — backup
-terverifikasi, Git terinisialisasi, sistem handoff terpasang. Langkah berikutnya:
-Fase 1 (tema kustom & design system) — lihat `docs/DEVELOPMENT_ROADMAP.md`.
+Fondasi proyek dan tema FSE kustom `edukasi-hukum` sudah tersedia. Implementasi FigCraft saat ini memperbarui presentasi tema tersebut; status tahap dan uji yang belum dilakukan tercatat di `docs/DEVELOPMENT_ROADMAP.md`.
 Status sesi terakhir: `docs/SESSION_HANDOFF.md`.
 
 ## Tujuan
@@ -30,7 +28,7 @@ Status sesi terakhir: `docs/SESSION_HANDOFF.md`.
 | PHP | 8.1.25 |
 | Database | MariaDB 10.4.32 (XAMPP), DB `cms`, prefix `wp_` |
 | Timezone situs | UTC+8 (setara WITA/Asia-Makassar) |
-| Tema aktif | Variations (block theme FSE, v4.4.1) — pihak ketiga |
+| Tema target | `edukasi-hukum` — block theme FSE, mengikuti FigCraft handoff |
 | Plugin aktif | All-in-One WP Migration |
 | Plugin nonaktif | Akismet, Hello Dolly |
 | Permalink | `/blog/%year%/%monthnum%/%day%/%postname%/` |
@@ -57,6 +55,6 @@ Status sesi terakhir: `docs/SESSION_HANDOFF.md`.
 ## Batasan Penting
 
 - Jangan mengubah core WordPress (`wp-admin`, `wp-includes`, file root, `wp-config.php`).
-- Jangan mengubah tema aktif (Variations) atau plugin yang terpasang.
-- Pengembangan dilakukan lewat tema/plugin kustom baru sesuai roadmap.
+- Redesign FigCraft dilakukan pada `wp-content/themes/edukasi-hukum/`; Variations tetap tidak disentuh.
+- Jangan mengubah plugin/backend yang sudah ada; pengembangan presentasi dilakukan di tema FSE.
 - Detail lengkap: lihat `AGENTS.md` bagian 3.

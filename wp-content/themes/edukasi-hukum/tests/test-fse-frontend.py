@@ -37,7 +37,7 @@ with urlopen(args.url, timeout=30) as response:
 markup = Markup()
 markup.feed(html)
 text = ' '.join(markup.text)
-assert 'Diskusi & agenda / belajar bersama' in text, 'Diskusi pattern not rendered'
+assert 'Bertanya, mendengar, lalu membaca ulang.' in text, 'Diskusi pattern not rendered'
 assert '[eh_question_form]' not in html, 'Raw shortcode leaked into the page'
 if args.expect == 'active':
     assert len(markup.forms) == 1, 'Expected one question form'

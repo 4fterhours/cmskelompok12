@@ -16,7 +16,7 @@
 - **Timezone situs:** UTC+8 (setara WITA/Asia-Makassar, tanpa DST) — diset via wp-admin
 - **Bahasa admin situs:** masih en_US (terjemahan `id_ID` sudah terunduh ke
   `wp-content/languages/`, aktivasi situs ditunda — lihat SESSION_HANDOFF.md)
-- **Tema aktif:** Variations (block theme FSE, v4.4.1) — tema pihak ketiga, JANGAN diubah.
+- **Tema kerja/target untuk tugas FigCraft saat ini:** `edukasi-hukum` (block theme FSE). Brief pengguna yang dikonfirmasi secara eksplisit memberi tema ini prioritas atas catatan tema aktif yang lebih lama. Variations tetap tema pihak ketiga: jangan ubah filenya.
 - **Plugin aktif:** All-in-One WP Migration. Terpasang nonaktif: Akismet, Hello Dolly.
 - **Permalink:** `/blog/%year%/%monthnum%/%day%/%postname%/`
 - **Backup luar webroot:** `C:\backup-edukasi-hukum\2026-11-12-fase0\`
@@ -50,7 +50,7 @@ di-update ke dokumen terkait agar semua dokumen tetap sinkron.
   (mis. mengaktifkan `WP_DEBUG`). Catat setiap perubahan yang diminta.
 - Database (MySQL) — dilarang menjalankan DDL/DML langsung ke DB produksi lokal
   tanpa persetujuan; gunakan mekanisme WordPress (register CPT, activation hook, dll.)
-- `wp-content/themes/variations/**` — tema pihak ketiga aktif; jangan diubah/di-edit.
+- `wp-content/themes/variations/**` — tema pihak ketiga; jangan diubah/di-edit. Untuk redesign FigCraft yang telah disetujui, perubahan presentasi dilakukan pada `wp-content/themes/edukasi-hukum/**`.
 - `wp-content/plugins/**` (plugin yang sudah terpasang) — jangan mengubah kode plugin.
 - `.htaccess` — hanya diubah melalui mekanisme WordPress (permalink), bukan edit manual.
 
@@ -62,8 +62,7 @@ di-update ke dokumen terkait agar semua dokumen tetap sinkron.
 ### 3.3 Area kerja yang diizinkan
 
 - `docs/**`, `AGENTS.md`, `README.md`, `opencode.json` — dokumentasi & konfigurasi agent.
-- `wp-content/themes/<tema-kustom-baru>/**` — tema kustom yang dibuat sendiri
-  pada fase implementasi (lihat roadmap). Nama tema kustom: TBD (disepakati saat Fase 1).
+- `wp-content/themes/edukasi-hukum/**` — tema block FSE kustom yang menjadi target kerja FigCraft sesuai persetujuan pengguna.
 - `wp-content/plugins/<plugin-kustom-baru>/**` — plugin fungsional kustom
   (CPT, meta box, form, polling) yang dibuat sendiri. Nama plugin kustom: TBD.
 - `wp-content/uploads/**` hanya untuk menambah aset baru yang diminta pengguna.
@@ -148,11 +147,10 @@ Setiap sesi OpenCode pada proyek ini wajib memakai sistem handoff:
 Jangan mengarang keputusan untuk item berikut; tanyakan ke pengguna atau tandai TBD:
 
 - Nama final platform dan domain/branding.
-- Pilihan font dan palet warna final (lihat `docs/DESIGN_SYSTEM.md` bagian TBD).
+- Font/palet untuk implementasi FigCraft: `docs/design-handoff/DESIGN_HANDOFF.md` adalah sumber kebenaran; gunakan Newsreader/Plus Jakarta Sans dan token hitam/abu/emasnya.
 - Aktivasi bahasa admin situs (`id_ID` terunduh, aktivasi ditunda).
 - Aktivasi `WP_DEBUG` (ditunda — memerlukan persetujuan spesifik per perubahan
   `wp-config.php`).
-- Keputusan child theme vs tema kustom baru: **sudah diputuskan** — tema kustom
-  baru (block theme), nama usulan `edukasi-hukum` (final saat Fase 1).
+- Keputusan tema untuk implementasi FigCraft: tema block FSE kustom `edukasi-hukum`; brief terbaru yang dikonfirmasi mengesampingkan catatan lama soal Variations dan token Fase 1.
 - Mekanisme polling & forum: **sudah diputuskan** — polling custom di plugin
   kustom; forum memakai komentar native.

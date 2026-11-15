@@ -7,39 +7,45 @@
 
 | Fase | Nama | Dependensi | Status |
 |---|---|---|---|
-| 0 | Persiapan & fondasi | — | ✅ (2 item tertunda — lihat detail fase) |
-| 1 | Keputusan tema & design system | 0 | ✅ (2026-11-12) |
-| 2 | Plugin kustom: CPT, taxonomy, content model | 1 | ☐ |
-| 3 | Halaman inti: Beranda, Bedah Kasus, Belajar | 2 | 🔄 (Beranda: desain demo selesai di Fase 1) |
-| 4 | Media, Diskusi & Agenda | 3 | ☐ |
-| 5 | Kontak & Kirim Kasus + alur admin | 2 | ☐ |
-| 6 | Polling & interaksi | 4 | ☐ |
-| 7 | QA, aksesibilitas, performa, SEO | 3–6 | ☐ |
+| 0 | Persiapan & fondasi | — | ✅ (detail historis di bawah) |
+| 1 | Tema FSE & design system | 0 | ✅ (FigCraft; 2026-11-12) |
+| 2 | Plugin/CPT dan content model | 1 | Plugin/CPT tersedia sebelumnya; tidak diubah/redesign |
+| 3 | Beranda, Bedah Kasus, Belajar | 2 | 🔄 (template/query dibuat; runtime belum diuji) |
+| 4 | Media, Diskusi & Agenda | 3 | 🔄 (template dibuat; runtime belum diuji) |
+| 5 | Kontak & Kirim Kasus + alur admin | 2 | 🔄 (shortcode existing digunakan; runtime belum diuji) |
+| 6 | Polling & interaksi | 4 | 🔄 (plugin tidak disentuh; verifikasi WP belum dilakukan) |
+| 7 | QA, aksesibilitas, performa, SEO | 3–6 | 🔄 (uji statis pass; browser/XAMPP masih tertunda) |
 | 8 | Peluncuran & pemeliharaan | 7 | ☐ |
 
 ---
 
-## Prioritas presentasi deadline (2026-11-12)
+## Catatan status terbaru
 
-Atas instruksi pengguna, lima tampilan publik disiapkan sebagai demo statis
-sebelum dependensi Fase 2–6 selesai. Ini pengecualian urutan untuk **presentasi**,
-bukan penyelesaian fase atau persetujuan mengaktifkan tema/plugin. Semua checklist
-backend dan QA tetap terbuka. Implementasi source, peta blueprint, keterbatasan,
-instruksi admin dan checklist lokal: `docs/PANDUAN_PRESENTASI.md`.
+Implementasi FigCraft kini memakai template/pattern FSE dan Query Loop WordPress,
+bukan demo statis. Runtime WordPress/XAMPP, struktur halaman yang sudah tersimpan
+di database, dan tampilan browser tetap perlu diperiksa manual. Panduan pemilik:
+`docs/PANDUAN_PRESENTASI.md`. Riwayat milestone sebelum redesign ada pada catatan
+Fase 0/1 di bawah; checklist lama berlabel "demo" bukan status implementasi kini.
 
-- 🔄 Template `page-{slug}.html` dan pola untuk Bedah Kasus, Belajar, Media,
-  Diskusi & Agenda, Kontak & Kirim Kasus ditulis; menunggu uji WordPress lokal.
-- 🔄 Navbar/footer/CTA diarahkan ke slug presentasi; slug perlu diperiksa dan
-  halaman perlu dibuat/diterbitkan manual oleh pemilik.
-- ℹ️ Pengguna melaporkan kelima halaman versi sebelumnya berhasil ditampilkan
-  di WordPress lokal; rincian browser, lebar, keyboard dan hasil setelah polish
-  belum diverifikasi dalam sesi ini.
-- 🔄 Polish presentasi: ringkasan simulasi dan proses penyelesaian, ilustrasi
-  Pasal 28D, glosarium, infografis native, mock form/polling dan label navigasi
-  diperbarui di source. Perlu diuji ulang di WordPress lokal.
-- ☐ Uji visual/keyboard 375/768/1280 dan uji runtime WordPress lokal setelah polish.
-- ☐ Setelah presentasi: selesaikan Fase 2 dan lanjutkan fitur dinamis sesuai
-  dependensi; tidak menganggap demo statis sebagai arsip, form atau polling aktif.
+## FigCraft redesign — perubahan presentasi (2026-11-12)
+
+Brief redesign yang dikonfirmasi pengguna menjadi sumber utama di atas catatan
+Fase 1 terdahulu: tema target adalah `edukasi-hukum`, dan token visual berasal dari
+`docs/design-handoff/DESIGN_HANDOFF.md` + `Untitled.figcraft`. Variations tidak
+disentuh. Plugin `edukasi-hukum-core`, formulir/handler, penyimpanan, moderasi,
+CPT/taxonomy, polling, dan admin tidak masuk cakupan perubahan.
+
+1. ✅ **Fondasi visual:** ganti theme.json ke palet hitam FigCraft, sediakan
+   font Newsreader/Plus Jakarta Sans lokal berlisensi OFL, dan bangun ulang CSS
+   komponen bersama, navigation/footer serta grid responsif.
+2. ✅ **Halaman/query:** startsida memakai tiga tulisan terbaru, Bedah Kasus
+   memakai CPT `kasus`, Belajar memakai sembilan WordPress Posts per halaman,
+   serta halaman Media/Agenda memakai CPT yang sudah terdaftar. Kontak tetap
+   merender shortcode formulir tema-plugin yang sudah ada.
+3. ✅ **Single/archive FSE:** template dinamis untuk artikel, kasus, media,
+   agenda dan archive CPT; semua title/content/terms berasal dari WordPress.
+4. 🔄 **Verifikasi akhir:** jalankan pengujian statis yang tersedia dan tinjau
+   diff; uji WP/XAMPP dan browser 375/768/1280 belum dapat dilakukan dari sandbox.
 
 ## Fase 0 — Persiapan & Fondasi ✅ SELESAI (2026-11-12)
 
@@ -66,15 +72,18 @@ instruksi admin dan checklist lokal: `docs/PANDUAN_PRESENTASI.md`.
 timezone diset ✓ · git repo ✓ · handoff system ✓ · konten demo dibiarkan (keputusan
 pengguna, bukan kelalaian) ✓ · WP_DEBUG & bahasa ditunda (tercatat) ✓
 
-## Fase 1 — Keputusan Tema & Design System ✅ SELESAI (2026-11-12)
+## Fase 1 — Keputusan Tema & Design System ✅ SELESAI (snapshot sebelum FigCraft)
 
-- ✅ Putusan tema: **tema kustom baru, block theme FSE**, nama
-  `edukasi-hukum` (text domain sama), dibuat di
-  `wp-content/themes/edukasi-hukum/`. Tema Variations **tidak disentuh dan
-  tetap aktif**.
-- ✅ Palet & font final terkunci: navy `#142B4C` + gold `#C8963E` + paper
-  `#FAF8F4`; heading serif Georgia-stack, body system stack (zero-dependency —
-  Google Fonts dibatalkan). Detail: `DESIGN_SYSTEM.md` §2–3.
+Catatan di bawah ini merekam baseline historis sebelum konfirmasi FigCraft pada
+2026-11-12. Token dan status presentasi lama tidak menggambarkan implementasi
+terbaru; lihat bagian FigCraft di atas.
+
+- ✅ Putusan awal: tema kustom FSE `edukasi-hukum`, dibuat di
+  `wp-content/themes/edukasi-hukum/`. Variations tidak disentuh.
+- ℹ️ Palet navy/gold/paper dan Georgia/system-font adalah **baseline desain lama**
+  (catatan historis Fase 1), bukan lagi token yang aktif. Brief FigCraft yang
+  dikonfirmasi pada 2026-11-12 menggantikannya; gunakan `DESIGN_SYSTEM.md` dan
+  handoff FigCraft untuk warna/font yang berlaku.
 - ✅ `theme.json` v3 valid (12 token warna, 8 skala font, spacing 4–96px,
   contentSize 720 / wideSize 1200, styles tombol/link/quote).
 - ✅ 7 template (`front-page`, `index`, `single`, `archive`, `page`, `404`,
@@ -113,22 +122,19 @@ jika ada penyimpangan.
 
 ## Fase 3 — Halaman Inti
 
-- 🔄 **Beranda: desain & konten demo SELESAI lebih awal** di Fase 1
-  (`templates/front-page.html` + 10 pattern). Konten demo fiktif ber-label
-  "Contoh" — setelah CPT `kasus` & konten nyata tersedia (Fase 2), pattern
-  demo diganti query dinamis per konten.
-- ☐ Template arsip + single `kasus` (struktur 5 bagian, sidebar, komentar).
-  Catatan: widget polling di Beranda hanya slot kosong — diisi Fase 6 (lihat
-  `SITE_BLUEPRINT.md` § Beranda); penomoran bagian kasus mengikuti
-  `CONTENT_MODEL.md` §1 (ringkasan = excerpt + 5 bagian konten).
-- ☐ Template arsip + single `post` (Belajar dari Kasus) + halaman glosarium
-  (kunci struktur glosarium: halaman panjang vs CPT `istilah` — TBD sebelum
-  mulai bagian ini).
-- ☐ Beranda: ganti pattern demo → query dinamis (kasus unggulan/terbaru,
-  artikel, agenda terdekat).
-- ☐ Filter & pencarian arsip kasus.
-- ☐ Navigasi utama: link "Bedah Kasus" saat ini `#` → diarahkan ke arsip kasus
-  setelah CPT aktif; uji visual manual 375/768/1280px.
+- ✅ **Beranda:** FSE hero, tiga tulisan terbaru WordPress, tiga kasus terbaru
+  dari CPT dan CTA. Konten kartu aktual disediakan WordPress, bukan string contoh.
+- ✅ Template custom page Bedah Kasus memakai CPT `kasus`/taxonomy
+  `bidang_hukum` dengan sembilan item dan pagination WordPress. Template hierarki
+  `archive-kasus` dan `single-kasus` juga dibuat.
+- ✅ Belajar menampilkan sembilan `post` per halaman dan pagination; artikel
+  single memakai blok isi WordPress dinamis. Struktur glosarium terpisah tetap TBD.
+- ✅ Template Media memakai `media-edukasi`/`jenis_media`; Diskusi & Agenda
+  memakai CPT `agenda` dan formulir pertanyaan plugin yang sudah ada.
+- ☐ Filter interaktif bidang/topik dan pencarian CPT kasus (tidak disimulasikan
+  dengan tautan statis).
+- 🔄 Uji visual/runtime WordPress, breakpoint 375/768/1280px dan aksesibilitas
+  manual belum dilakukan; tidak tersedia browser/PHP pada sandbox.
 
 **Checklist selesai:** alur Beranda → Bedah Kasus → detail kasus berfungsi;
 uji manual tanpa warning; responsif lulus.

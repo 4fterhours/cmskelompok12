@@ -65,6 +65,6 @@ dan ruang diskusi yang sehat.
 | Item | Catatan |
 |---|---|
 | Tabel multisite di DB | Ada tabel `wp_blogs`/`wp_sitemeta` padahal `MULTISITE` tidak didefinisikan di wp-config — **keputusan Fase 0: dibiarkan utuh, jangan dihapus** |
-| Tema pihak ketiga | Variations aktif; keputusan Fase 0: **tema kustom baru (block theme)**, usulan nama `edukasi-hukum` |
+| Tema target FigCraft | `edukasi-hukum` (block theme FSE). Brief redesign yang dikonfirmasi mengesampingkan catatan lama Variations sebagai target visual; Variations tidak disentuh. |
 | Konten demo | 34 post + 8 halaman demo tersisa — **keputusan Fase 0: dibiarkan**, hati-hati konflik slug saat membuat halaman baru |
 | Legalitas konten | Bedah kasus harus anonimisasi data pribadi; disclaimer "bukan nasihat hukum" wajib |

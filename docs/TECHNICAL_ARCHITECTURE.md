@@ -21,26 +21,11 @@
 
 ## 2. Tema
 
-- **Tema aktif saat ini:** Variations (block theme FSE, v4.4.1, pihak ketiga —
-  Tyler Moore). **Dilarang mengedit** tema ini.
-- **Rencana pengembangan:** tema kustom baru khusus platform. Dua opsi:
-  1. **Child theme dari Variations** — cepat, tapi mewarisi gaya tema pihak ketiga.
-  2. **Tema kustom baru dari nol** (block theme atau classic) — kontrol penuh
-     atas design system.
-  **Keputusan: TBD** — disepakati di Fase 1 roadmap.
-- Nama tema kustom: **TBD** (disepakati saat Fase 1). Text domain mengikuti nama tema.
-- Struktur tema (usulan, disesuaikan setelah keputusan opsi):
-  ```
-  wp-content/themes/<tema-kustom>/
-  ├── style.css
-  ├── theme.json          (jika block theme)
-  ├── functions.php
-  ├── inc/                (setup, enqueue, cpt, taxonomies, meta)
-  ├── templates/ atau *.php
-  ├── parts/  patterns/   (jika block theme)
-  ├── assets/css/  assets/js/  assets/img/
-  └── screenshot.png
-  ```
+- **Tema kerja/target FigCraft:** `wp-content/themes/edukasi-hukum/` (WordPress block theme/FSE).
+- Keputusan ini mengikuti FigCraft brief yang dikonfirmasi pengguna pada 2026-11-12 dan menggantikan catatan TBD/Variations lama untuk pekerjaan presentasi.
+- Tema Variations tetap tidak disentuh. Theme files dan template parts WordPress yang ada dipakai; bukan frontend terpisah.
+- Design tokens saat ini mengikuti `docs/design-handoff/DESIGN_HANDOFF.md`; `docs/DESIGN_SYSTEM.md` mencerminkan nilai tersebut.
+- `wp-content/plugins/edukasi-hukum-core/` tetap menjadi pemilik CPT, taxonomy, forms, moderation, private storage, polling/admin contracts; tidak diubah dalam redesign ini.
 
 ## 3. Plugin
 

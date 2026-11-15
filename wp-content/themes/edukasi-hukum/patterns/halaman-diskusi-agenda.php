@@ -3,85 +3,27 @@
  * Title: Halaman — Diskusi dan Agenda
  * Slug: edukasi-hukum/halaman-diskusi-agenda
  * Categories: edukasi-hukum
- * Description: Konten presentasi Diskusi dan Agenda dengan contoh dan penanda fitur yang belum tersedia.
+ * Description: Agenda terbit dari CPT, formulir pertanyaan privat, dan polling lokal yang sudah tersedia.
  *
  * @package Edukasi_Hukum
  */
 ?>
-<!-- wp:group {"className":"eh-section eh-section--hero","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section eh-section--hero"><!-- wp:group {"className":"eh-hero","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-hero"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Diskusi &amp; agenda / belajar bersama</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Ruang untuk bertanya dan bertukar perspektif.</h1><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Jelajahi gambaran kegiatan dan topik diskusi yang direncanakan. Jadwal dan topik di bawah ini masih contoh. Formulir pertanyaan tersedia jika layanan aktif.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#agenda">Lihat agenda</a> <a href="#diskusi">Topik diskusi</a></p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"agenda"} -->
-<div class="wp-block-group eh-section eh-public-section" id="agenda"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Agenda kegiatan</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Jadwal berikut hanya ilustrasi, bukan kegiatan yang telah dikonfirmasi.</p><!-- /wp:paragraph -->
-<!-- wp:group {"className":"eh-grid","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-grid"><!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · WEBINAR</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Mengenal alur bedah kasus</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Webinar contoh untuk belajar memisahkan fakta, pertanyaan, dan kesimpulan. Jadwal dan format kegiatan belum ditetapkan.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pendaftaran belum tersedia.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · KELAS</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Menyiapkan kronologi</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Kelas contoh untuk berlatih menyusun cerita dan dokumen sebelum meminta bantuan. Jadwal dan lokasi belum ditetapkan.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Jadwal belum ditetapkan.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · DISKUSI</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Memahami hak konsumen</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Diskusi contoh tentang pertanyaan umum seputar transaksi. Jadwal dan lokasi belum ditetapkan.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pendaftaran belum tersedia.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"diskusi"} -->
-<div class="wp-block-group eh-section eh-public-section" id="diskusi"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Topik untuk didiskusikan</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-grid","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-grid"><!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">TOPIK CONTOH</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Apa yang perlu dicatat saat barang tidak sesuai?</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Mulai dari deskripsi produk, bukti transaksi, dan percakapan dengan penjual.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">TOPIK CONTOH</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Mengapa kronologi penting?</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Urutan peristiwa membantu membedakan apa yang diketahui dan apa yang masih perlu ditanyakan.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Tata tertib: hormati pendapat orang lain, hindari tuduhan, dan jangan membagikan data pribadi. Diskusi dan moderasi komentar belum tersedia di halaman demonstrasi ini.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"polling"} -->
-<div class="wp-block-group eh-section eh-public-section" id="polling"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Polling opini kasus</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">DEMONSTRASI · PILIHAN LOKAL</p><!-- /wp:paragraph -->
-<!-- wp:paragraph --><p>Pilihan hanya tersimpan di browser ini dan tidak dihitung sebagai hasil polling seluruh pengunjung. Menghapus data browser dapat menghapus pilihan tersebut.</p><!-- /wp:paragraph -->
-<!-- wp:html -->
+<!-- wp:group {"className":"eh-public-page","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-public-page"><!-- wp:group {"className":"eh-section eh-section--hero eh-public-intro","layout":{"type":"default"},"tagName":"header"} -->
+<header class="wp-block-group eh-section eh-section--hero eh-public-intro"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Diskusi &amp; agenda</p><!-- /wp:paragraph --><!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Bertanya, mendengar, lalu membaca ulang.</h1><!-- /wp:heading --><!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Ruang untuk pertanyaan yang belum terjawab, agenda belajar bersama, dan diskusi yang dimoderasi.</p><!-- /wp:paragraph --></header>
+<!-- /wp:group --><!-- wp:group {"className":"eh-section eh-public-section eh-agenda-archive","layout":{"type":"default"},"anchor":"agenda","tagName":"section"} -->
+<section class="wp-block-group eh-section eh-public-section eh-agenda-archive" id="agenda"><!-- wp:group {"className":"eh-section-head","layout":{"type":"flex","justifyContent":"space-between"}} --><div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Agenda mendatang</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Informasi mengikuti agenda yang diterbitkan.</p><!-- /wp:paragraph --></div><!-- /wp:group -->
+<!-- wp:query {"queryId":51,"query":{"perPage":9,"pages":0,"offset":0,"postType":"agenda","order":"asc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false},"className":"eh-query eh-agenda-query"} -->
+<div class="wp-block-query eh-query eh-agenda-query"><!-- wp:post-template {"className":"eh-agenda-list","layout":{"type":"default"}} -->
+<!-- wp:group {"className":"eh-agenda-row","layout":{"type":"default"}} --><div class="wp-block-group eh-agenda-row"><!-- wp:post-date {"className":"eh-meta","format":"j F Y"} /--><!-- wp:post-title {"level":3,"isLink":true,"className":"eh-agenda-row__title"} /--><!-- wp:post-excerpt {"excerptLength":30,"className":"eh-agenda-row__excerpt"} /--></div><!-- /wp:group -->
+<!-- /wp:post-template --><!-- wp:query-pagination {"className":"eh-pagination","layout":{"type":"flex","justifyContent":"space-between"}} --><!-- wp:query-pagination-previous {"label":"Sebelumnya"} /--><!-- wp:query-pagination-numbers /--><!-- wp:query-pagination-next {"label":"Berikutnya →"} /--><!-- /wp:query-pagination --><!-- wp:query-no-results --><!-- wp:paragraph {"className":"eh-empty-state"} --><p class="eh-empty-state">Agenda akan diumumkan di sini setelah diterbitkan.</p><!-- /wp:paragraph --><!-- /wp:query-no-results --></div>
+<!-- /wp:query --></section>
+<!-- /wp:group --><!-- wp:group {"className":"eh-section eh-public-section eh-discussion-layout","layout":{"type":"default"},"anchor":"diskusi","tagName":"section"} -->
+<section class="wp-block-group eh-section eh-public-section eh-discussion-layout" id="diskusi"><!-- wp:group {"className":"eh-section-head","layout":{"type":"flex","justifyContent":"space-between"}} --><div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Kirim pertanyaan ke redaksi</h2><!-- /wp:heading --></div><!-- /wp:group -->
+<!-- wp:group {"className":"eh-card eh-question-card","layout":{"type":"default"}} --><div class="wp-block-group eh-card eh-question-card"><!-- wp:shortcode -->
+[eh_question_form]
+<!-- /wp:shortcode --></div><!-- /wp:group -->
+<!-- wp:group {"className":"eh-card eh-poll-card","layout":{"type":"default"},"anchor":"polling"} --><div class="wp-block-group eh-card eh-poll-card" id="polling"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">Polling lokal</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Respons polling ini hanya disimpan di browser pengunjung dan bukan hasil global.</p><!-- /wp:paragraph --><!-- wp:html -->
 <div class="eh-poll" data-eh-poll>
 <fieldset class="eh-poll-fieldset" disabled>
 <legend>Apa yang paling membantu memahami sebuah kasus?</legend>
@@ -94,21 +36,6 @@
 </fieldset>
 <p class="eh-notice eh-poll-status" role="status" aria-live="polite">Polling lokal memerlukan JavaScript dan penyimpanan browser yang tersedia.</p>
 </div>
-<!-- /wp:html -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"pertanyaan"} -->
-<div class="wp-block-group eh-section eh-public-section" id="pertanyaan"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Punya pertanyaan?</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:shortcode -->
-[eh_question_form]
-<!-- /wp:shortcode -->
-</div>
-<!-- /wp:group -->
-</div>
+<!-- /wp:html --></div><!-- /wp:group --></section>
+<!-- /wp:group --></div>
 <!-- /wp:group -->

@@ -40,7 +40,7 @@ with urlopen(args.url, timeout=30) as response:
 markup = Markup()
 markup.feed(html)
 text = ' '.join(markup.text)
-assert 'Ada persoalan yang ingin dibagikan?' in text, 'Kontak pattern not rendered'
+assert 'Ceritakan yang terjadi, tanpa data berlebih.' in text, 'Kontak pattern not rendered'
 assert '[eh_case_form]' not in html, 'Raw shortcode leaked into the page'
 assert 'type="file"' not in html, 'Attachment field must not be present'
 if args.expect == 'active':
