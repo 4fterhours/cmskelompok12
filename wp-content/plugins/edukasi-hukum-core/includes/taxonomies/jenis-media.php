@@ -44,7 +44,8 @@ function eh_core_register_jenis_media() {
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
 			'rewrite'           => array(
-				'slug' => 'jenis-media',
+				'with_front' => false,
+					'slug'       => 'jenis-media',
 			),
 		)
 	);

@@ -9,9 +9,10 @@ membedah kasus-kasus hukum nyata, menyajikan materi belajar dari kasus, media
 edukasi (video/foto/infografis), ruang diskusi & agenda kegiatan, serta kanal
 pengiriman kasus dari pengguna.
 
-Saat ini proyek telah menyelesaikan **Fase 0 (persiapan & fondasi)** — backup
-terverifikasi, Git terinisialisasi, sistem handoff terpasang. Langkah berikutnya:
-Fase 1 (tema kustom & design system) — lihat `docs/DEVELOPMENT_ROADMAP.md`.
+Fase 0 dan Fase 1 selesai; tema block `edukasi-hukum` telah dibuat tetapi
+belum diaktifkan. Fase 2 sedang berjalan: kerangka plugin `edukasi-hukum-core`
+sudah ada, tetapi content model dan uji lokal belum selesai — lihat
+`docs/DEVELOPMENT_ROADMAP.md` dan `docs/LOCAL_TEST_CHECKLIST.md`.
 Status sesi terakhir: `docs/SESSION_HANDOFF.md`.
 
 ## Tujuan

@@ -88,8 +88,8 @@ Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
 - **Komentar** (native WP) pada: `kasus`, `post`, `media-edukasi`.
   - Moderasi: komentar menunggu persetujuan (default WP).
   - Field tambahan: tidak perlu meta kustom di awal.
-- **Forum diskusi** (menu Diskusi & Agenda): mekanisme **TBD**
-  (komentar native per topik vs plugin forum). Data minimum: topik, isi,
+- **Forum diskusi** (menu Diskusi & Agenda): komentar native per topik
+  (implementasi menyusul). Data minimum: topik, isi,
   penulis, waktu, status moderasi, tata tertib.
 
 ## 7. Usulan Kasus — CPT `usulan-kasus` (private)
@@ -105,20 +105,15 @@ Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
 | Status moderasi | meta `eh_status_moderasi`: `menunggu` / `revisi` / `ditolak` / `disetujui` | ✔ |
 | Catatan internal | textarea | `eh_catatan_internal` | opsional |
 
-Lampiran tidak didukung pada versi pertama. IP tidak disimpan bersama
-usulan; waktu kirim mengikuti tanggal post. Status post tetap non-publik
-(`pending`); "Disetujui untuk Penyuntingan" adalah status moderasi, bukan
-publikasi. Publikasi sebagai `kasus` memerlukan kurasi terpisah.
-
-Persetujuan checkbox adalah persetujuan pemrosesan informasi untuk
-peninjauan, moderasi, dan komunikasi terkait usulan; bukan persetujuan/izin
-publikasi. Jika publikasi kelak dipertimbangkan, diperlukan proses persetujuan
-publikasi terpisah. Tidak ada izin publikasi otomatis dari pengiriman.
-
-**Aturan:** CPT `public=false`, `publicly_queryable = false`,
-`exclude_from_search = true`, `show_in_rest = false`, `query_var = false`.
-Kapabilitas khusus `eh_manage_case_submissions` hanya untuk
-Administrator/Editor; publish/future dicegah. Tidak pernah tampil publik.
+**Aturan:** CPT `publicly_queryable = false`, `exclude_from_search = true`.
+Hanya Editor/Administrator yang diberi capability khusus usulan saat aktivasi;
+peran lain tidak mendapat akses, termasuk ke usulan miliknya. REST dilindungi
+terpisah dan pembacaan per item memerlukan capability khusus, termasuk untuk
+status publish. Ini harus diuji lokal; jangan isi data sensitif sebelum lulus.
+`bidang_hukum` adalah taxonomy publik bersama: nama/slug term tetap publik dan
+harus bersifat umum, bukan memuat data pengirim. Hitungan term mengecualikan
+usulan. Lampiran WordPress biasa tidak otomatis privat; penyimpanan aman belum
+diimplementasikan. Form, meta, dan alur kurasi masih direncanakan.
 
 ## 8. Peran & Kapabilitas
 

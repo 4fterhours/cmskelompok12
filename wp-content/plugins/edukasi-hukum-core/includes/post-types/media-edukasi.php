@@ -45,7 +45,7 @@ function eh_core_register_media_edukasi() {
 			'has_archive'   => true,
 			'show_in_rest'  => true,
 			'rest_base'     => 'media-edukasi',
-			'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields', 'author' ),
+			'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields', 'author', 'comments' ),
 			'rewrite'       => array(
 				'slug'       => 'media-edukasi',
 				'with_front' => false,

@@ -46,7 +46,8 @@ function eh_core_register_topik() {
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
 			'rewrite'           => array(
-				'slug' => 'topik',
+				'with_front' => false,
+					'slug'       => 'topik',
 			),
 		)
 	);

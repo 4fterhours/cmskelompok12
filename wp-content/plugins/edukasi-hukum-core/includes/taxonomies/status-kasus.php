@@ -44,7 +44,8 @@ function eh_core_register_status_kasus() {
 			'show_in_rest'      => true,
 			'show_admin_column' => true,
 			'rewrite'           => array(
-				'slug' => 'status-kasus',
+				'with_front' => false,
+					'slug'       => 'status-kasus',
 			),
 		)
 	);
