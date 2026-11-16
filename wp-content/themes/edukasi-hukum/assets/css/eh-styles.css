@@ -1743,3 +1743,434 @@ body.admin-bar header.wp-block-template-part {
 .eh-case-form button {
 	justify-self: start;
 }
+/* ------------------------------------------------------------------
+ * 9. Subtle editorial motion — expanded motion system
+ * CSS-only, progressive enhancement; no markup or layout changes.
+ * ------------------------------------------------------------------ */
+:root {
+	--eh-motion-fast: 150ms;
+	--eh-motion-base: 240ms;
+	--eh-motion-slow: 420ms;
+	--eh-motion-enter: 760ms;
+	--eh-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--eh-motion-ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes eh-motion-rise-in {
+	from {
+		opacity: 0;
+		transform: translate3d(0, 24px, 0) scale(0.985);
+		filter: blur(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0, 0, 0) scale(1);
+		filter: blur(0);
+	}
+}
+
+@keyframes eh-motion-line-draw {
+	from { transform: scaleY(0); }
+	to { transform: scaleY(1); }
+}
+
+@keyframes eh-motion-glow-in {
+	from { opacity: 0.35; }
+	to { opacity: 1; }
+}
+
+@keyframes eh-motion-scroll-enter {
+	from {
+		opacity: 0;
+		filter: blur(3px);
+	}
+	to {
+		opacity: 1;
+		filter: blur(0);
+	}
+}
+
+/* Hero: layered entrance, with a restrained accent-line reveal. */
+.eh-hero .eh-hero-kicker,
+.eh-hero .eh-hero-title,
+.eh-hero .eh-hero-lead,
+.eh-hero .eh-hero-cta,
+.eh-hero .eh-hero-panel {
+	animation: eh-motion-rise-in var(--eh-motion-enter) var(--eh-motion-ease) both;
+}
+
+.eh-hero .eh-hero-kicker { animation-delay: 40ms; }
+.eh-hero .eh-hero-title { animation-delay: 110ms; }
+.eh-hero .eh-hero-lead { animation-delay: 190ms; }
+.eh-hero .eh-hero-cta { animation-delay: 280ms; }
+.eh-hero .eh-hero-panel { animation-delay: 220ms; }
+
+.eh-hero::before {
+	animation: eh-motion-glow-in 1100ms var(--eh-motion-ease-soft) both;
+}
+
+.eh-hero::after {
+	transform-origin: top center;
+	animation: eh-motion-line-draw 680ms 180ms var(--eh-motion-ease) both;
+}
+
+/* Page titles have a short entrance; deeper content reveals as it enters view. */
+.eh-archive-title,
+.eh-entry-title,
+.eh-error-code {
+	animation: eh-motion-rise-in 680ms 80ms var(--eh-motion-ease) both;
+}
+
+/* Scroll-driven reveal is progressively enabled where view timelines exist. */
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 40%) {
+	.eh-section-head,
+	.eh-grid > .eh-card,
+	.eh-query-list > li,
+	.eh-trend-item,
+	.eh-infographic-step,
+	.eh-case-step,
+	.eh-media-layout > .wp-block-column,
+	.eh-cta-layout > .wp-block-column,
+	.eh-public-page .eh-public-section > * {
+		animation-name: eh-motion-scroll-enter;
+		animation-duration: 1s;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+		animation-timeline: view(block);
+		animation-range: entry 0% entry 42%;
+	}
+
+	.eh-grid > .eh-card:nth-child(3n + 2),
+	.eh-query-list > li:nth-child(3n + 2) {
+		animation-range: entry 5% entry 47%;
+	}
+
+	.eh-grid > .eh-card:nth-child(3n + 3),
+	.eh-query-list > li:nth-child(3n + 3) {
+		animation-range: entry 10% entry 52%;
+	}
+}
+
+@keyframes eh-motion-cta-line {
+	from { transform: scaleX(0); }
+	to { transform: scaleX(1); }
+}
+
+@supports (animation-timeline: view()) {
+	.eh-cta-navy::before {
+		transform-origin: left center;
+		animation: eh-motion-cta-line 1s linear both;
+		animation-timeline: view(block);
+		animation-range: entry 0% entry 55%;
+	}
+}
+
+/* Navigation underline draws in from the text's leading edge. */
+.eh-nav .wp-block-navigation-item__content {
+	border-bottom-color: transparent;
+	background-image: linear-gradient(var(--eh-gold), var(--eh-gold));
+	background-repeat: no-repeat;
+	background-position: left bottom;
+	background-size: 0 2px;
+	transition:
+		color var(--eh-motion-base) var(--eh-motion-ease),
+		background-size var(--eh-motion-base) var(--eh-motion-ease);
+}
+
+.eh-nav .wp-block-navigation-item__content:hover,
+.eh-nav .wp-block-navigation-item__content:focus-visible,
+.eh-nav .current-menu-item > .wp-block-navigation-item__content,
+.eh-nav .current_page_item > .wp-block-navigation-item__content {
+	background-size: 100% 2px;
+}
+
+/* Cards: deeper but restrained lift, border glow, and content-image motion. */
+.eh-card {
+	transition:
+		transform var(--eh-motion-base) var(--eh-motion-ease),
+		box-shadow var(--eh-motion-slow) var(--eh-motion-ease),
+		border-color var(--eh-motion-base) var(--eh-motion-ease),
+		background-color var(--eh-motion-base) var(--eh-motion-ease);
+}
+
+.eh-card:focus-within {
+	border-color: var(--eh-gold);
+	box-shadow: 0 0 0 1px rgba(185, 149, 85, 0.12), 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
+.eh-media-card,
+.eh-media-card::before,
+.eh-media-card::after,
+.eh-article-query .eh-article-card__image img,
+.eh-media-card img {
+	transition:
+		transform var(--eh-motion-slow) var(--eh-motion-ease),
+		filter var(--eh-motion-slow) var(--eh-motion-ease),
+		opacity var(--eh-motion-base) var(--eh-motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.eh-card:hover {
+		transform: translate3d(0, -5px, 0) scale(1.006);
+		border-color: rgba(185, 149, 85, 0.58);
+		box-shadow:
+			0 18px 42px rgba(0, 0, 0, 0.28),
+			0 0 0 1px rgba(185, 149, 85, 0.10);
+	}
+
+	.eh-card:hover .eh-media-card,
+	.eh-media-card:hover {
+		filter: brightness(1.06) saturate(1.04);
+	}
+
+	.eh-card:hover .eh-media-card::before,
+	.eh-media-card:hover::before {
+		opacity: 0.95;
+		transform: scale(1.045);
+	}
+
+	.eh-card:hover .eh-media-card img,
+	.eh-media-card:hover img,
+	.eh-card:hover .eh-article-card__image img {
+		transform: scale(1.055);
+	}
+
+	.eh-infographic-step {
+		transition:
+			transform var(--eh-motion-base) var(--eh-motion-ease),
+			box-shadow var(--eh-motion-base) var(--eh-motion-ease),
+			border-color var(--eh-motion-base) var(--eh-motion-ease);
+	}
+
+	.eh-infographic-step:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(185, 149, 85, 0.10);
+	}
+
+	.eh-trend-item {
+		transition:
+			transform var(--eh-motion-base) var(--eh-motion-ease),
+			border-color var(--eh-motion-base) var(--eh-motion-ease);
+	}
+
+	.eh-trend-item:hover {
+		transform: translateX(4px);
+		border-bottom-color: rgba(185, 149, 85, 0.55);
+	}
+
+	.eh-topic-links a {
+		transition:
+			background-color var(--eh-motion-base) ease-out,
+			border-color var(--eh-motion-base) ease-out,
+			color var(--eh-motion-base) ease-out,
+			box-shadow var(--eh-motion-base) ease-out;
+	}
+
+	.eh-topic-links a:hover {
+		border-color: var(--eh-gold);
+		box-shadow: 0 6px 16px rgba(185, 149, 85, 0.10);
+	}
+
+	.eh-poll-option {
+		transition:
+			background-color var(--eh-motion-base) ease-out,
+			border-color var(--eh-motion-base) ease-out,
+			box-shadow var(--eh-motion-base) ease-out;
+	}
+
+	.eh-poll-option:hover {
+		transform: translateX(3px);
+		border-color: rgba(185, 149, 85, 0.75);
+	}
+}
+
+/* Selected poll option receives a clear visual state without changing voting logic. */
+.eh-poll-option:has(input:checked) {
+	border-color: var(--eh-gold);
+	background-color: rgba(185, 149, 85, 0.08);
+	box-shadow: inset 3px 0 0 var(--eh-gold);
+}
+
+.eh-poll-option:focus-within {
+	outline: 2px solid rgba(185, 149, 85, 0.8);
+	outline-offset: 2px;
+}
+
+/* Buttons: lift on hover, tactile press on activation, and a soft accent halo. */
+.wp-block-button__link,
+.eh-demo-fields button,
+.eh-poll-submit,
+.eh-case-form button,
+.eh-question-form button,
+.eh-search .wp-block-search__button {
+	transition:
+		transform var(--eh-motion-fast) var(--eh-motion-ease),
+		background-color var(--eh-motion-base) ease-out,
+		border-color var(--eh-motion-base) ease-out,
+		color var(--eh-motion-base) ease-out,
+		box-shadow var(--eh-motion-base) ease-out,
+		filter var(--eh-motion-base) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.wp-block-button__link:hover,
+	.eh-demo-fields button:hover,
+	.eh-poll-submit:hover,
+	.eh-case-form button:hover,
+	.eh-question-form button:hover,
+	.eh-search .wp-block-search__button:hover {
+		transform: translateY(-2px);
+		filter: brightness(1.06);
+		box-shadow: 0 7px 20px rgba(185, 149, 85, 0.16);
+	}
+}
+
+.wp-block-button__link:active,
+.eh-demo-fields button:active,
+.eh-poll-submit:active,
+.eh-case-form button:active,
+.eh-question-form button:active,
+.eh-search .wp-block-search__button:active {
+	transform: translateY(0) scale(0.975);
+	filter: brightness(0.98);
+	box-shadow: 0 2px 7px rgba(0, 0, 0, 0.18);
+}
+
+.wp-block-button__link:disabled,
+.eh-demo-fields button:disabled,
+.eh-poll-submit:disabled,
+.eh-case-form button:disabled,
+.eh-question-form button:disabled,
+.eh-search .wp-block-search__button:disabled {
+	transform: none;
+	filter: none;
+	box-shadow: none;
+}
+
+/* Form focus: a soft gold halo, with no change to field dimensions. */
+.eh-search .wp-block-search__inside-wrapper,
+.eh-demo-fields input:not([type="checkbox"]),
+.eh-demo-fields select,
+.eh-demo-fields textarea,
+.eh-question-form textarea,
+.eh-case-form input:not([type="checkbox"]),
+.eh-case-form select,
+.eh-case-form textarea {
+	transition:
+		border-color var(--eh-motion-base) ease-out,
+		box-shadow var(--eh-motion-base) ease-out,
+		background-color var(--eh-motion-base) ease-out;
+}
+
+.eh-search .wp-block-search__inside-wrapper:focus-within,
+.eh-demo-fields input:not([type="checkbox"]):focus,
+.eh-demo-fields select:focus,
+.eh-demo-fields textarea:focus,
+.eh-question-form textarea:focus,
+.eh-case-form input:not([type="checkbox"]):focus,
+.eh-case-form select:focus,
+.eh-case-form textarea:focus {
+	border-color: var(--eh-gold);
+	box-shadow: 0 0 0 3px rgba(185, 149, 85, 0.16), 0 0 18px rgba(185, 149, 85, 0.08);
+}
+
+/* Link details: underline and directional movement instead of abrupt changes. */
+.eh-card-link a,
+.eh-section-link a,
+.eh-footer a,
+.eh-trend-title a,
+.eh-article-query .wp-block-post-excerpt__more-link {
+	transition:
+		color var(--eh-motion-base) ease-out,
+		text-decoration-color var(--eh-motion-base) ease-out;
+}
+
+.eh-footer a:hover,
+.eh-footer a:focus-visible {
+	text-underline-offset: 5px;
+}
+
+/* Reduced-motion users receive the same states without animated movement. */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--eh-motion-fast: 0.01ms;
+		--eh-motion-base: 0.01ms;
+		--eh-motion-slow: 0.01ms;
+		--eh-motion-enter: 0.01ms;
+	}
+
+	.eh-hero .eh-hero-kicker,
+	.eh-hero .eh-hero-title,
+	.eh-hero .eh-hero-lead,
+	.eh-hero .eh-hero-cta,
+	.eh-hero .eh-hero-panel,
+	.eh-hero::before,
+	.eh-hero::after,
+	.eh-cta-navy::before,
+	.eh-nav .wp-block-navigation-item__content,
+	.eh-archive-title,
+	.eh-entry-title,
+	.eh-error-code,
+	.eh-section-head,
+	.eh-grid > .eh-card,
+	.eh-query-list > li,
+	.eh-trend-item,
+	.eh-infographic-step,
+	.eh-case-step,
+	.eh-media-layout > .wp-block-column,
+	.eh-cta-layout > .wp-block-column,
+	.eh-public-page .eh-public-section > *,
+	.eh-card,
+	.eh-media-card,
+	.eh-media-card::before,
+	.eh-media-card::after,
+	.eh-media-card img,
+	.eh-article-query .eh-article-card__image img,
+	.eh-infographic-step,
+	.eh-topic-links a,
+	.eh-poll-option,
+	.wp-block-button__link,
+	.eh-demo-fields button,
+	.eh-poll-submit,
+	.eh-case-form button,
+	.eh-question-form button,
+	.eh-search .wp-block-search__button,
+	.eh-search .wp-block-search__inside-wrapper,
+	.eh-demo-fields input,
+	.eh-demo-fields select,
+	.eh-demo-fields textarea,
+	.eh-question-form textarea,
+	.eh-case-form input,
+	.eh-case-form select,
+	.eh-case-form textarea {
+		animation: none !important;
+		transition: none !important;
+		filter: none !important;
+	}
+
+	.eh-card:hover,
+	.eh-card:active,
+	.eh-media-card:hover,
+	.eh-card:hover .eh-media-card,
+	.eh-card:hover .eh-media-card::before,
+	.eh-card:hover .eh-media-card img,
+	.eh-card:hover .eh-article-card__image img,
+	.eh-infographic-step:hover,
+	.eh-trend-item:hover,
+	.eh-topic-links a:hover,
+	.eh-poll-option:hover,
+	.wp-block-button__link:hover,
+	.wp-block-button__link:active,
+	.eh-demo-fields button:hover,
+	.eh-demo-fields button:active,
+	.eh-poll-submit:hover,
+	.eh-poll-submit:active,
+	.eh-case-form button:hover,
+	.eh-case-form button:active,
+	.eh-question-form button:hover,
+	.eh-question-form button:active,
+	.eh-search .wp-block-search__button:hover,
+	.eh-search .wp-block-search__button:active {
+		transform: none !important;
+	}
+}
