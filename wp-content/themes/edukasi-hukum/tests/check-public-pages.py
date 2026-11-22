@@ -110,7 +110,12 @@ assert 'href="#alur-infografis"' in media
 assert media.count('class="wp-block-group eh-infographic-step"') == 4
 assert all(text in media for text in ['Video belum tersedia', 'Rekaman audio belum tersedia', 'Berkas belum tersedia'])
 discussion = patterns['halaman-diskusi-agenda']
-assert discussion.count('CONTOH AGENDA') == 3
+# Agenda must be a live Query Loop over the CPT, not hardcoded example cards.
+assert 'CONTOH AGENDA' not in discussion
+assert '"postType":"agenda"' in discussion
+for field in ('wp:post-title', 'wp:post-date', 'wp:post-excerpt'):
+    assert field in discussion, f'Diskusi agenda card is missing {field}'
+assert 'Belum ada agenda yang diterbitkan.' in discussion
 assert 'DEMONSTRASI · PILIHAN LOKAL' in discussion
 assert discussion.count('class="eh-poll-option"') == 3
 assert 'tidak dihitung sebagai hasil polling seluruh pengunjung' in discussion

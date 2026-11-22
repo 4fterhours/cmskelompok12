@@ -3,7 +3,7 @@
  * Title: Halaman — Diskusi dan Agenda
  * Slug: edukasi-hukum/halaman-diskusi-agenda
  * Categories: edukasi-hukum
- * Description: Konten presentasi Diskusi dan Agenda dengan contoh dan penanda fitur yang belum tersedia.
+ * Description: Konten Diskusi dan Agenda dengan agenda dinamis dari CPT agenda dan penanda fitur yang belum tersedia.
  *
  * @package Edukasi_Hukum
  */
@@ -12,7 +12,7 @@
 <div class="wp-block-group eh-section eh-section--hero"><!-- wp:group {"className":"eh-hero","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-hero"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Diskusi &amp; agenda / belajar bersama</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Ruang untuk bertanya dan bertukar perspektif.</h1><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Jelajahi gambaran kegiatan dan topik diskusi yang direncanakan. Jadwal dan topik di bawah ini masih contoh. Formulir pertanyaan tersedia jika layanan aktif.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Jelajahi kegiatan dan topik diskusi yang direncanakan. Agenda terbaru ditampilkan dari data yang diterbitkan. Formulir pertanyaan tersedia jika layanan aktif.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#agenda">Lihat agenda</a> <a href="#diskusi">Topik diskusi</a></p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -23,31 +23,18 @@
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Agenda kegiatan</h2><!-- /wp:heading -->
 </div>
 <!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Jadwal berikut hanya ilustrasi, bukan kegiatan yang telah dikonfirmasi.</p><!-- /wp:paragraph -->
-<!-- wp:group {"className":"eh-grid","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-grid"><!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · WEBINAR</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Mengenal alur bedah kasus</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Webinar contoh untuk belajar memisahkan fakta, pertanyaan, dan kesimpulan. Jadwal dan format kegiatan belum ditetapkan.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pendaftaran belum tersedia.</p><!-- /wp:paragraph -->
-</div>
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Agenda terbaru ditampilkan lebih dahulu. Gunakan halaman berikutnya untuk menemukan agenda yang lebih lama.</p><!-- /wp:paragraph -->
+<!-- wp:query {"queryId":23,"query":{"perPage":9,"pages":0,"offset":0,"postType":"agenda","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false},"className":"eh-query eh-agenda-query"} -->
+<div class="wp-block-query eh-query eh-agenda-query"><!-- wp:post-template {"className":"eh-query-list","layout":{"type":"default"}} -->
+<!-- wp:group {"className":"eh-card eh-agenda-card","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-card eh-agenda-card"><!-- wp:post-title {"level":3,"isLink":true,"className":"eh-card-title"} /--><!-- wp:post-date {"className":"eh-meta"} /--><!-- wp:post-excerpt {"excerptLength":24,"moreText":"Baca Selengkapnya","showMoreOnNewLine":true,"className":"eh-card-excerpt eh-agenda-card__excerpt"} /--></div>
 <!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · KELAS</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Menyiapkan kronologi</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Kelas contoh untuk berlatih menyusun cerita dan dokumen sebelum meminta bantuan. Jadwal dan lokasi belum ditetapkan.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Jadwal belum ditetapkan.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH AGENDA · DISKUSI</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Memahami hak konsumen</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Diskusi contoh tentang pertanyaan umum seputar transaksi. Jadwal dan lokasi belum ditetapkan.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pendaftaran belum tersedia.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
+<!-- /wp:post-template --><!-- wp:query-pagination {"className":"eh-pagination","layout":{"type":"flex","justifyContent":"space-between"}} -->
+<!-- wp:query-pagination-previous {"label":"Agenda lebih baru"} /-->
+<!-- wp:query-pagination-numbers /-->
+<!-- wp:query-pagination-next {"label":"Agenda lebih lama"} /-->
+<!-- /wp:query-pagination --><!-- wp:query-no-results --><!-- wp:paragraph --><p>Belum ada agenda yang diterbitkan.</p><!-- /wp:paragraph --><!-- /wp:query-no-results --></div>
+<!-- /wp:query -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"diskusi"} -->
