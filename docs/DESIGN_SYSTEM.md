@@ -78,6 +78,9 @@ Wajib diuji di 375px, 768px, 1280px (lihat `AGENTS.md` § 5).
 | Tombol primary/outline | navy / outline gold (fallback CSS agar konsisten) | ✅ |
 | `.eh-query-list` | Query loop daftar post (index/archive) | ✅ |
 | `.eh-demo-fields*` | Formulir contoh nonaktif dengan field dan label berjarak; bukan form produksi | 🔄 demo |
+| `.eh-case-hero*` | Hero Bedah Kasus dua kolom dengan visual berkas perkara CSS-only | ✅ |
+| `.eh-case-explorer*` | Filter bidang/status, pencarian, sorotan, kartu dinamis, pagination | ✅ |
+| `.eh-case-guide*` | Panduan editorial lima tahap membaca kasus | ✅ |
 | `.eh-poll-options` / `.eh-poll-option` / `.eh-poll-submit` | Radio dan tombol polling demonstrasi, status inline; pilihan hanya tersimpan di browser | 🔄 demo lokal |
 | `.eh-infographic*` | Alur empat langkah berbasis blok native, responsif 4→2→1 pada 1024/640 | 🔄 demo |
 | Pagination, breadcrumb, form produksi, widget polling aktif, kartu agenda dinamis | Fase 3+ | ☐ |
@@ -94,6 +97,23 @@ Wajib diuji di 375px, 768px, 1280px (lihat `AGENTS.md` § 5).
 - Transisi warna/opacity 150–200ms ease-out; tanpa parallax/scroll-jacking.
 - Feedback form: loading state tombol, pesan sukses/gagal inline (bukan alert).
 - Skeleton/placeholder saat loading daftar (jika ada lazy load).
+
+### Modul Bedah Kasus V2
+
+- Sumber data: CPT `kasus` berstatus `publish`; taxonomy `bidang_hukum` dan
+  `status_kasus` dipakai langsung dari WordPress.
+- Penjelajah kasus dirender server-side agar tetap memiliki konten awal dan
+  fallback GET. JavaScript meningkatkan filter/pencarian melalui REST API.
+- Kasus terbaru pada halaman pertama dipromosikan sebagai “Sorotan terbaru”;
+  ini bukan flag editorial/manual. Featured image memakai gambar unggulan post;
+  jika tidak ada, tampil visual berkas CSS-only.
+- Filter tahun perkara ditunda sampai metadata `eh_tahun` tersedia secara
+  konsisten. Tanggal publikasi tidak dipakai sebagai pengganti tahun perkara.
+- CSS khusus penjelajah dan detail kasus berada di `assets/css/eh-bedah-kasus.css`;
+  stylesheet dimuat pada halaman Bedah Kasus dan single CPT `kasus`. JavaScript
+  `assets/js/eh-bedah-kasus.js` hanya dimuat pada halaman penjelajah.
+- Filter bidang memakai tautan dengan `aria-current`; status memakai select
+  native. Pencarian dan filter REST mempertahankan fallback GET server-side.
 
 ## 9. Status Desain
 

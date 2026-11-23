@@ -64,7 +64,7 @@
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Lihat cara menyusun pertanyaan dalam <a href="<?php echo esc_url( home_url( '/bedah-kasus/#contoh-detail' ) ); ?>">simulasi kasus konsumen</a>.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Lihat cara menyusun pertanyaan dalam <a href="<?php echo esc_url( home_url( '/bedah-kasus/#panduan-kasus' ) ); ?>">panduan membaca kasus</a>.</p><!-- /wp:paragraph -->
 <!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"glosarium"} -->
 <div class="wp-block-group eh-section eh-public-section" id="glosarium"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Glosarium kecil</h2><!-- /wp:heading -->

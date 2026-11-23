@@ -41,8 +41,21 @@ gambar), kartu artikel, kartu agenda, widget polling.
 **Tujuan:** arsip dan halaman detail analisis kasus hukum — inti platform.
 
 **Subfitur:**
-- Arsip kasus: daftar kartu kasus dengan filter (bidang hukum, tahun, status
-  kasus) dan pencarian.
+- Halaman Bedah Kasus memakai data CPT `kasus` yang berstatus Published,
+  dengan hero editorial dua kolom, satu sorotan terbaru, kartu kasus dinamis,
+  filter taxonomy `bidang_hukum` dan `status_kasus`, pencarian kata kunci, serta
+  pagination. Filter ditingkatkan dengan REST API tanpa reload; form GET tetap
+  menjadi fallback bila JavaScript atau REST API tidak tersedia.
+- Kartu menampilkan judul, ringkasan, tanggal publikasi, gambar unggulan bila
+  tersedia, serta label bidang/status. Kartu pertama pada halaman pertama
+  menjadi sorotan terbaru; bukan penanda unggulan editorial manual.
+- Tautan bidang hukum dari Beranda, footer, dan halaman Belajar diarahkan ke
+  filter Bedah Kasus yang sesuai atau ke bagian panduan membaca kasus.
+- Template `single-kasus.html` menyediakan header metadata, gambar unggulan,
+  kolom konten utama, sidebar status/alur baca, dan disclaimer edukasi.
+- Filter tahun perkara belum diaktifkan: metadata `eh_tahun` belum diregistrasi
+  sebagai field publik yang dapat dipakai oleh antarmuka; jangan menyamakan
+  tahun perkara dengan tanggal publikasi.
 - Halaman detail kasus dengan struktur tetap:
   1. Ringkasan kasus (siapa, apa, di mana)
   2. Kronologi peristiwa

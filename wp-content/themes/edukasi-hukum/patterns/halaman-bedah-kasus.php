@@ -3,128 +3,125 @@
  * Title: Halaman — Bedah Kasus
  * Slug: edukasi-hukum/halaman-bedah-kasus
  * Categories: edukasi-hukum
- * Description: Konten presentasi Bedah Kasus dengan contoh dan penanda fitur yang belum tersedia.
+ * Description: Halaman Bedah Kasus dinamis dengan pencarian, filter bidang, dan sorotan kasus terbaru.
  *
  * @package Edukasi_Hukum
  */
 ?>
-<!-- wp:group {"className":"eh-section eh-section--hero","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section eh-section--hero"><!-- wp:group {"className":"eh-hero","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-hero"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Bedah kasus / memahami lewat cerita</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Di balik setiap kasus, ada pelajaran.</h1><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Ikuti peristiwa dari awal, pahami pertanyaannya, lalu temukan langkah praktis untuk kehidupan sehari-hari. Seluruh cerita di halaman ini adalah simulasi.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#daftar-kasus">Jelajahi kasus</a> <a href="#contoh-detail">Baca satu cerita</a></p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"bidang-hukum"} -->
-<div class="wp-block-group eh-section eh-public-section" id="bidang-hukum"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Pilih bidang hukum</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Lima bidang untuk membantu Anda menemukan topik yang dekat dengan keseharian.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-topic-links"} --><p class="eh-topic-links"><a href="#pidana">Pidana</a> <a href="#perdata">Perdata</a> <a href="#ite">ITE</a> <a href="#konsumen">Konsumen</a> <a href="#ketenagakerjaan">Ketenagakerjaan</a></p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"daftar-kasus"} -->
-<div class="wp-block-group eh-section eh-public-section" id="daftar-kasus"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Cerita di sekitar kita</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Contoh ini bukan laporan peristiwa nyata atau putusan pengadilan.</p><!-- /wp:paragraph -->
-<!-- wp:group {"className":"eh-grid","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-grid"><!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"pidana"} -->
-<div class="wp-block-group eh-card" id="pidana"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · Pidana</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Bagaimana proses pembuktian dipahami?</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Sebuah kehilangan barang mengundang pertanyaan tentang bukti dan prosedur.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: catat kronologi dan simpan informasi yang dapat membantu pemeriksaan.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"perdata"} -->
-<div class="wp-block-group eh-card" id="perdata"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · Perdata</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Ketika janji dalam perjanjian dipahami berbeda</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Dua pihak berbeda pendapat mengenai isi kesepakatan sewa.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: baca kembali kesepakatan dan catat bagian yang dipahami berbeda.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"ite"} -->
-<div class="wp-block-group eh-card" id="ite"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · ITE</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Jejak digital dan batas privasi</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Sebuah unggahan memunculkan pertanyaan tentang data pribadi.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: berhati-hati membagikan data pribadi dan simpan bukti digital dengan aman.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"konsumen"} -->
-<div class="wp-block-group eh-card" id="konsumen"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · Konsumen</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Barang datang berbeda dari yang dijanjikan</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Pembeli dan penjual mencoba memahami apa yang disepakati.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-card-link"} --><p class="eh-card-link"><a href="#contoh-detail">Ikuti cerita lengkap →</a></p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"ketenagakerjaan"} -->
-<div class="wp-block-group eh-card" id="ketenagakerjaan"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · Ketenagakerjaan</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Memahami isi perjanjian kerja</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Seorang pekerja ingin memastikan ketentuan yang tertulis dalam kontraknya.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: pahami isi perjanjian kerja dan tanyakan ketentuan yang belum jelas.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"contoh-detail"} -->
-<div class="wp-block-group eh-section eh-public-section" id="contoh-detail"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Ikuti alur sebuah kasus</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card eh-case-detail","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card eh-case-detail"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · KONSUMEN</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":2} --><h2 class="wp-block-heading">Barang yang datang tidak sesuai: apa yang bisa ditelusuri?</h2><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Seorang pembeli memesan barang berdasarkan deskripsi penjual. Saat barang tiba, spesifikasinya tampak berbeda. Keduanya belum sepakat mengenai penyelesaiannya. Tidak ada pihak atau putusan nyata dalam ilustrasi ini.</p><!-- /wp:paragraph -->
-<!-- wp:group {"className":"eh-case-step","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-case-step"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">01</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Kronologi</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Pembeli menyimpan deskripsi produk dan bukti pembayaran. Setelah menerima barang, ia mencatat perbedaan dan menghubungi penjual untuk meminta penjelasan.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-case-step","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-case-step"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">02</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Dasar Hukum &amp; Pasal</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Mulailah dengan membaca kesepakatan dan aturan perlindungan konsumen yang berlaku. Pasal spesifik yang relevan perlu ditentukan berdasarkan fakta dan diverifikasi pada sumber resmi; belum ditetapkan untuk simulasi ini.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-case-step","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-case-step"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">03</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Proses Penyelesaian</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Dalam simulasi ini belum ada proses pengadilan atau putusan. Percakapan dan dokumen perlu ditinjau sebelum menentukan jalur penyelesaian.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-case-step","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-case-step"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">04</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Analisis</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Pertanyaan awalnya: apa yang dijanjikan, apa yang diterima, dan bukti apa yang tersedia? Perbedaan pandangan tidak dengan sendirinya membuktikan pelanggaran.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-case-step","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-case-step"><!-- wp:paragraph {"className":"eh-num"} --><p class="eh-num">05</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Pelajaran Praktis</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Simpan bukti transaksi dan komunikasi, buat kronologi, lalu cari bantuan yang sesuai bila penyelesaian langsung belum berhasil.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Opini pakar</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Pandangan profesional belum tersedia untuk ilustrasi ini. Bagian ini disiapkan untuk pendapat yang telah diverifikasi.</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Perkembangan</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Ilustrasi ini bersifat statis dan tidak memiliki perkembangan perkara.</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Kasus serupa atau preseden</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>Rujukan kasus serupa atau putusan terverifikasi belum tersedia untuk ilustrasi ini.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Konten ini bukan nasihat hukum. Setiap persoalan memiliki fakta dan konteks yang berbeda.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
+<!-- wp:group {"className":"eh-case-page","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-case-page">
+	<!-- wp:group {"className":"eh-section eh-case-hero-section","layout":{"type":"default"}} -->
+	<div class="wp-block-group eh-section eh-case-hero-section">
+		<!-- wp:group {"className":"eh-case-hero","layout":{"type":"default"}} -->
+		<div class="wp-block-group eh-case-hero">
+			<!-- wp:group {"className":"eh-case-hero__copy","layout":{"type":"default"}} -->
+			<div class="wp-block-group eh-case-hero__copy">
+				<!-- wp:paragraph {"className":"eh-case-hero__kicker"} -->
+				<p class="eh-case-hero__kicker">Ruang belajar hukum / bedah kasus</p>
+				<!-- /wp:paragraph -->
+				<!-- wp:heading {"level":1,"className":"eh-case-hero__title"} -->
+				<h1 class="wp-block-heading eh-case-hero__title">Memahami perkara. Menemukan perspektif.</h1>
+				<!-- /wp:heading -->
+				<!-- wp:paragraph {"className":"eh-case-hero__lead"} -->
+				<p class="eh-case-hero__lead">Telusuri kronologi, kenali pertanyaan hukum, dan pahami bagaimana aturan diterapkan. Setiap analisis disusun agar persoalan hukum terasa lebih dekat dengan kehidupan sehari-hari.</p>
+				<!-- /wp:paragraph -->
+				<!-- wp:buttons {"className":"eh-case-hero__actions"} -->
+				<div class="wp-block-buttons eh-case-hero__actions">
+					<!-- wp:button {"className":"eh-btn--gold"} -->
+					<div class="wp-block-button eh-btn--gold"><a class="wp-block-button__link wp-element-button" href="#daftar-kasus">Jelajahi kasus <span aria-hidden="true">↘</span></a></div>
+					<!-- /wp:button -->
+					<!-- wp:button {"className":"eh-btn--outline"} -->
+					<div class="wp-block-button eh-btn--outline"><a class="wp-block-button__link wp-element-button" href="#panduan-kasus">Cara membaca analisis</a></div>
+					<!-- /wp:button -->
+				</div>
+				<!-- /wp:buttons -->
+				<!-- wp:paragraph {"className":"eh-case-hero__note"} -->
+				<p class="eh-case-hero__note">Konten kasus yang ditampilkan berasal dari data terbit di platform.</p>
+				<!-- /wp:paragraph -->
+			</div>
+			<!-- /wp:group -->
+			<!-- wp:html -->
+			<div class="eh-case-hero__visual" aria-hidden="true">
+				<div class="eh-case-hero__orbit eh-case-hero__orbit--one"></div>
+				<div class="eh-case-hero__orbit eh-case-hero__orbit--two"></div>
+				<div class="eh-case-file eh-case-file--back"><span class="eh-case-file__tab">CATATAN ANALISIS</span><span class="eh-case-file__line"></span><span class="eh-case-file__line eh-case-file__line--short"></span><span class="eh-case-file__line"></span></div>
+				<div class="eh-case-file eh-case-file--front">
+					<div class="eh-case-file__top"><span>CASE / STUDY</span><span>EH—01</span></div>
+					<div class="eh-case-file__seal">EH</div>
+					<div class="eh-case-file__rule"></div>
+					<span class="eh-case-file__label">DOKUMEN ANALISIS</span>
+					<div class="eh-case-file__line"></div>
+					<div class="eh-case-file__line eh-case-file__line--short"></div>
+					<div class="eh-case-file__line eh-case-file__line--medium"></div>
+					<div class="eh-case-file__bottom"><span>FAKTA</span><span>ATURAN</span><span>ANALISIS</span></div>
+				</div>
+				<span class="eh-case-hero__stamp">BERPIKIR<br>KRITIS</span>
+			</div>
+			<!-- /wp:html -->
+		</div>
+		<!-- /wp:group -->
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:group {"className":"eh-section eh-case-list-section","layout":{"type":"default"},"anchor":"daftar-kasus"} -->
+	<div class="wp-block-group eh-section eh-case-list-section" id="daftar-kasus">
+		<!-- wp:group {"className":"eh-case-section-heading","layout":{"type":"default"},"anchor":"bidang-hukum"} -->
+		<div class="wp-block-group eh-case-section-heading" id="bidang-hukum">
+			<!-- wp:paragraph {"className":"eh-case-section-heading__eyebrow"} -->
+			<p class="eh-case-section-heading__eyebrow">Jelajahi pustaka perkara</p>
+			<!-- /wp:paragraph -->
+			<!-- wp:heading {"level":2,"className":"eh-section-title"} -->
+			<h2 class="wp-block-heading eh-section-title">Temukan kasus yang relevan</h2>
+			<!-- /wp:heading -->
+			<!-- wp:paragraph {"className":"eh-section-intro"} -->
+			<p class="eh-section-intro">Pilih bidang hukum atau cari kata kunci untuk menemukan analisis yang ingin Anda pelajari.</p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
+		<!-- wp:shortcode -->
+		[eh_case_explorer]
+		<!-- /wp:shortcode -->
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:group {"className":"eh-section eh-case-guide-section","layout":{"type":"default"},"anchor":"panduan-kasus"} -->
+	<div class="wp-block-group eh-section eh-case-guide-section" id="panduan-kasus">
+		<!-- wp:group {"className":"eh-case-section-heading eh-case-section-heading--guide","layout":{"type":"default"}} -->
+		<div class="wp-block-group eh-case-section-heading eh-case-section-heading--guide">
+			<!-- wp:paragraph {"className":"eh-case-section-heading__eyebrow"} -->
+			<p class="eh-case-section-heading__eyebrow">Metode membaca</p>
+			<!-- /wp:paragraph -->
+			<!-- wp:heading {"level":2,"className":"eh-section-title"} -->
+			<h2 class="wp-block-heading eh-section-title">Membaca kasus secara bertahap</h2>
+			<!-- /wp:heading -->
+			<!-- wp:paragraph {"className":"eh-section-intro"} -->
+			<p class="eh-section-intro">Gunakan alur ini untuk memisahkan fakta, aturan, dan penilaian saat mempelajari sebuah perkara.</p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
+		<!-- wp:group {"className":"eh-case-guide-grid","layout":{"type":"default"}} -->
+		<div class="wp-block-group eh-case-guide-grid">
+			<!-- wp:group {"className":"eh-case-guide-step","layout":{"type":"default"}} -->
+			<div class="wp-block-group eh-case-guide-step"><!-- wp:paragraph {"className":"eh-case-guide-step__number"} --><p class="eh-case-guide-step__number">01</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Peristiwa</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Susun kronologi dan bedakan fakta yang diketahui dari asumsi atau pendapat para pihak.</p><!-- /wp:paragraph --></div>
+			<!-- /wp:group -->
+			<!-- wp:group {"className":"eh-case-guide-step","layout":{"type":"default"}} -->
+			<div class="wp-block-group eh-case-guide-step"><!-- wp:paragraph {"className":"eh-case-guide-step__number"} --><p class="eh-case-guide-step__number">02</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Pertanyaan hukum</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Rumuskan persoalan inti yang perlu dijawab sebelum mencari aturan yang relevan.</p><!-- /wp:paragraph --></div>
+			<!-- /wp:group -->
+			<!-- wp:group {"className":"eh-case-guide-step","layout":{"type":"default"}} -->
+			<div class="wp-block-group eh-case-guide-step"><!-- wp:paragraph {"className":"eh-case-guide-step__number"} --><p class="eh-case-guide-step__number">03</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Dasar hukum</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Identifikasi peraturan, unsur, dan sumber resmi yang perlu diperiksa sesuai konteks perkara.</p><!-- /wp:paragraph --></div>
+			<!-- /wp:group -->
+			<!-- wp:group {"className":"eh-case-guide-step","layout":{"type":"default"}} -->
+			<div class="wp-block-group eh-case-guide-step"><!-- wp:paragraph {"className":"eh-case-guide-step__number"} --><p class="eh-case-guide-step__number">04</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Analisis</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Hubungkan fakta dengan ketentuan. Jelaskan alasan, batas bukti, dan kemungkinan penafsiran.</p><!-- /wp:paragraph --></div>
+			<!-- /wp:group -->
+			<!-- wp:group {"className":"eh-case-guide-step","layout":{"type":"default"}} -->
+			<div class="wp-block-group eh-case-guide-step"><!-- wp:paragraph {"className":"eh-case-guide-step__number"} --><p class="eh-case-guide-step__number">05</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Pelajaran praktis</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Tarik pemahaman yang berguna tanpa menganggap satu contoh mewakili semua keadaan.</p><!-- /wp:paragraph --></div>
+			<!-- /wp:group -->
+		</div>
+		<!-- /wp:group -->
+		<!-- wp:paragraph {"className":"eh-case-guide-disclaimer"} -->
+		<p class="eh-case-guide-disclaimer">Materi edukasi bukan nasihat hukum individual. Setiap perkara perlu dinilai berdasarkan fakta dan aturan yang berlaku.</p>
+		<!-- /wp:paragraph -->
+	</div>
+	<!-- /wp:group -->
 </div>
 <!-- /wp:group -->

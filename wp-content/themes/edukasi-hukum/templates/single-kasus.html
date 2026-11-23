@@ -1,0 +1,51 @@
+<!-- wp:template-part {"slug":"header","area":"header"} /-->
+<!-- wp:group {"tagName":"main","anchor":"eh-main","className":"eh-case-single eh-public-page","layout":{"type":"constrained","contentSize":"1200px"}} -->
+<main class="wp-block-group eh-case-single eh-public-page" id="eh-main">
+	<!-- wp:group {"className":"eh-case-single__hero","layout":{"type":"default"}} -->
+	<div class="wp-block-group eh-case-single__hero">
+		<!-- wp:post-terms {"term":"bidang_hukum","className":"eh-case-single__terms"} /-->
+		<!-- wp:post-title {"level":1,"className":"eh-case-single__title"} /-->
+		<!-- wp:post-excerpt {"className":"eh-case-single__excerpt"} /-->
+		<!-- wp:post-date {"className":"eh-case-single__date"} /-->
+	</div>
+	<!-- /wp:group -->
+	<!-- wp:columns {"className":"eh-case-single__layout","verticalAlignment":"top"} -->
+	<div class="wp-block-columns are-vertically-aligned-top eh-case-single__layout">
+		<!-- wp:column {"width":"68%"} -->
+		<div class="wp-block-column" style="flex-basis:68%">
+			<!-- wp:post-featured-image {"aspectRatio":"16/9","scale":"cover","className":"eh-case-single__image"} /-->
+			<!-- wp:post-content {"className":"eh-reading eh-case-single__content","layout":{"type":"constrained","contentSize":"720px"}} /-->
+			<!-- wp:paragraph {"className":"eh-case-single__disclaimer"} -->
+			<p class="eh-case-single__disclaimer">Materi ini disediakan untuk edukasi. Analisis tidak menggantikan nasihat hukum profesional atas fakta perkara individual.</p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:column -->
+		<!-- wp:column {"width":"32%"} -->
+		<div class="wp-block-column" style="flex-basis:32%">
+			<!-- wp:group {"className":"eh-case-single__sidebar","layout":{"type":"default"}} -->
+			<div class="wp-block-group eh-case-single__sidebar">
+				<!-- wp:paragraph {"className":"eh-case-single__sidebar-kicker"} -->
+				<p class="eh-case-single__sidebar-kicker">Ringkasan konteks</p>
+				<!-- /wp:paragraph -->
+				<!-- wp:heading {"level":2,"className":"eh-case-single__sidebar-title"} -->
+				<h2 class="wp-block-heading eh-case-single__sidebar-title">Status perkara</h2>
+				<!-- /wp:heading -->
+				<!-- wp:post-terms {"term":"status_kasus","className":"eh-case-single__status"} /-->
+				<!-- wp:separator {"className":"eh-case-single__separator"} -->
+				<hr class="wp-block-separator has-alpha-channel-opacity eh-case-single__separator"/>
+				<!-- /wp:separator -->
+				<!-- wp:heading {"level":3,"className":"eh-case-single__sidebar-title"} -->
+				<h3 class="wp-block-heading eh-case-single__sidebar-title">Alur membaca</h3>
+				<!-- /wp:heading -->
+				<!-- wp:list {"className":"eh-case-single__reading-list"} -->
+				<ul class="wp-block-list eh-case-single__reading-list"><!-- wp:list-item --><li>Periksa kronologi dan fakta.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Temukan pertanyaan hukum utama.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Telusuri dasar hukum dan proses.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Baca analisis beserta batasannya.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Tarik pelajaran praktis secara proporsional.</li><!-- /wp:list-item --></ul>
+				<!-- /wp:list -->
+			</div>
+			<!-- /wp:group -->
+		</div>
+		<!-- /wp:column -->
+	</div>
+	<!-- /wp:columns -->
+</main>
+<!-- /wp:group -->
+<!-- wp:template-part {"slug":"footer","area":"footer"} /-->
