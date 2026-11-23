@@ -27,14 +27,14 @@ $eh_kontak   = esc_url( home_url( '/kontak-kirim-kasus/' ) );
 <ul class="wp-block-list eh-footer-list"><!-- wp:list-item --><li><a href="<?php echo $eh_home; ?>">Beranda</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_kasus; ?>">Bedah Kasus</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_belajar; ?>">Belajar dari Kasus</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_media; ?>">Media</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_diskusi; ?>">Diskusi &amp; Agenda</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_kontak; ?>">Kontak &amp; Kirim Kasus</a></li><!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:group --><!-- wp:group {"className":"eh-footer-col","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-footer-col"><!-- wp:heading {"level":2,"className":"eh-footer-heading"} --><h2 class="wp-block-heading eh-footer-heading">Bidang Hukum</h2><!-- /wp:heading --><!-- wp:list {"className":"eh-footer-list"} -->
-<ul class="wp-block-list eh-footer-list"><!-- wp:list-item --><li><a href="<?php echo $eh_kasus; ?>#pidana">Pidana</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_kasus; ?>#perdata">Perdata</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_kasus; ?>#ite">ITE</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_kasus; ?>#konsumen">Konsumen</a></li><!-- /wp:list-item --><!-- wp:list-item --><li><a href="<?php echo $eh_kasus; ?>#ketenagakerjaan">Ketenagakerjaan</a></li><!-- /wp:list-item --></ul>
-<!-- /wp:list --></div>
+<div class="wp-block-group eh-footer-col"><!-- wp:heading {"level":2,"className":"eh-footer-heading"} --><h2 class="wp-block-heading eh-footer-heading">Bidang Hukum</h2><!-- /wp:heading --><!-- wp:shortcode -->
+[eh_bidang_hukum_links style="list"]
+<!-- /wp:shortcode --></div>
 <!-- /wp:group --><!-- wp:group {"className":"eh-footer-col","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-footer-col"><!-- wp:heading {"level":2,"className":"eh-footer-heading"} --><h2 class="wp-block-heading eh-footer-heading">Kontak</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Informasi email akan diumumkan.</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"eh-footer-note"} --><p class="eh-footer-note">Lokasi dan jam layanan akan diumumkan.</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"eh-footer-disclaimer"} --><p class="eh-footer-disclaimer"><strong>Situs ini bukan pengganti nasihat hukum profesional.</strong></p><!-- /wp:paragraph --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group --><!-- wp:separator {"className":"eh-footer-rule"} --><hr class="wp-block-separator has-alpha-channel-opacity eh-footer-rule"/><!-- /wp:separator --><!-- wp:group {"className":"eh-footer-bottom","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap"}} -->
-<div class="wp-block-group eh-footer-bottom"><!-- wp:paragraph --><p>&copy; 2026 Edukasi Hukum &mdash; Konten demonstrasi &ldquo;Contoh&rdquo; adalah fiksi ilustratif.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Situs ini bukan pengganti nasihat hukum profesional.</strong></p><!-- /wp:paragraph --></div>
+<div class="wp-block-group eh-footer-bottom"><!-- wp:paragraph --><p>&copy; 2026 Edukasi Hukum &mdash; Konten simulasi diberi label <strong>SIMULASI</strong>.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Situs ini bukan pengganti nasihat hukum profesional.</strong></p><!-- /wp:paragraph --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group -->

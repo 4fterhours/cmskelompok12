@@ -4,6 +4,42 @@
 > (manual); sesi baru dibuka via `/resume-project` (manual, read-only).
 > Aturan lengkap: `AGENTS.md` § 7. Jangan mencantumkan rahasia di file ini.
 
+## Sesi 2026-11-23 — Audit & Implementasi CMS Dynamic Content (branch sesi, belum di-merge)
+
+- Branch `arena/fa29e138-cmskelompok12` dari `main` @ `9ae6481`. **Belum ada PR
+  dan tidak di-merge** — menunggu review pengguna. Laporan lengkap:
+  `docs/AUDIT_DYNAMIC_CONTENT.md`.
+- Audit menemukan konten demo/hardcode di: Galeri Multimedia, Kategori Media,
+  Sedang Dibahas (Beranda + Diskusi & Agenda), Bedah Kasus Terbaru, Kasus
+  Pilihan, Cerita di Sekitar Kita/belajar, dan detail `kasus`/`media-edukasi`
+  (tanpa template). Semua kini membaca data WordPress yang sudah ada.
+- Tidak ada CPT/taxonomy baru. Plugin hanya menyemai istilah bawaan ke taxonomy
+  yang sudah ada (`includes/default-terms.php`, guard `eh_core_terms_version`).
+- Implementasi: `includes/dynamic-content.php` baru (15 shortcode `eh_*`),
+  `functions.php` filter `render_block` untuk shortcode terdaftar, pola/template
+  dinamis, CSS bagian 10, template `single-kasus|single-media-edukasi|single-agenda`.
+- Aturan: query selalu `publish`; Draft/Pending/Private 404 dan tidak muncul di
+  listing/filter/pencarian; filter `jenis/bidang/status` divalidasi ke taxonomy,
+  slug tak dikenal → pemberitahuan + empty state (bukan galeri lengkap); fallback
+  gambar berlabel; komentar hanya yang `approved`; label SIMULASI di materi
+  editorial.
+- Pengujian: `check-public-pages.py`, `test-dynamic-posts.py`,
+  `test-agenda-query.py` (statis + HTTP), `test-dynamic-content-http.py` (baru,
+  11 pemeriksaan), `test-fse-frontend.py`, `test-fse-case-frontend.py`,
+  `local-poll.test.cjs` (9/9), 3 tes tema terisolasi, 3 tes plugin — semua PASS.
+  `php -l` bersih, `git diff --check` bersih.
+- Bukti "konten baru tanpa ubah kode": kasus `kasus-baru-setelah-deploy`,
+  media `media-baru-setelah-deploy`, post `artikel-baru-setelah-deploy` (5
+  komentar) tampil otomatis di arsip, Beranda, dan single.
+- Runtime verifikasi: WP 6.8.3 + PHP WASM 8.5.12 + SQLite di `/tmp/wp`
+  (`http://127.0.0.1:8099`), admin `admin`/`password`. `/tmp` tidak persisten;
+  langkah rebuild ada di `AUDIT_DYNAMIC_CONTENT.md` § 7 dan catatan sesi ini.
+- Screenshot belum dihasilkan: sandbox tanpa browser/headless. URL yang perlu
+  difoto tercantum di `AUDIT_DYNAMIC_CONTENT.md` § 8.
+- Tindak lanjut wajib sebelum merge: review visual + screenshot di XAMPP/browser
+  pengguna, beri istilah taxonomy pada konten lama, setujui komentar lama agar
+  muncul di Sedang Dibahas, lalu buka PR dari branch ini (jangan merge dulu).
+
 ## Sesi 2026-11-12 — Dashboard Admin/CMS dan integrasi Posts (PR #7, aktif)
 
 - Branch sesi `arena/6a2fa426-cmskelompok12` berasal dari main setelah PR #6

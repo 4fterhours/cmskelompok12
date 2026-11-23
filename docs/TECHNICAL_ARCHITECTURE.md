@@ -137,10 +137,11 @@ Plugin mendaftarkan `eh_pertanyaan` dan handler admin-post dengan nonce, validas
 honeypot, transient throttle berbasis HMAC IP 60 detik dan redirect 303. Pesan
 sukses memerlukan token acak sekali pakai, dibuat setelah penyimpanan, yang hash
 dan masa berlakunya disimpan sebagai option (hapus atomik, pembersihan WP-Cron); tema
-merender shortcode form dan fallback saat plugin nonaktif. Filter khusus
-`render_block_core/shortcode` merender hanya blok dengan isi tepat
-`[eh_question_form]` agar pattern dalam template FSE berfungsi tanpa menjalankan
-shortcode lain secara global. CPT tidak publik/REST,
+merender shortcode form dan fallback saat plugin nonaktif. Filter
+`render_block_core/shortcode` (lihat § Konten dinamis) mengeksekusi blok
+`core/shortcode` yang isinya satu shortcode `[eh_*]` **terdaftar**, sehingga
+pattern dalam template FSE berfungsi tanpa menjalankan shortcode tidak dikenal.
+CPT tidak publik/REST,
 hak kelola dibatasi Admin/Editor, status publik dicegah. Tidak menggunakan CPT
 `usulan-kasus` maupun perubahan PR #1. Ini tidak menggantikan forum native atau
 rencana form kasus dan polling produksi. Cache, retensi transient/log dan batas
@@ -167,6 +168,53 @@ Checklist statis integrasi ada di
 dapat memeriksa tampilan post terbit pada situs lokal dengan `--expect-title`
 dan judul non-publik opsional `--hidden-title`; uji pembuatan post dan tampilan
 sebenarnya di XAMPP tetap perlu dilakukan sebelum PR #7 di-merge.
+
+## Konten dinamis dari CPT (audit 2026-11-23)
+
+Bagian yang sebelumnya memakai kartu demo kini membaca data WordPress yang
+sudah ada, tanpa CPT/taxonomy baru. Implementasi terpusat di
+`wp-content/themes/edukasi-hukum/includes/dynamic-content.php` (dimuat dari
+`functions.php`) dengan 15 shortcode `eh_*`:
+
+| Shortcode | Sumber data | Pemakaian |
+|---|---|---|
+| `[eh_media_categories]` | taxonomy `jenis_media` | chip filter `/media/` |
+| `[eh_media_gallery]` | CPT `media-edukasi` (publish) | galeri + filter `?jenis=` + pagination |
+| `[eh_home_media]` | CPT `media-edukasi` (publish) | 3 media terbaru di Beranda |
+| `[eh_kasus_archive]` | CPT `kasus` (publish) | `/bedah-kasus/` + filter + cari |
+| `[eh_kasus_pilihan]` | CPT `kasus` (publish) | kasus unggulan Beranda |
+| `[eh_sedang_dibahas]` | komentar `approved` pada konten `publish` | Beranda + Diskusi & Agenda |
+| `[eh_platform_stats]` | `wp_count_posts()`/`wp_count_terms()` | statistik Beranda |
+| `[eh_bidang_hukum_links]` | taxonomy `bidang_hukum` | chips Beranda, daftar footer |
+| `[eh_kasus_meta]`, `[eh_single_featured_image]`, `[eh_kasus_terkait]` | meta + CPT `kasus` | `single-kasus.html` |
+| `[eh_media_source]`, `[eh_media_attachments]` | meta + attachment | `single-media-edukasi.html` |
+| `[eh_agenda_meta]` | meta agenda | `single-agenda.html` |
+| `[eh_case_card_media]` | featured image CPT `kasus` | kartu di Query Loop |
+
+Aturan yang dijaga:
+
+- Semua query memakai `post_status = publish`; Draft/Pending/Private/Trash
+  tidak pernah dirender, termasuk lewat filter, pencarian, atau URL langsung
+  (404).
+- Parameter `jenis`, `bidang`, `status` divalidasi dengan
+  `get_term_by('slug', …)`; slug tak dikenal → pemberitahuan "Filter tidak
+  dikenal" + empty state + reset, bukan seluruh konten.
+- Parameter `cari` dan `halaman` disanitasi (`sanitize_text_field`, `absint`)
+  dan di-escape saat output; form filter memakai `method="get"` tanpa aksi
+  state-changing sehingga tidak memerlukan nonce.
+- Blok `core/shortcode` di template FSE dilewati `the_content`, sehingga
+  `functions.php` menambahkan filter `render_block_core/shortcode` yang
+  memanggil `do_shortcode()` hanya untuk shortcode yang terdaftar di
+  `$shortcode_tags`. Tanpa ini, `[eh_*]` tampil mentah di halaman publik.
+- Featured image memakai Media Library; bila kosong, kartu menampilkan
+  placeholder berlabel "Belum ada gambar" agar tidak menyamar sebagai foto.
+- Plugin `edukasi-hukum-core` v0.2.0 menyemai istilah bawaan ke taxonomy yang
+  sudah ada lewat `includes/default-terms.php` (guard option
+  `eh_core_terms_version`), dipanggil saat aktivasi. Tidak membuat CPT/taxonomy.
+
+Detail temuan audit, file yang diubah, dan hasil pengujian:
+`docs/AUDIT_DYNAMIC_CONTENT.md`. Tes HTTP read-only:
+`wp-content/themes/edukasi-hukum/tests/test-dynamic-content-http.py`.
 
 ## Formulir Kirim Kasus (PR #6)
 

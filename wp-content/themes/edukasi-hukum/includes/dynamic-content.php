@@ -1,0 +1,1154 @@
+<?php
+/**
+ * Dynamic content renderers for the Edukasi Hukum theme.
+ *
+ * Everything rendered here reads published WordPress content only. Filters are
+ * GET parameters and are validated against real taxonomy terms before a query
+ * runs, so draft/private/pending content can never leak into public listings.
+ *
+ * @package Edukasi_Hukum
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Read a sanitized scalar query parameter.
+ *
+ * @param string $key     Query parameter name.
+ * @param string $default Value returned when the parameter is absent.
+ * @return string
+ */
+function eh_request_value( $key, $default = '' ) {
+	if ( ! isset( $_GET[ $key ] ) || ! is_string( $_GET[ $key ] ) ) {
+		return $default;
+	}
+	$value = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
+	return '' === $value ? $default : $value;
+}
+
+/**
+ * Return a requested term slug only when the term really exists.
+ *
+ * @param string $key      Query parameter name.
+ * @param string $taxonomy Taxonomy name.
+ * @return string Empty string when absent or invalid.
+ */
+function eh_requested_term( $key, $taxonomy ) {
+	$slug = eh_request_value( $key );
+	if ( '' === $slug || ! taxonomy_exists( $taxonomy ) ) {
+		return '';
+	}
+	$term = get_term_by( 'slug', $slug, $taxonomy );
+	return ( $term && ! is_wp_error( $term ) ) ? $term->slug : '';
+}
+
+/**
+ * List requested filter values that do not match a registered term.
+ *
+ * An unknown slug must not silently widen the query to every published item,
+ * because the visitor would believe they are looking at a filtered list.
+ *
+ * @param array $map Request key => taxonomy name.
+ * @return array Request key => raw value.
+ */
+function eh_unknown_filter_values( $map ) {
+	$unknown = array();
+	foreach ( $map as $key => $taxonomy ) {
+		$raw = eh_request_value( $key );
+		if ( '' === $raw || ! taxonomy_exists( $taxonomy ) ) {
+			continue;
+		}
+		$term = get_term_by( 'slug', $raw, $taxonomy );
+		if ( ! $term || is_wp_error( $term ) ) {
+			$unknown[ $key ] = $raw;
+		}
+	}
+	return $unknown;
+}
+
+/**
+ * Render a notice explaining that a requested filter does not exist.
+ *
+ * @param array  $unknown    Request key => raw value, from eh_unknown_filter_values().
+ * @param string $reset_url  URL that clears every filter.
+ * @return string
+ */
+function eh_unknown_filter_notice( $unknown, $reset_url ) {
+	if ( empty( $unknown ) ) {
+		return '';
+	}
+	$labels = array(
+		'jenis'  => __( 'jenis media', 'edukasi-hukum' ),
+		'bidang' => __( 'bidang hukum', 'edukasi-hukum' ),
+		'status' => __( 'status kasus', 'edukasi-hukum' ),
+	);
+	$parts  = array();
+	foreach ( $unknown as $key => $value ) {
+		$label   = isset( $labels[ $key ] ) ? $labels[ $key ] : $key;
+		$parts[] = esc_html( $label ) . ' &quot;' . esc_html( $value ) . '&quot;';
+	}
+	return '<p class="eh-notice eh-filter-status" role="status">' . sprintf( esc_html__( 'Filter tidak dikenal: %s. Filter yang tersedia hanya yang terdaftar di Dashboard.', 'edukasi-hukum' ), implode( ', ', $parts ) ) . ' <a href="' . esc_url( $reset_url ) . '">' . esc_html__( 'Reset filter &rarr;', 'edukasi-hukum' ) . '</a></p>';
+}
+
+/**
+ * Build a page URL while preserving the supported filter parameters.
+ *
+ * @param array $args   Parameters to set.
+ * @param array $remove Parameters to drop.
+ * @return string
+ */
+function eh_filter_url( $args = array(), $remove = array() ) {
+	$params = array();
+	foreach ( array( 'jenis', 'bidang', 'status', 'cari' ) as $key ) {
+		if ( in_array( $key, $remove, true ) || array_key_exists( $key, $args ) ) {
+			continue;
+		}
+		$value = eh_request_value( $key );
+		if ( '' !== $value ) {
+			$params[ $key ] = $value;
+		}
+	}
+	$params = array_merge( $params, $args );
+
+	$page = get_queried_object();
+	if ( $page instanceof WP_Post && 'page' === $page->post_type ) {
+		return add_query_arg( $params, get_permalink( $page ) );
+	}
+	return add_query_arg( $params, home_url( '/' ) );
+}
+
+/**
+ * Resolve a published page URL by path with a safe fallback.
+ *
+ * @param string $slug     Page slug.
+ * @param string $fallback Fallback relative URL.
+ * @return string
+ */
+function eh_page_url( $slug, $fallback = '' ) {
+	$page = get_page_by_path( $slug );
+	if ( $page instanceof WP_Post ) {
+		return get_permalink( $page );
+	}
+	return home_url( '/' . ( $fallback ? $fallback : $slug ) . '/' );
+}
+
+/**
+ * Return a trimmed, escaped excerpt for a card.
+ *
+ * @param WP_Post $post   Post object.
+ * @param int     $length Number of words.
+ * @return string
+ */
+function eh_card_excerpt( $post, $length = 26 ) {
+	$excerpt = get_the_excerpt( $post );
+	if ( '' === trim( wp_strip_all_tags( $excerpt ) ) ) {
+		$excerpt = $post->post_content;
+	}
+	$excerpt = wp_strip_all_tags( strip_shortcodes( $excerpt ) );
+	$excerpt = preg_replace( '/\s+/', ' ', $excerpt );
+	return esc_html( wp_trim_words( $excerpt, $length, '…' ) );
+}
+
+/**
+ * Return a safe alt text for the featured image of a post.
+ *
+ * @param int $post_id Post ID.
+ * @return string
+ */
+function eh_image_alt( $post_id ) {
+	$thumbnail_id = get_post_thumbnail_id( $post_id );
+	$alt          = $thumbnail_id ? get_post_meta( $thumbnail_id, '_wp_attachment_image_alt', true ) : '';
+	if ( is_string( $alt ) && '' !== trim( $alt ) ) {
+		return $alt;
+	}
+	return get_the_title( $post_id );
+}
+
+/**
+ * Detect the media type of a media-edukasi post.
+ *
+ * The taxonomy is the source of truth. The fallbacks keep cards usable while
+ * an editor has not assigned a term yet, without inventing a new taxonomy.
+ *
+ * @param int $post_id Post ID.
+ * @return string video|infografis|podcast|pdf|foto|media
+ */
+function eh_media_type( $post_id ) {
+	$terms = get_the_terms( $post_id, 'jenis_media' );
+	if ( $terms && ! is_wp_error( $terms ) ) {
+		foreach ( $terms as $term ) {
+			$slug = sanitize_title( $term->slug );
+			$name = strtolower( $term->name );
+			if ( false !== strpos( $slug, 'video' ) || false !== strpos( $name, 'video' ) ) {
+				return 'video';
+			}
+			if ( false !== strpos( $slug, 'infografis' ) || false !== strpos( $name, 'infografis' ) ) {
+				return 'infografis';
+			}
+			if ( false !== strpos( $slug, 'podcast' ) || false !== strpos( $name, 'podcast' ) ) {
+				return 'podcast';
+			}
+			if ( false !== strpos( $slug, 'pdf' ) || false !== strpos( $name, 'pdf' ) ) {
+				return 'pdf';
+			}
+			if ( false !== strpos( $slug, 'foto' ) || false !== strpos( $slug, 'photo' ) || false !== strpos( $slug, 'image' )
+				|| false !== strpos( $name, 'foto' ) || false !== strpos( $name, 'photo' ) || false !== strpos( $name, 'image' ) ) {
+				return 'foto';
+			}
+		}
+		$first = reset( $terms );
+		return sanitize_title( $first->slug );
+	}
+
+	$meta = get_post_meta( $post_id, 'eh_jenis_media', true );
+	if ( is_string( $meta ) && '' !== $meta ) {
+		$slug = sanitize_title( $meta );
+		foreach ( array( 'video', 'infografis', 'podcast', 'pdf', 'foto' ) as $type ) {
+			if ( false !== strpos( $slug, $type ) ) {
+				return $type;
+			}
+		}
+	}
+	return 'media';
+}
+
+/**
+ * Human label for a media type.
+ *
+ * @param string $type Media type slug.
+ * @return string
+ */
+function eh_media_type_label( $type ) {
+	$labels = array(
+		'video'       => __( 'Video', 'edukasi-hukum' ),
+		'infografis'  => __( 'Infografis', 'edukasi-hukum' ),
+		'podcast'     => __( 'Podcast', 'edukasi-hukum' ),
+		'pdf'         => __( 'PDF', 'edukasi-hukum' ),
+		'foto'        => __( 'Foto', 'edukasi-hukum' ),
+	);
+	return isset( $labels[ $type ] ) ? $labels[ $type ] : __( 'Media', 'edukasi-hukum' );
+}
+
+/**
+ * Resolve the actual file or source URL attached to a media post.
+ *
+ * Priority: documented meta key, then a child attachment with a matching MIME
+ * type, then the first file link inside the post content.
+ *
+ * @param int    $post_id Post ID.
+ * @param string $type    Media type.
+ * @return string Empty when no source exists.
+ */
+function eh_media_source_url( $post_id, $type ) {
+	$meta_keys = array(
+		'video'      => array( 'eh_video_url' ),
+		'podcast'    => array( 'eh_audio_url', 'eh_video_url' ),
+		'pdf'        => array( 'eh_file_url', 'eh_pdf_url' ),
+		'infografis' => array( 'eh_file_url' ),
+		'foto'       => array( 'eh_file_url' ),
+	);
+	$keys = isset( $meta_keys[ $type ] ) ? $meta_keys[ $type ] : array( 'eh_file_url' );
+	foreach ( $keys as $key ) {
+		$value = get_post_meta( $post_id, $key, true );
+		if ( is_string( $value ) && '' !== trim( $value ) ) {
+			return esc_url_raw( trim( $value ) );
+		}
+	}
+
+	$attachments = get_posts(
+		array(
+			'post_type'      => 'attachment',
+			'post_parent'    => $post_id,
+			'post_status'    => 'inherit',
+			'posts_per_page' => 20,
+			'orderby'        => 'menu_order',
+			'order'          => 'ASC',
+		)
+	);
+	foreach ( $attachments as $attachment ) {
+		$mime = (string) get_post_mime_type( $attachment->ID );
+		$ok   = false;
+		if ( 'pdf' === $type ) {
+			$ok = 'application/pdf' === $mime;
+		} elseif ( 'podcast' === $type ) {
+			$ok = 0 === strpos( $mime, 'audio/' );
+		} elseif ( 'foto' === $type || 'infografis' === $type ) {
+			$ok = 0 === strpos( $mime, 'image/' );
+		}
+		if ( $ok ) {
+			$url = wp_get_attachment_url( $attachment->ID );
+			return $url ? esc_url_raw( $url ) : '';
+		}
+	}
+
+	$post = get_post( $post_id );
+	if ( $post && 'pdf' === $type ) {
+		if ( preg_match( '/href=["\']([^"\']+\.pdf)(\?[^"\']*)?["\']/i', (string) $post->post_content, $matches ) ) {
+			return esc_url_raw( $matches[1] . ( isset( $matches[2] ) ? $matches[2] : '' ) );
+		}
+	}
+	return '';
+}
+
+/**
+ * Render a consistent fallback visual block.
+ *
+ * @param string $type  Media type.
+ * @param string $label Fallback label.
+ * @return string
+ */
+function eh_media_fallback( $type = 'document', $label = '' ) {
+	if ( '' === $label ) {
+		$label = __( 'Belum ada gambar', 'edukasi-hukum' );
+	}
+	return '<div class="eh-media-card eh-media-card--' . esc_attr( $type ) . '"><span class="eh-media-card-label">' . esc_html( $label ) . '</span></div>';
+}
+
+/**
+ * Render the media block for a media-edukasi card.
+ *
+ * @param int    $post_id  Post ID.
+ * @param string $type     Media type.
+ * @param string $permalink Card link.
+ * @return string
+ */
+function eh_media_card_media( $post_id, $type, $permalink ) {
+	$thumbnail = get_the_post_thumbnail_url( $post_id, 'large' );
+	if ( $thumbnail ) {
+		return '<a class="eh-media-card eh-media-card--image eh-media-card--' . esc_attr( $type ) . '" href="' . esc_url( $permalink ) . '" tabindex="-1" aria-hidden="true"><img src="' . esc_url( $thumbnail ) . '" alt="' . esc_attr( eh_image_alt( $post_id ) ) . '" loading="lazy" /></a>';
+	}
+	return eh_media_fallback( $type, __( 'Belum ada thumbnail', 'edukasi-hukum' ) );
+}
+
+/**
+ * Render a media-edukasi card.
+ *
+ * @param int $post_id Post ID.
+ * @return string
+ */
+function eh_media_card( $post_id ) {
+	$post     = get_post( $post_id );
+	if ( ! $post instanceof WP_Post ) {
+		return '';
+	}
+	$type      = eh_media_type( $post_id );
+	$permalink = get_permalink( $post );
+	$title     = get_the_title( $post );
+	$out       = '<article class="eh-card eh-media-item">';
+	$out      .= eh_media_card_media( $post_id, $type, $permalink );
+	$out      .= '<p class="eh-badge">' . esc_html( eh_media_type_label( $type ) ) . '</p>';
+	$out      .= '<h3 class="eh-card-title"><a href="' . esc_url( $permalink ) . '">' . esc_html( $title ) . '</a></h3>';
+	$out      .= '<p class="eh-card-excerpt">' . eh_card_excerpt( $post, 28 ) . '</p>';
+
+	$source = eh_media_source_url( $post_id, $type );
+	$out   .= '<p class="eh-meta eh-media-source"><a href="' . esc_url( $permalink ) . '">' . esc_html__( 'Baca selengkapnya', 'edukasi-hukum' ) . ' →</a>';
+	if ( $source ) {
+		$source_label = 'pdf' === $type ? __( 'Unduh PDF', 'edukasi-hukum' ) : __( 'Buka sumber', 'edukasi-hukum' );
+		$out         .= ' <span aria-hidden="true">·</span> <a href="' . esc_url( $source ) . '" target="_blank" rel="noopener">' . esc_html( $source_label ) . '</a>';
+	}
+	$out .= '</p>';
+	$out .= '</article>';
+	return $out;
+}
+
+/**
+ * Render an empty state block.
+ *
+ * @param string $title   Title.
+ * @param string $message Explanation.
+ * @param string $action  Optional pre-escaped action HTML.
+ * @return string
+ */
+function eh_empty_state( $title, $message, $action = '' ) {
+	return '<div class="eh-empty-state"><p class="eh-empty-state__title">' . esc_html( $title ) . '</p><p class="eh-empty-state__text">' . esc_html( $message ) . '</p>' . $action . '</div>';
+}
+
+/**
+ * Render pagination for a custom query.
+ *
+ * @param WP_Query $query Query object.
+ * @param int      $paged Current page.
+ * @return string
+ */
+function eh_pagination( $query, $paged ) {
+	$total = (int) $query->max_num_pages;
+	if ( $total < 2 ) {
+		return '';
+	}
+	$params = array( 'halaman' => '%#%' );
+	foreach ( array( 'jenis', 'bidang', 'status', 'cari' ) as $key ) {
+		$value = eh_request_value( $key );
+		if ( '' !== $value ) {
+			$params[ $key ] = $value;
+		}
+	}
+	$base = add_query_arg( $params, get_permalink() );
+	$links = paginate_links(
+		array(
+			'base'      => $base,
+			'format'    => '',
+			'current'   => $paged,
+			'total'     => $total,
+			'prev_text' => __( '‹ Sebelumnya', 'edukasi-hukum' ),
+			'next_text' => __( 'Berikutnya ›', 'edukasi-hukum' ),
+			'add_args'  => false,
+			'type'      => 'list',
+		)
+	);
+	return '<nav class="eh-pagination" aria-label="' . esc_attr__( 'Navigasi halaman', 'edukasi-hukum' ) . '">' . wp_kses_post( $links ) . '</nav>';
+}
+
+/**
+ * Render the media category filter chips.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function eh_media_categories_shortcode( $atts ) {
+	$atts  = shortcode_atts(
+		array(
+			'show_empty' => 'yes',
+		),
+		$atts,
+		'eh_media_categories'
+	);
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'jenis_media',
+			'hide_empty' => 'yes' === $atts['show_empty'] ? false : true,
+		)
+	);
+	if ( is_wp_error( $terms ) || empty( $terms ) ) {
+		return '<p class="eh-notice">' . esc_html__( 'Kategori media belum ditambahkan. Tambahkan istilah pada taxonomy Jenis Media agar galeri dapat difilter.', 'edukasi-hukum' ) . '</p>';
+	}
+	$current = eh_requested_term( 'jenis', 'jenis_media' );
+	$unknown = eh_unknown_filter_values( array( 'jenis' => 'jenis_media' ) );
+	$base    = eh_filter_url( array(), array( 'jenis' ) );
+	$out     = '<nav class="eh-filter-bar" aria-label="' . esc_attr__( 'Filter jenis media', 'edukasi-hukum' ) . '">';
+	$out    .= '<a class="eh-filter-chip' . ( '' === $current && ! $unknown ? ' is-active' : '' ) . '" href="' . esc_url( $base ) . '">' . esc_html__( 'Semua', 'edukasi-hukum' ) . '</a>';
+	foreach ( $terms as $term ) {
+		$url = eh_filter_url( array( 'jenis' => $term->slug ), array( 'jenis' ) );
+		$out .= '<a class="eh-filter-chip' . ( $current === $term->slug ? ' is-active' : '' ) . '" href="' . esc_url( $url ) . '"' . ( $current === $term->slug ? ' aria-current="page"' : '' ) . '>' . esc_html( $term->name ) . ' <span class="eh-filter-count">' . esc_html( (string) $term->count ) . '</span></a>';
+	}
+	$out .= '</nav>';
+	return $out;
+}
+
+/**
+ * Render the published media gallery with real type filtering.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function eh_media_gallery_shortcode( $atts ) {
+	$atts     = shortcode_atts( array( 'per_page' => 9 ), $atts, 'eh_media_gallery' );
+	$per_page = max( 1, absint( $atts['per_page'] ) );
+	$paged    = isset( $_GET['halaman'] ) ? max( 1, absint( $_GET['halaman'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$type     = eh_requested_term( 'jenis', 'jenis_media' );
+	$unknown  = eh_unknown_filter_values( array( 'jenis' => 'jenis_media' ) );
+	$args     = array(
+		'post_type'      => 'media-edukasi',
+		'post_status'    => 'publish',
+		'posts_per_page' => $per_page,
+		'paged'          => $paged,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+	);
+	if ( '' !== $type ) {
+		$args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+			array(
+				'taxonomy' => 'jenis_media',
+				'field'    => 'slug',
+				'terms'    => array( $type ),
+			),
+		);
+	}
+	$out = '<div class="eh-media-gallery">';
+	if ( $unknown ) {
+		$out .= eh_unknown_filter_notice( $unknown, eh_filter_url( array(), array( 'jenis' ) ) );
+		$out .= eh_empty_state(
+			esc_html__( 'Tidak ada media untuk filter ini.', 'edukasi-hukum' ),
+			esc_html__( 'Kategori yang diminta tidak terdaftar. Pilih salah satu kategori pada daftar filter di atas.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( eh_filter_url( array(), array( 'jenis' ) ) ) . '">' . esc_html__( 'Lihat semua media →', 'edukasi-hukum' ) . '</a></p>'
+		);
+		wp_reset_postdata();
+		return $out . '</div>';
+	}
+	if ( '' !== $type ) {
+		$term = get_term_by( 'slug', $type, 'jenis_media' );
+		$out .= '<p class="eh-section-intro eh-filter-status">' . sprintf( esc_html__( 'Menampilkan kategori %s.', 'edukasi-hukum' ), '<strong>' . esc_html( $term->name ) . '</strong>' ) . ' <a href="' . esc_url( eh_filter_url( array(), array( 'jenis' ) ) ) . '">' . esc_html__( 'Tampilkan semua', 'edukasi-hukum' ) . '</a></p>';
+	}
+	$query = new WP_Query( $args );
+	if ( $query->have_posts() ) {
+		$out .= '<div class="eh-grid eh-media-grid">';
+		while ( $query->have_posts() ) {
+			$query->the_post();
+			$out .= eh_media_card( get_the_ID() );
+		}
+		$out .= '</div>';
+		$out .= eh_pagination( $query, $paged );
+	} elseif ( '' !== $type ) {
+		$term = get_term_by( 'slug', $type, 'jenis_media' );
+		$out .= eh_empty_state(
+			sprintf( esc_html__( 'Belum ada media pada kategori %s.', 'edukasi-hukum' ), $term ? $term->name : $type ),
+			esc_html__( 'Kategori ini belum memiliki media yang diterbitkan. Coba kategori lain atau kembali ke galeri lengkap.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( eh_filter_url( array(), array( 'jenis' ) ) ) . '">' . esc_html__( 'Lihat semua media →', 'edukasi-hukum' ) . '</a></p>'
+		);
+	} else {
+		$out .= eh_empty_state(
+			esc_html__( 'Belum ada media yang diterbitkan.', 'edukasi-hukum' ),
+			esc_html__( 'Media yang diterbitkan melalui Dashboard akan tampil di sini secara otomatis.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( eh_page_url( 'diskusi-agenda', 'diskusi-agenda' ) ) . '">' . esc_html__( 'Lihat Diskusi & Agenda →', 'edukasi-hukum' ) . '</a></p>'
+		);
+	}
+	wp_reset_postdata();
+	return $out . '</div>';
+}
+
+/**
+ * Render the bidang hukum filter form for the case archive.
+ *
+ * @param string $bidang Selected bidang slug.
+ * @param string $status Selected status slug.
+ * @param string $search Search text.
+ * @return string
+ */
+function eh_kasus_filter_form( $bidang, $status, $search ) {
+	$bidang_terms = get_terms( array( 'taxonomy' => 'bidang_hukum', 'hide_empty' => false ) );
+	$status_terms = get_terms( array( 'taxonomy' => 'status_kasus', 'hide_empty' => false ) );
+	$out          = '<form class="eh-filter-form" method="get" action="' . esc_url( get_permalink() ) . '" role="search">';
+	$out         .= '<div class="eh-filter-field"><label for="eh-filter-bidang">' . esc_html__( 'Bidang hukum', 'edukasi-hukum' ) . '</label><select id="eh-filter-bidang" name="bidang"><option value="">' . esc_html__( 'Semua bidang', 'edukasi-hukum' ) . '</option>';
+	if ( ! is_wp_error( $bidang_terms ) && ! empty( $bidang_terms ) ) {
+		foreach ( $bidang_terms as $term ) {
+			$out .= '<option value="' . esc_attr( $term->slug ) . '"' . selected( $bidang, $term->slug, false ) . '>' . esc_html( $term->name ) . '</option>';
+		}
+	}
+	$out .= '</select></div>';
+	$out .= '<div class="eh-filter-field"><label for="eh-filter-status">' . esc_html__( 'Status kasus', 'edukasi-hukum' ) . '</label><select id="eh-filter-status" name="status"><option value="">' . esc_html__( 'Semua status', 'edukasi-hukum' ) . '</option>';
+	if ( ! is_wp_error( $status_terms ) && ! empty( $status_terms ) ) {
+		foreach ( $status_terms as $term ) {
+			$out .= '<option value="' . esc_attr( $term->slug ) . '"' . selected( $status, $term->slug, false ) . '>' . esc_html( $term->name ) . '</option>';
+		}
+	}
+	$out .= '</select></div>';
+	$out .= '<div class="eh-filter-field eh-filter-field--search"><label for="eh-filter-cari">' . esc_html__( 'Cari kasus', 'edukasi-hukum' ) . '</label><input type="search" id="eh-filter-cari" name="cari" value="' . esc_attr( $search ) . '" placeholder="' . esc_attr__( 'Judul, isi, atau ringkasan', 'edukasi-hukum' ) . '"></div>';
+	$out .= '<div class="eh-filter-actions"><button type="submit" class="wp-element-button">' . esc_html__( 'Terapkan filter', 'edukasi-hukum' ) . '</button>';
+	if ( '' !== $bidang || '' !== $status || '' !== $search ) {
+		$out .= '<a class="eh-filter-reset" href="' . esc_url( get_permalink() ) . '">' . esc_html__( 'Reset', 'edukasi-hukum' ) . '</a>';
+	}
+	$out .= '</div></form>';
+	return $out;
+}
+
+/**
+ * Render a case card.
+ *
+ * @param int    $post_id  Post ID.
+ * @param string $classes   Extra classes.
+ * @param bool   $featured Whether this is the featured card.
+ * @return string
+ */
+function eh_kasus_card( $post_id, $classes = '', $featured = false ) {
+	$post = get_post( $post_id );
+	if ( ! $post instanceof WP_Post ) {
+		return '';
+	}
+	$permalink = get_permalink( $post );
+	$title     = get_the_title( $post );
+	$thumbnail = get_the_post_thumbnail_url( $post_id, 'large' );
+	$terms     = get_the_terms( $post_id, 'bidang_hukum' );
+	$badge     = ( $terms && ! is_wp_error( $terms ) ) ? $terms[0]->name : __( 'Kasus', 'edukasi-hukum' );
+	$classes   = trim( 'eh-card eh-case-card ' . $classes );
+	$out       = '<article class="' . esc_attr( $classes ) . '">';
+
+	if ( $thumbnail ) {
+		$out .= '<a class="eh-media-card eh-media-card--image eh-media-card--document" href="' . esc_url( $permalink ) . '" tabindex="-1" aria-hidden="true"><img src="' . esc_url( $thumbnail ) . '" alt="' . esc_attr( eh_image_alt( $post_id ) ) . '" loading="lazy" /></a>';
+	} else {
+		$out .= eh_media_fallback( 'document', __( 'Belum ada gambar', 'edukasi-hukum' ) );
+	}
+
+	$out .= '<p class="eh-badge">' . esc_html( $badge ) . '</p>';
+	$out .= '<h3 class="eh-card-title' . ( $featured ? ' eh-card-title--feature' : '' ) . '"><a href="' . esc_url( $permalink ) . '">' . esc_html( $title ) . '</a></h3>';
+	$out .= '<p class="eh-card-excerpt">' . eh_card_excerpt( $post, $featured ? 40 : 28 ) . '</p>';
+	$out .= '<p class="eh-storyline">' . esc_html__( 'Kronologi → Dasar Hukum → Putusan → Pelajaran', 'edukasi-hukum' ) . '</p>';
+
+	$meta = array( get_the_date( '', $post ) );
+	if ( $featured ) {
+		$instansi = get_post_meta( $post_id, 'eh_instansi', true );
+		$tahun    = get_post_meta( $post_id, 'eh_tahun', true );
+		if ( is_string( $instansi ) && '' !== $instansi ) {
+			$meta[] = $instansi;
+		}
+		if ( is_string( $tahun ) && '' !== $tahun ) {
+			$meta[] = $tahun;
+		}
+	}
+	$out .= '<p class="eh-meta">' . esc_html( implode( ' · ', $meta ) ) . '</p>';
+	if ( $featured ) {
+		$out .= '<p class="eh-card-link"><a href="' . esc_url( $permalink ) . '">' . esc_html__( 'Baca kasus lengkap →', 'edukasi-hukum' ) . '</a></p>';
+	}
+	$out .= '</article>';
+	return $out;
+}
+
+/**
+ * Render the published case archive with filters, search and featured case.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function eh_kasus_archive_shortcode( $atts ) {
+	$atts     = shortcode_atts(
+		array(
+			'per_page'      => 9,
+			'show_featured' => 'yes',
+		),
+		$atts,
+		'eh_kasus_archive'
+	);
+	$per_page  = max( 1, absint( $atts['per_page'] ) );
+	$paged     = isset( $_GET['halaman'] ) ? max( 1, absint( $_GET['halaman'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$bidang    = eh_requested_term( 'bidang', 'bidang_hukum' );
+	$status    = eh_requested_term( 'status', 'status_kasus' );
+	$search    = eh_request_value( 'cari' );
+	$filtered  = ( '' !== $bidang || '' !== $status || '' !== $search );
+	$args      = array(
+		'post_type'      => 'kasus',
+		'post_status'    => 'publish',
+		'posts_per_page' => $per_page,
+		'paged'          => $paged,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+	);
+	$tax_query = array();
+	if ( '' !== $bidang ) {
+		$tax_query[] = array(
+			'taxonomy' => 'bidang_hukum',
+			'field'    => 'slug',
+			'terms'    => array( $bidang ),
+		);
+	}
+	if ( '' !== $status ) {
+		$tax_query[] = array(
+			'taxonomy' => 'status_kasus',
+			'field'    => 'slug',
+			'terms'    => array( $status ),
+		);
+	}
+	if ( $tax_query ) {
+		$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+	}
+	if ( '' !== $search ) {
+		$args['s'] = $search;
+	}
+
+	$unknown = eh_unknown_filter_values(
+		array(
+			'bidang' => 'bidang_hukum',
+			'status' => 'status_kasus',
+		)
+	);
+	$out     = '<div class="eh-kasus-archive">';
+	$out    .= eh_kasus_filter_form( $bidang, $status, $search );
+	if ( $unknown ) {
+		$out .= eh_unknown_filter_notice( $unknown, get_permalink() );
+		$out .= eh_empty_state(
+			esc_html__( 'Tidak ada kasus untuk filter ini.', 'edukasi-hukum' ),
+			esc_html__( 'Bidang hukum atau status yang diminta tidak terdaftar. Pilih kembali dari daftar filter di atas.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( get_permalink() ) . '">' . esc_html__( 'Reset filter →', 'edukasi-hukum' ) . '</a></p>'
+		);
+		wp_reset_postdata();
+		return $out . '</div>';
+	}
+	$query = new WP_Query( $args );
+	if ( $query->have_posts() ) {
+		$ids      = wp_list_pluck( $query->posts, 'ID' );
+		$featured = ( ! $filtered && 1 === $paged && 'yes' === $atts['show_featured'] ) ? array_shift( $ids ) : 0;
+		if ( $featured ) {
+			$out .= '<div class="eh-featured-case">' . eh_kasus_card( $featured, 'eh-card--feature', true ) . '</div>';
+		}
+		if ( $ids ) {
+			$out .= '<div class="eh-grid eh-kasus-grid">';
+			foreach ( $ids as $id ) {
+				$out .= eh_kasus_card( $id );
+			}
+			$out .= '</div>';
+		}
+		$out .= eh_pagination( $query, $paged );
+	} elseif ( $filtered ) {
+		$out .= eh_empty_state(
+			esc_html__( 'Tidak ada kasus yang cocok.', 'edukasi-hukum' ),
+			esc_html__( 'Coba ubah kata kunci atau hapus filter bidang hukum dan status.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( get_permalink() ) . '">' . esc_html__( 'Reset filter →', 'edukasi-hukum' ) . '</a></p>'
+		);
+	} else {
+		$out .= eh_empty_state(
+			esc_html__( 'Belum ada kasus yang diterbitkan.', 'edukasi-hukum' ),
+			esc_html__( 'Kasus yang diterbitkan melalui Dashboard akan tampil di sini secara otomatis.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( eh_page_url( 'kontak-kirim-kasus', 'kontak-kirim-kasus' ) ) . '">' . esc_html__( 'Kirim usulan kasus →', 'edukasi-hukum' ) . '</a></p>'
+		);
+	}
+	wp_reset_postdata();
+	return $out . '</div>';
+}
+
+/**
+ * Render the featured case plus companion cards for the homepage.
+ *
+ * The content model has no explicit "featured" flag, so the newest published
+ * case is promoted. No dummy content is created.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function eh_kasus_pilihan_shortcode( $atts ) {
+	$atts  = shortcode_atts( array( 'limit' => 3 ), $atts, 'eh_kasus_pilihan' );
+	$limit = max( 1, absint( $atts['limit'] ) );
+	$query = new WP_Query(
+		array(
+			'post_type'      => 'kasus',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		)
+	);
+	if ( ! $query->have_posts() ) {
+		wp_reset_postdata();
+		return eh_empty_state(
+			esc_html__( 'Belum ada kasus unggulan.', 'edukasi-hukum' ),
+			esc_html__( 'Kasus yang diterbitkan melalui Dashboard akan mengisi bagian ini secara otomatis.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( eh_page_url( 'bedah-kasus', 'bedah-kasus' ) ) . '">' . esc_html__( 'Buka Bedah Kasus →', 'edukasi-hukum' ) . '</a></p>'
+		);
+	}
+	$featured_id = (int) $query->posts[0]->ID;
+	wp_reset_postdata();
+
+	// Companion cards prefer the featured case's bidang hukum, then fall back
+	// to the newest remaining published cases.
+	$terms     = get_the_terms( $featured_id, 'bidang_hukum' );
+	$related   = new WP_Query(
+		array(
+			'post_type'      => 'kasus',
+			'post_status'    => 'publish',
+			'posts_per_page' => max( 1, $limit - 1 ),
+			'post__not_in'   => array( $featured_id ),
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+			'tax_query'      => ( $terms && ! is_wp_error( $terms ) ) ? array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				array(
+					'taxonomy' => 'bidang_hukum',
+					'field'    => 'slug',
+					'terms'    => wp_list_pluck( $terms, 'slug' ),
+				),
+			) : array(),
+		)
+	);
+	if ( ! $related->have_posts() ) {
+		$related = new WP_Query(
+			array(
+				'post_type'      => 'kasus',
+				'post_status'    => 'publish',
+				'posts_per_page' => max( 1, $limit - 1 ),
+				'post__not_in'   => array( $featured_id ),
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+			)
+		);
+	}
+
+	$out = '<div class="eh-grid eh-grid--pilihan' . ( $related->have_posts() ? '' : ' eh-grid--single' ) . '">';
+	$out .= eh_kasus_card( $featured_id, 'eh-card--feature', true );
+	while ( $related->have_posts() ) {
+		$related->the_post();
+		$out .= eh_kasus_card( get_the_ID() );
+	}
+	wp_reset_postdata();
+	$out .= '</div>';
+	return $out;
+}
+
+/**
+ * Render "Sedang Dibahas" from real approved comments only.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function eh_sedang_dibahas_shortcode( $atts ) {
+	$atts  = shortcode_atts( array( 'limit' => 4 ), $atts, 'eh_sedang_dibahas' );
+	$limit = max( 1, absint( $atts['limit'] ) );
+	$query = new WP_Query(
+		array(
+			'post_type'           => array( 'post', 'kasus', 'media-edukasi' ),
+			'post_status'         => 'publish',
+			'posts_per_page'      => $limit * 3,
+			'orderby'             => 'comment_count',
+			'order'               => 'DESC',
+			'ignore_sticky_posts' => true,
+		)
+	);
+	$items = array();
+	foreach ( $query->posts as $post ) {
+		$count = (int) get_comments_number( $post );
+		if ( $count > 0 ) {
+			$items[] = $post;
+			if ( count( $items ) >= $limit ) {
+				break;
+			}
+		}
+	}
+	wp_reset_postdata();
+
+	if ( ! $items ) {
+		return eh_empty_state(
+			esc_html__( 'Belum ada pembahasan.', 'edukasi-hukum' ),
+			esc_html__( 'Belum ada komentar yang disetujui pada konten terbit. Diskusi akan tampil di sini setelah komentar pertama dimoderasi.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( eh_page_url( 'diskusi-agenda', 'diskusi-agenda' ) ) . '">' . esc_html__( 'Buka Diskusi & Agenda →', 'edukasi-hukum' ) . '</a></p>'
+		);
+	}
+
+	$out = '<div class="eh-trending">';
+	$i   = 1;
+	foreach ( $items as $post ) {
+		$terms = get_the_terms( $post->ID, 'bidang_hukum' );
+		$badge = ( $terms && ! is_wp_error( $terms ) ) ? $terms[0]->name : '';
+		$count = (int) get_comments_number( $post );
+		$out  .= '<div class="eh-trend-item">';
+		$out  .= '<p class="eh-num">' . esc_html( str_pad( (string) $i, 2, '0', STR_PAD_LEFT ) ) . '</p>';
+		$out  .= '<div class="eh-trend-main"><h3 class="eh-trend-title"><a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html( get_the_title( $post ) ) . '</a></h3>';
+		if ( '' !== $badge ) {
+			$out .= '<p class="eh-badge">' . esc_html( $badge ) . '</p>';
+		}
+		$out  .= '</div>';
+		$out  .= '<p class="eh-trend-comments">' . esc_html( sprintf( _n( '%s komentar', '%s komentar', $count, 'edukasi-hukum' ), number_format_i18n( $count ) ) ) . '</p>';
+		$out  .= '</div>';
+		$i++;
+	}
+	$out .= '</div>';
+	return $out;
+}
+
+/**
+ * Render platform statistics from published content.
+ *
+ * @return string
+ */
+function eh_platform_stats_shortcode() {
+	$cases   = (int) wp_count_posts( 'kasus' )->publish;
+	$media   = (int) wp_count_posts( 'media-edukasi' )->publish;
+	$agenda  = (int) wp_count_posts( 'agenda' )->publish;
+	$out     = '<div class="eh-stats">';
+	$out    .= '<p class="eh-stat"><span class="eh-num">' . esc_html( number_format_i18n( $cases ) ) . '</span><span class="eh-stat-label">' . esc_html( _n( 'kasus terbit', 'kasus terbit', $cases, 'edukasi-hukum' ) ) . '</span></p>';
+	$out    .= '<p class="eh-stat"><span class="eh-num">' . esc_html( number_format_i18n( $media ) ) . '</span><span class="eh-stat-label">' . esc_html( _n( 'media terbit', 'media terbit', $media, 'edukasi-hukum' ) ) . '</span></p>';
+	$out    .= '<p class="eh-stat"><span class="eh-num">' . esc_html( number_format_i18n( $agenda ) ) . '</span><span class="eh-stat-label">' . esc_html( _n( 'agenda terbit', 'agenda terbit', $agenda, 'edukasi-hukum' ) ) . '</span></p>';
+	$out    .= '</div>';
+	return $out;
+}
+
+/**
+ * Render bidang hukum links as chips or a footer list.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function eh_bidang_hukum_links_shortcode( $atts ) {
+	$atts  = shortcode_atts(
+		array(
+			'style' => 'chips',
+		),
+		$atts,
+		'eh_bidang_hukum_links'
+	);
+	$terms = get_terms( array( 'taxonomy' => 'bidang_hukum', 'hide_empty' => false ) );
+	if ( is_wp_error( $terms ) || empty( $terms ) ) {
+		return '';
+	}
+	$base = eh_page_url( 'bedah-kasus', 'bedah-kasus' );
+	if ( 'list' === $atts['style'] ) {
+		$out = '<ul class="eh-footer-list">';
+		foreach ( $terms as $term ) {
+			$out .= '<li><a href="' . esc_url( add_query_arg( 'bidang', $term->slug, $base ) ) . '">' . esc_html( $term->name ) . '</a></li>';
+		}
+		$out .= '</ul>';
+		return $out;
+	}
+	$out = '<nav class="eh-topic-links" aria-label="' . esc_attr__( 'Bidang hukum', 'edukasi-hukum' ) . '">';
+	foreach ( $terms as $term ) {
+		$out .= '<a href="' . esc_url( add_query_arg( 'bidang', $term->slug, $base ) ) . '">' . esc_html( $term->name ) . '</a>';
+	}
+	$out .= '</nav>';
+	return $out;
+}
+
+/**
+ * Render case metadata (instansi, year, case number) for a single case.
+ *
+ * @return string
+ */
+function eh_kasus_meta_shortcode() {
+	$post_id = get_the_ID();
+	$rows    = array();
+	$pairs   = array(
+		'eh_instansi'       => __( 'Instansi', 'edukasi-hukum' ),
+		'eh_tahun'          => __( 'Tahun perkara', 'edukasi-hukum' ),
+		'eh_nomor_perkara'  => __( 'Nomor perkara', 'edukasi-hukum' ),
+	);
+	foreach ( $pairs as $key => $label ) {
+		$value = get_post_meta( $post_id, $key, true );
+		if ( is_string( $value ) && '' !== trim( $value ) ) {
+			$rows[] = array( $label, trim( $value ) );
+		}
+	}
+	if ( ! $rows ) {
+		return '';
+	}
+	$out = '<dl class="eh-entry-meta-list">';
+	foreach ( $rows as $row ) {
+		$out .= '<div class="eh-entry-meta-row"><dt>' . esc_html( $row[0] ) . '</dt><dd>' . esc_html( $row[1] ) . '</dd></div>';
+	}
+	$out .= '</dl>';
+	return $out;
+}
+
+/**
+ * Render the featured image or a labelled fallback for a single post.
+ *
+ * @return string
+ */
+function eh_single_featured_image_shortcode() {
+	$post_id = get_the_ID();
+	if ( has_post_thumbnail( $post_id ) ) {
+		return '<figure class="eh-entry-featured-image">' . get_the_post_thumbnail( $post_id, 'large', array( 'loading' => 'eager', 'alt' => eh_image_alt( $post_id ) ) ) . '</figure>';
+	}
+	return '<div class="eh-media-card eh-media-card--document eh-entry-featured-image"><span class="eh-media-card-label">' . esc_html__( 'Belum ada gambar', 'edukasi-hukum' ) . '</span></div>';
+}
+
+/**
+ * Render related published cases for a single case.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function eh_kasus_terkait_shortcode( $atts ) {
+	$atts    = shortcode_atts( array( 'limit' => 3 ), $atts, 'eh_kasus_terkait' );
+	$post_id = get_the_ID();
+	$terms   = get_the_terms( $post_id, 'bidang_hukum' );
+	if ( ! $terms || is_wp_error( $terms ) ) {
+		return '';
+	}
+	$query = new WP_Query(
+		array(
+			'post_type'      => 'kasus',
+			'post_status'    => 'publish',
+			'posts_per_page' => max( 1, absint( $atts['limit'] ) ),
+			'post__not_in'   => array( $post_id ),
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				array(
+					'taxonomy' => 'bidang_hukum',
+					'field'    => 'slug',
+					'terms'    => wp_list_pluck( $terms, 'slug' ),
+				),
+			),
+		)
+	);
+	if ( ! $query->have_posts() ) {
+		wp_reset_postdata();
+		return '';
+	}
+	$out = '<section class="eh-section eh-public-section eh-related-cases" aria-labelledby="eh-related-title"><div class="eh-section-head"><h2 class="eh-section-title" id="eh-related-title">' . esc_html__( 'Kasus serupa', 'edukasi-hukum' ) . '</h2></div><div class="eh-grid">';
+	while ( $query->have_posts() ) {
+		$query->the_post();
+		$out .= eh_kasus_card( get_the_ID() );
+	}
+	$out .= '</div></section>';
+	wp_reset_postdata();
+	return $out;
+}
+
+/**
+ * Render the media source (file, embed or download link) for a single media.
+ *
+ * @return string
+ */
+function eh_media_source_shortcode() {
+	$post_id = get_the_ID();
+	$type    = eh_media_type( $post_id );
+	$url     = eh_media_source_url( $post_id, $type );
+	if ( '' === $url ) {
+		return '<p class="eh-notice">' . esc_html__( 'Berkas atau sumber media belum dilampirkan pada entri ini.', 'edukasi-hukum' ) . '</p>';
+	}
+	if ( 'podcast' === $type ) {
+		return '<div class="eh-media-player">' . wp_audio_shortcode( array( 'src' => $url ) ) . '</div><p class="eh-media-download"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Unduh rekaman', 'edukasi-hukum' ) . '</a></p>';
+	}
+	if ( 'pdf' === $type ) {
+		return '<p class="eh-media-download"><a class="wp-element-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Unduh PDF', 'edukasi-hukum' ) . '</a></p>';
+	}
+	if ( 'video' === $type ) {
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		if ( $host && preg_match( '/(?:youtube\.com|youtu\.be|vimeo\.com)/i', $host ) ) {
+			return '<p class="eh-media-download"><a class="wp-element-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Tonton video', 'edukasi-hukum' ) . '</a></p>';
+		}
+		return '<div class="eh-media-player">' . wp_video_shortcode( array( 'src' => $url ) ) . '</div><p class="eh-media-download"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Buka sumber video', 'edukasi-hukum' ) . '</a></p>';
+	}
+	return '<p class="eh-media-download"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Buka sumber media', 'edukasi-hukum' ) . '</a></p>';
+}
+
+/**
+ * Render a gallery of image attachments for a single media item.
+ *
+ * @return string
+ */
+function eh_media_attachments_shortcode() {
+	$post_id    = get_the_ID();
+	$attachments = get_posts(
+		array(
+			'post_type'      => 'attachment',
+			'post_parent'    => $post_id,
+			'post_status'    => 'inherit',
+			'posts_per_page' => -1,
+			'orderby'        => 'menu_order',
+			'order'          => 'ASC',
+		)
+	);
+	$images = array_filter(
+		$attachments,
+		static function ( $attachment ) {
+			return wp_attachment_is_image( $attachment );
+		}
+	);
+	if ( count( $images ) < 2 ) {
+		return '';
+	}
+	$out = '<div class="eh-gallery" aria-label="' . esc_attr__( 'Galeri foto', 'edukasi-hukum' ) . '">';
+	foreach ( $images as $image ) {
+		$out .= '<figure class="eh-gallery-item">' . wp_get_attachment_image( $image->ID, 'large' ) . '</figure>';
+	}
+	$out .= '</div>';
+	return $out;
+}
+
+/**
+ * Render agenda metadata for a single agenda.
+ *
+ * @return string
+ */
+function eh_agenda_meta_shortcode() {
+	$post_id = get_the_ID();
+	$rows    = array();
+	$mulai   = get_post_meta( $post_id, 'eh_mulai', true );
+	$selesai = get_post_meta( $post_id, 'eh_selesai', true );
+	$lokasi  = get_post_meta( $post_id, 'eh_lokasi', true );
+	$mode    = get_post_meta( $post_id, 'eh_mode', true );
+	$link    = get_post_meta( $post_id, 'eh_link_daftar', true );
+
+	if ( is_string( $mulai ) && '' !== $mulai ) {
+		$rows[] = array( __( 'Mulai', 'edukasi-hukum' ), mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $mulai, true ) );
+	}
+	if ( is_string( $selesai ) && '' !== $selesai ) {
+		$rows[] = array( __( 'Selesai', 'edukasi-hukum' ), mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $selesai, true ) );
+	}
+	if ( is_string( $lokasi ) && '' !== $lokasi ) {
+		$rows[] = array( __( 'Lokasi', 'edukasi-hukum' ), $lokasi );
+	}
+	if ( is_string( $mode ) && '' !== $mode ) {
+		$modes  = array(
+			'online'  => __( 'Daring', 'edukasi-hukum' ),
+			'offline' => __( 'Tatap muka', 'edukasi-hukum' ),
+			'hybrid'  => __( 'Hybrid', 'edukasi-hukum' ),
+		);
+		$rows[] = array( __( 'Mode', 'edukasi-hukum' ), isset( $modes[ $mode ] ) ? $modes[ $mode ] : $mode );
+	}
+
+	$out = '';
+	if ( $rows ) {
+		$out .= '<dl class="eh-entry-meta-list">';
+		foreach ( $rows as $row ) {
+			$out .= '<div class="eh-entry-meta-row"><dt>' . esc_html( $row[0] ) . '</dt><dd>' . esc_html( $row[1] ) . '</dd></div>';
+		}
+		$out .= '</dl>';
+	}
+	if ( is_string( $link ) && '' !== $link ) {
+		$out .= '<p class="eh-card-link"><a href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . esc_html__( 'Daftar / info pendaftaran →', 'edukasi-hukum' ) . '</a></p>';
+	}
+	return $out;
+}
+
+/**
+ * Render the media block used inside a Query Loop case card.
+ *
+ * Runs in the current post context set by core/query.
+ *
+ * @return string
+ */
+function eh_case_card_media_shortcode() {
+	$post_id = get_the_ID();
+	if ( has_post_thumbnail( $post_id ) ) {
+		return '<a class="eh-media-card eh-media-card--image eh-media-card--document" href="' . esc_url( get_permalink( $post_id ) ) . '" tabindex="-1" aria-hidden="true">' . get_the_post_thumbnail( $post_id, 'large', array( 'loading' => 'lazy', 'alt' => eh_image_alt( $post_id ) ) ) . '</a>';
+	}
+	return eh_media_fallback( 'document', __( 'Belum ada gambar', 'edukasi-hukum' ) );
+}
+
+
+/**
+ * Render the homepage media preview in the existing 58/42 editorial layout.
+ *
+ * @return string
+ */
+function eh_home_media_shortcode() {
+	$query = new WP_Query(
+		array(
+			'post_type'      => 'media-edukasi',
+			'post_status'    => 'publish',
+			'posts_per_page' => 3,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		)
+	);
+	if ( ! $query->have_posts() ) {
+		wp_reset_postdata();
+		return eh_empty_state(
+			esc_html__( 'Belum ada media yang diterbitkan.', 'edukasi-hukum' ),
+			esc_html__( 'Media yang diterbitkan melalui Dashboard akan mengisi bagian ini secara otomatis.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( eh_page_url( 'media', 'media' ) ) . '">' . esc_html__( 'Buka Media →', 'edukasi-hukum' ) . '</a></p>'
+		);
+	}
+	$ids  = wp_list_pluck( $query->posts, 'ID' );
+	$main = array_shift( $ids );
+	$out  = '<div class="wp-block-columns eh-media-layout">';
+	$out .= '<div class="wp-block-column" style="flex-basis:58%">' . eh_media_card( $main ) . '</div>';
+	$out .= '<div class="wp-block-column" style="flex-basis:42%">';
+	foreach ( $ids as $id ) {
+		$out .= eh_media_card( $id );
+	}
+	$out .= '</div></div>';
+	wp_reset_postdata();
+	return $out;
+}
+
+/**
+ * Register all dynamic-content shortcodes.
+ *
+ * @return void
+ */
+function eh_register_dynamic_shortcodes() {
+	add_shortcode( 'eh_media_categories', 'eh_media_categories_shortcode' );
+	add_shortcode( 'eh_media_gallery', 'eh_media_gallery_shortcode' );
+	add_shortcode( 'eh_home_media', 'eh_home_media_shortcode' );
+	add_shortcode( 'eh_kasus_archive', 'eh_kasus_archive_shortcode' );
+	add_shortcode( 'eh_kasus_pilihan', 'eh_kasus_pilihan_shortcode' );
+	add_shortcode( 'eh_sedang_dibahas', 'eh_sedang_dibahas_shortcode' );
+	add_shortcode( 'eh_platform_stats', 'eh_platform_stats_shortcode' );
+	add_shortcode( 'eh_bidang_hukum_links', 'eh_bidang_hukum_links_shortcode' );
+	add_shortcode( 'eh_kasus_meta', 'eh_kasus_meta_shortcode' );
+	add_shortcode( 'eh_single_featured_image', 'eh_single_featured_image_shortcode' );
+	add_shortcode( 'eh_kasus_terkait', 'eh_kasus_terkait_shortcode' );
+	add_shortcode( 'eh_media_source', 'eh_media_source_shortcode' );
+	add_shortcode( 'eh_media_attachments', 'eh_media_attachments_shortcode' );
+	add_shortcode( 'eh_agenda_meta', 'eh_agenda_meta_shortcode' );
+	add_shortcode( 'eh_case_card_media', 'eh_case_card_media_shortcode' );
+}
+add_action( 'init', 'eh_register_dynamic_shortcodes' );

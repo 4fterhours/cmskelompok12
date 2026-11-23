@@ -85,12 +85,12 @@ kasus, daftar pasal/rujukan.
 
 **Tujuan:** kanal konten visual — video, foto dokumentasi, infografis.
 
-**Cakupan demo presentasi:** sesuai prioritas pengguna, galeri demo menonjolkan
-Video, Infografis, Podcast, dan PDF. Foto tetap kebutuhan rancangan produksi
-di bawah; belum ditampilkan pada galeri demo. Podcast/PDF belum tersedia.
+**Cakupan:** Video, Infografis, Podcast, PDF, dan Foto — kelimanya berasal dari
+taxonomy `jenis_media` pada CPT `media-edukasi` berstatus Published; tidak ada
+lagi kartu demo di galeri.
 
 **Subfitur:**
-- Galeri media dengan tab/filter: Video, Infografis, Foto.
+- Galeri media dengan filter `?jenis=`: Video, Infografis, Podcast, PDF, Foto.
 - Kartu media: thumbnail, judul, jenis media, durasi (video), tanggal.
 - Halaman detail media: video embed (YouTube/Vimeo — TBD sumber hosting) atau
   galeri foto lightbox, deskripsi, tautan ke kasus/artikel terkait.
@@ -169,11 +169,11 @@ di bawah; belum ditampilkan pada galeri demo. Podcast/PDF belum tersedia.
 
 | Menu | Tipe halaman | Sumber data | Interaksi pengguna |
 |---|---|---|---|
-| Beranda | Front page statis + query | kasus, post, agenda, polling | navigasi |
-| Bedah Kasus | Arsip + single CPT | `kasus`, `bidang_hukum` | filter, komentar |
+| Beranda | Front page statis + query | kasus, post, media-edukasi, komentar approved, agenda, polling | navigasi |
+| Bedah Kasus | Arsip + single CPT | `kasus`, `bidang_hukum`, `status_kasus` | filter, cari, komentar |
 | Belajar dari Kasus | Arsip + single post | `post`, `topik`, glosarium | komentar |
-| Media | Arsip + single CPT | `media_edukasi`, `jenis_media` | filter, share |
-| Diskusi & Agenda | Arsip + single CPT | `agenda`, diskusi (TBD), polling | daftar, vote, diskusi |
+| Media | Arsip + single CPT | `media-edukasi`, `jenis_media` | filter `?jenis=`, share, unduh |
+| Diskusi & Agenda | Arsip + single CPT | `agenda`, komentar approved (Sedang Dibahas), polling | daftar, vote, diskusi |
 | Kontak & Kirim Kasus | Halaman statis + form | `usulan-kasus` | kirim form |
 | Admin/CMS | wp-admin | semua | kelola konten |
 
@@ -181,5 +181,6 @@ di bawah; belum ditampilkan pada galeri demo. Podcast/PDF belum tersedia.
 
 Formulir menerima pertanyaan untuk moderasi privat dalam plugin ketika plugin
 aktif; bukan forum publik dan tidak mengubah rencana komentar native. Agenda
-dan topik masih contoh, polling tetap lokal. Uji dan batasnya tercatat pada
+tampil dari CPT `agenda` (publish), daftar "Sedang Dibahas" dari komentar
+approved, polling tetap lokal. Uji dan batasnya tercatat pada
 `PANDUAN_PERTANYAAN.md`.

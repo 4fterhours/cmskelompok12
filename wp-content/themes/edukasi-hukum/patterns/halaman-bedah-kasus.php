@@ -3,7 +3,7 @@
  * Title: Halaman — Bedah Kasus
  * Slug: edukasi-hukum/halaman-bedah-kasus
  * Categories: edukasi-hukum
- * Description: Konten presentasi Bedah Kasus dengan contoh dan penanda fitur yang belum tersedia.
+ * Description: Halaman Bedah Kasus dengan arsip dinamis dari CPT kasus dan simulasi editorial.
  *
  * @package Edukasi_Hukum
  */
@@ -12,8 +12,8 @@
 <div class="wp-block-group eh-section eh-section--hero"><!-- wp:group {"className":"eh-hero","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-hero"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Bedah kasus / memahami lewat cerita</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Di balik setiap kasus, ada pelajaran.</h1><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Ikuti peristiwa dari awal, pahami pertanyaannya, lalu temukan langkah praktis untuk kehidupan sehari-hari. Seluruh cerita di halaman ini adalah simulasi.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#daftar-kasus">Jelajahi kasus</a> <a href="#contoh-detail">Baca satu cerita</a></p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Ikuti peristiwa dari awal, pahami pertanyaannya, lalu temukan langkah praktis untuk kehidupan sehari-hari. Daftar kasus utama diambil dari konten yang sudah diterbitkan; bagian "Ikuti alur" adalah simulasi editorial.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#daftar-kasus">Jelajahi kasus</a> <a href="#simulasi-detail">Baca satu simulasi</a></p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 </div>
@@ -23,8 +23,10 @@
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Pilih bidang hukum</h2><!-- /wp:heading -->
 </div>
 <!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Lima bidang untuk membantu Anda menemukan topik yang dekat dengan keseharian.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-topic-links"} --><p class="eh-topic-links"><a href="#pidana">Pidana</a> <a href="#perdata">Perdata</a> <a href="#ite">ITE</a> <a href="#konsumen">Konsumen</a> <a href="#ketenagakerjaan">Ketenagakerjaan</a></p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Pilih bidang hukum untuk memfilter daftar kasus di bawah. Daftar bidang diambil dari taxonomy yang dikelola di Dashboard.</p><!-- /wp:paragraph -->
+<!-- wp:shortcode -->
+[eh_bidang_hukum_links style="chips"]
+<!-- /wp:shortcode -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"daftar-kasus"} -->
@@ -32,57 +34,18 @@
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Cerita di sekitar kita</h2><!-- /wp:heading -->
 </div>
 <!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Contoh ini bukan laporan peristiwa nyata atau putusan pengadilan.</p><!-- /wp:paragraph -->
-<!-- wp:group {"className":"eh-grid","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-grid"><!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"pidana"} -->
-<div class="wp-block-group eh-card" id="pidana"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · Pidana</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Bagaimana proses pembuktian dipahami?</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Sebuah kehilangan barang mengundang pertanyaan tentang bukti dan prosedur.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: catat kronologi dan simpan informasi yang dapat membantu pemeriksaan.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Kasus pada daftar ini dikelola melalui Dashboard dan hanya menampilkan konten berstatus Published. Gunakan filter bidang hukum, status, dan pencarian untuk mempersempit daftar.</p><!-- /wp:paragraph -->
+<!-- wp:shortcode -->
+[eh_kasus_archive per_page="9"]
+<!-- /wp:shortcode -->
 </div>
 <!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"perdata"} -->
-<div class="wp-block-group eh-card" id="perdata"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · Perdata</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Ketika janji dalam perjanjian dipahami berbeda</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Dua pihak berbeda pendapat mengenai isi kesepakatan sewa.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: baca kembali kesepakatan dan catat bagian yang dipahami berbeda.</p><!-- /wp:paragraph -->
+<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"simulasi-detail"} -->
+<div class="wp-block-group eh-section eh-public-section" id="simulasi-detail"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Simulasi: ikuti alur sebuah kasus</h2><!-- /wp:heading -->
 </div>
 <!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"ite"} -->
-<div class="wp-block-group eh-card" id="ite"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · ITE</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Jejak digital dan batas privasi</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Sebuah unggahan memunculkan pertanyaan tentang data pribadi.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: berhati-hati membagikan data pribadi dan simpan bukti digital dengan aman.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"konsumen"} -->
-<div class="wp-block-group eh-card" id="konsumen"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · Konsumen</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Barang datang berbeda dari yang dijanjikan</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Pembeli dan penjual mencoba memahami apa yang disepakati.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-card-link"} --><p class="eh-card-link"><a href="#contoh-detail">Ikuti cerita lengkap →</a></p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"},"anchor":"ketenagakerjaan"} -->
-<div class="wp-block-group eh-card" id="ketenagakerjaan"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · Ketenagakerjaan</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Memahami isi perjanjian kerja</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Seorang pekerja ingin memastikan ketentuan yang tertulis dalam kontraknya.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Peristiwa → Pertanyaan hukum → Pelajaran</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-meta"} --><p class="eh-meta">Pelajaran: pahami isi perjanjian kerja dan tanyakan ketentuan yang belum jelas.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"contoh-detail"} -->
-<div class="wp-block-group eh-section eh-public-section" id="contoh-detail"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Ikuti alur sebuah kasus</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">SIMULASI · Bagian ini adalah materi edukasi editorial, bukan laporan peristiwa nyata atau putusan pengadilan.</p><!-- /wp:paragraph -->
 <!-- wp:group {"className":"eh-card eh-case-detail","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-card eh-case-detail"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · KONSUMEN</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":2} --><h2 class="wp-block-heading">Barang yang datang tidak sesuai: apa yang bisa ditelusuri?</h2><!-- /wp:heading -->

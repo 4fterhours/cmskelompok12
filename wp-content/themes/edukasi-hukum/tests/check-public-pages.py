@@ -95,8 +95,10 @@ assert [item['label'] for item in nav_blocks] == [
 assert 'Kirim Kasus</a>' in header
 assert '>Kontak &amp; Kirim Kasus</a>' in patterns['footer-columns']
 case = patterns['halaman-bedah-kasus']
-assert case.count('SIMULASI ·') == 6
-assert 'Detail contoh belum tersedia' not in case
+assert case.count('SIMULASI ·') >= 1, 'static simulation must stay clearly labelled'
+assert '[eh_kasus_archive' in case, 'case archive must be a live CPT query'
+assert '[eh_bidang_hukum_links' in case, 'bidang hukum chips must be dynamic'
+assert 'Contoh ini bukan laporan peristiwa nyata' not in case
 steps = ['>Kronologi</h3>', '>Dasar Hukum &amp; Pasal</h3>',
          '>Proses Penyelesaian</h3>', '>Analisis</h3>', '>Pelajaran Praktis</h3>']
 assert [case.index(step) for step in steps] == sorted(case.index(step) for step in steps)
@@ -105,13 +107,17 @@ for term in ['Wanprestasi', 'Perjanjian', 'Somasi', 'Legalitas', 'Mediasi']:
     assert f'>{term}</h3>' in learn
 assert 'Pasal 28D ayat (1)' in learn and 'tidak otomatis menunjukkan pelanggaran' in learn
 media = patterns['halaman-media']
+assert '[eh_media_gallery' in media, 'gallery must use the live media query'
+assert '[eh_media_categories]' in media, 'media categories must be dynamic'
 assert 'href="#foto"' not in media
 assert 'href="#alur-infografis"' in media
 assert media.count('class="wp-block-group eh-infographic-step"') == 4
-assert all(text in media for text in ['Video belum tersedia', 'Rekaman audio belum tersedia', 'Berkas belum tersedia'])
+assert all(text not in media for text in ['Video belum tersedia', 'Rekaman audio belum tersedia', 'Berkas belum tersedia', 'Video · CONTOH'])
 discussion = patterns['halaman-diskusi-agenda']
 # Agenda must be a live Query Loop over the CPT, not hardcoded example cards.
 assert 'CONTOH AGENDA' not in discussion
+assert 'TOPIK CONTOH' not in discussion
+assert '[eh_sedang_dibahas' in discussion, 'discussion topics must use real comment data'
 assert '"postType":"agenda"' in discussion
 for field in ('wp:post-title', 'wp:post-date', 'wp:post-excerpt'):
     assert field in discussion, f'Diskusi agenda card is missing {field}'

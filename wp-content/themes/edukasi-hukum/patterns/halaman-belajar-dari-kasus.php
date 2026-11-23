@@ -47,14 +47,14 @@
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">ILUSTRASI · HAK DASAR</p><!-- /wp:paragraph -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · HAK DASAR</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Saat meminta layanan publik</h3><!-- /wp:heading -->
 <!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Bayangkan dua orang mengajukan permohonan yang sama di kantor layanan publik. Keduanya ingin mengetahui prosedur dan mendapatkan perlakuan yang setara. Prinsip Pasal 28D ayat (1) membantu kita mengajukan pertanyaan tentang kepastian dan kesetaraan di hadapan hukum.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Ilustrasi ini tidak otomatis menunjukkan pelanggaran hukum; penilaiannya bergantung pada fakta dan aturan yang berlaku.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">CONTOH · CARA MEMBACA</p><!-- /wp:paragraph -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">SIMULASI · CARA MEMBACA</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Baca aturan bersama konteksnya</h3><!-- /wp:heading -->
 <!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Catat nama peraturan, pasal, dan versi yang berlaku. Periksa juga apakah aturan tersebut relevan dengan fakta yang Anda hadapi.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-storyline"} --><p class="eh-storyline">Penerapan pasal memerlukan penelaahan fakta dan aturan terkait.</p><!-- /wp:paragraph -->
@@ -64,7 +64,7 @@
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Lihat cara menyusun pertanyaan dalam <a href="<?php echo esc_url( home_url( '/bedah-kasus/#contoh-detail' ) ); ?>">simulasi kasus konsumen</a>.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Lihat cara menyusun pertanyaan dalam <a href="<?php echo esc_url( home_url( '/bedah-kasus/#simulasi-detail' ) ); ?>">simulasi kasus konsumen</a>.</p><!-- /wp:paragraph -->
 <!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"glosarium"} -->
 <div class="wp-block-group eh-section eh-public-section" id="glosarium"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Glosarium kecil</h2><!-- /wp:heading -->
@@ -192,7 +192,7 @@
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">KUIS CONTOH · HANYA TAMPILAN</p><!-- /wp:paragraph -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">KUIS EDITORIAL · HANYA TAMPILAN</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Langkah awal yang membantu memahami suatu persoalan?</h3><!-- /wp:heading -->
 <!-- wp:paragraph --><p>A. Menyebarkan identitas semua pihak<br>B. Menyusun kronologi dan menyimpan dokumen<br>C. Menyimpulkan pelanggaran tanpa memeriksa fakta</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Jawaban contoh: B. Kronologi dan dokumen membantu memahami konteks. Kuis interaktif belum tersedia.</p><!-- /wp:paragraph -->
