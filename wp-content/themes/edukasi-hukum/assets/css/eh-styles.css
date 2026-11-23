@@ -2174,3 +2174,379 @@ body.admin-bar header.wp-block-template-part {
 		transform: none !important;
 	}
 }
+
+/* ------------------------------------------------------------------ *
+ * 10. Konten dinamis: filter, empty state, meta, dan kartu media
+ * ------------------------------------------------------------------ */
+
+.eh-filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 24px;
+}
+
+.eh-filter-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 16px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-pill);
+	background-color: var(--eh-surface);
+	color: var(--eh-navy);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-decoration: none;
+	transition:
+		background-color var(--eh-motion-base) var(--eh-motion-ease),
+		border-color var(--eh-motion-base) var(--eh-motion-ease),
+		color var(--eh-motion-base) var(--eh-motion-ease);
+}
+
+.eh-filter-chip:hover,
+.eh-filter-chip:focus-visible {
+	border-color: var(--eh-gold);
+	color: var(--eh-navy);
+}
+
+.eh-filter-chip.is-active {
+	background-color: var(--eh-navy);
+	border-color: var(--eh-navy);
+	color: var(--eh-surface);
+}
+
+.eh-filter-count {
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.7;
+}
+
+.eh-filter-status {
+	margin-bottom: 16px;
+}
+
+.eh-filter-form {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr) auto;
+	gap: 12px;
+	align-items: end;
+	margin: 0 0 32px;
+	padding: 20px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-card);
+	background-color: var(--eh-surface);
+}
+
+.eh-filter-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.eh-filter-field label {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--eh-navy);
+}
+
+.eh-filter-field select,
+.eh-filter-field input {
+	min-height: 44px;
+	width: 100%;
+	padding: 10px 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background-color: var(--eh-surface);
+	color: var(--eh-ink);
+	font: inherit;
+	transition:
+		border-color var(--eh-motion-base) var(--eh-motion-ease),
+		box-shadow var(--eh-motion-base) var(--eh-motion-ease);
+}
+
+.eh-filter-field select:focus,
+.eh-filter-field input:focus {
+	border-color: var(--eh-gold);
+	box-shadow: 0 0 0 3px rgba(185, 149, 85, 0.16);
+	outline: none;
+}
+
+.eh-filter-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.eh-filter-reset {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--eh-navy);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eh-empty-state {
+	padding: 32px;
+	border: 1px dashed var(--eh-line);
+	border-radius: var(--eh-radius-card);
+	background-color: var(--eh-surface);
+}
+
+.eh-empty-state__title {
+	margin: 0 0 8px;
+	font-family: var(--eh-serif);
+	font-size: 22px;
+	font-weight: 700;
+	color: var(--eh-navy);
+}
+
+.eh-empty-state__text {
+	margin: 0 0 16px;
+	color: var(--eh-ink-muted);
+}
+
+.eh-empty-state .eh-card-link {
+	margin-top: 0;
+}
+
+.eh-media-card--image {
+	padding: 0;
+	background-color: var(--eh-navy);
+}
+
+.eh-media-card--image::before,
+.eh-media-card--image::after {
+	display: none;
+}
+
+.eh-media-card--image img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.eh-media-grid .eh-card {
+	height: 100%;
+}
+
+.eh-media-grid .eh-media-card {
+	margin-block: 0;
+}
+
+.eh-media-source {
+	margin-top: auto;
+}
+
+.eh-media-source a {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.eh-media-download {
+	margin: 0 0 24px;
+}
+
+.eh-media-player,
+.eh-media-embed {
+	margin: 0 0 24px;
+}
+
+.eh-media-player audio,
+.eh-media-player video {
+	width: 100%;
+	max-width: 100%;
+}
+
+.eh-gallery {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0 0 32px;
+}
+
+.eh-gallery-item {
+	margin: 0;
+}
+
+.eh-gallery-item img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--eh-radius-card);
+}
+
+.eh-featured-case {
+	margin-bottom: 24px;
+}
+
+.eh-featured-case .eh-card {
+	height: auto;
+}
+
+.eh-grid--single {
+	grid-template-columns: 1fr;
+}
+
+.eh-entry-header {
+	margin-bottom: 32px;
+}
+
+.eh-entry-terms {
+	margin-block: 0;
+}
+
+.eh-entry-meta {
+	align-items: center;
+	gap: 10px;
+	margin-block: 0 16px;
+}
+
+.eh-entry-featured-image {
+	margin: 0 0 32px;
+}
+
+.eh-entry-featured-image img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--eh-radius-card);
+}
+
+.eh-entry-meta-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 12px;
+	margin: 0 0 32px;
+}
+
+.eh-entry-meta-row {
+	margin: 0;
+	padding: 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background-color: var(--eh-surface);
+}
+
+.eh-entry-meta-row dt {
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--eh-ink-muted);
+}
+
+.eh-entry-meta-row dd {
+	margin: 4px 0 0;
+	font-weight: 700;
+	color: var(--eh-navy);
+}
+
+.eh-entry-footer {
+	margin-top: 48px;
+}
+
+.eh-related-cases {
+	padding-block: 24px 0;
+}
+
+.eh-pagination {
+	margin-top: 24px;
+}
+
+.eh-pagination ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.eh-pagination li {
+	margin: 0;
+	list-style: none;
+}
+
+.eh-pagination a,
+.eh-pagination span {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	padding: 8px 12px;
+	border: 1px solid var(--eh-line);
+	border-radius: var(--eh-radius-button);
+	background-color: var(--eh-surface);
+	color: var(--eh-navy);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.eh-pagination a:hover,
+.eh-pagination a:focus-visible {
+	border-color: var(--eh-gold);
+	color: var(--eh-navy);
+}
+
+.eh-pagination .current {
+	background-color: var(--eh-navy);
+	border-color: var(--eh-navy);
+	color: var(--eh-surface);
+}
+
+@media (max-width: 1024px) {
+	.eh-filter-form {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.eh-filter-actions {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 640px) {
+	.eh-filter-bar {
+		gap: 6px;
+	}
+
+	.eh-filter-chip {
+		padding: 6px 12px;
+		font-size: 13px;
+	}
+
+	.eh-filter-form {
+		grid-template-columns: 1fr;
+		padding: 16px;
+	}
+
+	.eh-empty-state {
+		padding: 24px;
+	}
+
+	.eh-entry-meta-list {
+		grid-template-columns: 1fr;
+	}
+
+	.eh-gallery {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.eh-filter-chip,
+	.eh-filter-field select,
+	.eh-filter-field input,
+	.eh-pagination a,
+	.eh-pagination span {
+		animation: none !important;
+		transition: none !important;
+	}
+}

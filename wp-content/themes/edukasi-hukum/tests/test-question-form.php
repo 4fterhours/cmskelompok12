@@ -4,6 +4,7 @@ define( 'ABSPATH', __DIR__ );
 function add_action( ...$args ) {}
 function add_filter( ...$args ) {}
 function add_shortcode( ...$args ) {}
+function do_shortcode( $content ) { return $content; }
 function __( $text, $domain = '' ) { return $text; }
 function esc_html__( $text, $domain = '' ) { return htmlspecialchars( $text, ENT_QUOTES ); }
 function esc_html_e( $text, $domain = '' ) { echo esc_html__( $text, $domain ); }

@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/includes/dynamic-content.php';
+
 /**
  * Menyiapkan dukungan tema block dan gaya editor.
  *
@@ -158,6 +160,16 @@ function eh_render_question_shortcode_block( $block_content, $block ) {
 	}
 	if ( isset( $block['innerHTML'] ) && '[eh_case_form]' === trim( $block['innerHTML'] ) ) {
 		return eh_case_form_shortcode();
+	}
+	// Block templates bypass the_content filters, so shortcodes placed in a
+	// core/shortcode block are not expanded by WordPress by default. Expand
+	// our own registered eh_* shortcodes here; unknown or malformed blocks
+	// are left untouched for WordPress.
+	if ( isset( $block['innerHTML'] ) && 1 === substr_count( $block['innerHTML'], '[' ) && 1 === substr_count( $block['innerHTML'], ']' ) && preg_match( '/^\s*\[(eh_[a-z0-9_-]+)(?:\s[^\]]*)?\]\s*$/', $block['innerHTML'], $matches ) ) {
+		global $shortcode_tags;
+		if ( isset( $shortcode_tags[ $matches[1] ] ) ) {
+			return do_shortcode( $block['innerHTML'] );
+		}
 	}
 	return $block_content;
 }

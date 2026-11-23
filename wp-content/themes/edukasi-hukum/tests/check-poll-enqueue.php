@@ -11,6 +11,9 @@ $GLOBALS['eh_test_context'] = array();
 $GLOBALS['eh_test_calls']   = array();
 
 function add_action( ...$args ) {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+function add_filter( ...$args ) {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+function add_shortcode( ...$args ) {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+function do_shortcode( $content ) { return $content; }
 function is_admin() { return $GLOBALS['eh_test_context']['admin']; }
 function is_page( $slug = null ) {
 	return $GLOBALS['eh_test_context']['page'] && ( null === $slug || $slug === $GLOBALS['eh_test_context']['slug'] );

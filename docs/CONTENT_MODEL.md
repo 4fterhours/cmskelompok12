@@ -45,12 +45,42 @@ panjang ber-anchor, (b) CPT kecil `istilah` — **TBD** saat implementasi.
 |---|---|---|---|
 | Judul media | post title | — | ✔ |
 | Deskripsi | editor | post content | ✔ |
-| Jenis media | taxonomy `jenis_media`: `video` / `infografis` / `foto` | — | ✔ |
+| Jenis media | taxonomy `jenis_media`: `video` / `infografis` / `podcast` / `pdf` / `foto` | — | ✔ |
 | Sumber video URL | URL | `eh_video_url` | jika video |
 | Durasi | text | `eh_durasi` | jika video |
 | Koleksi/playlist | meta `eh_koleksi` (text/slug) | opsional |
 | Media terkait kasus | meta `eh_kasus_terkait` (post ID) | opsional |
 | Thumbnail | featured image | — | ✔ |
+
+### 3.1 Aturan tampil (front-end)
+
+- Galeri Multimedia hanya menampilkan `media-edukasi` berstatus **Published**
+  (`post_status = publish`); Draft, Pending, Private, dan Trash tidak pernah
+  di-query, termasuk melalui filter `?jenis=`.
+- Filter `?jenis=<slug>` divalidasi terhadap taxonomy `jenis_media`. Slug yang
+  tidak terdaftar menghasilkan pemberitahuan "Filter tidak dikenal" + empty state
+  dan tautan reset — **bukan** galeri lengkap, agar pengunjung tidak mengira
+  sedang melihat hasil terfilter.
+- Kategori dengan 0 item tetap tampil di daftar filter (dengan angka 0) dan
+  menampilkan empty state "Belum ada media pada kategori X".
+- Sumber media di halaman detail mengikuti prioritas: meta `eh_video_url` →
+  attachment anak dengan MIME video/audio → tautan PDF di konten → unduhan.
+- Gambar unggulan memakai Media Library/attachment; jika tidak ada, kartu
+  menampilkan placeholder berlabel "Belum ada gambar" (tidak menyamar sebagai
+  foto kasus).
+
+### 3.2 Istilah taxonomy bawaan
+
+Plugin `edukasi-hukum-core` menyemai istilah bawaan saat aktivasi melalui
+`includes/default-terms.php` (guard option `eh_core_terms_version`). Istilah
+yang disemai hanya **mengisi taxonomy yang sudah ada**:
+
+- `jenis_media`: Video, Infografis, Podcast, PDF, Foto
+- `bidang_hukum`, `status_kasus`, `topik`: istilah awal sesuai blueprint
+
+Menyemai istilah tidak membuat CPT/taxonomy baru. Konten lama yang belum
+memiliki istilah tetap tampil, tetapi tidak ikut difilter sampai istilah
+diberikan dari Dashboard (konten → panel taxonomy).
 
 ## 4. Agenda — CPT `agenda`
 
@@ -88,6 +118,11 @@ Jika custom: tabel `wp_eh_polls`, `wp_eh_poll_options`, `wp_eh_poll_votes`
 - **Komentar** (native WP) pada: `kasus`, `post`, `media-edukasi`.
   - Moderasi: komentar menunggu persetujuan (default WP).
   - Field tambahan: tidak perlu meta kustom di awal.
+  - **Sedang Dibahas** (Beranda + Diskusi & Agenda) dihitung dari komentar
+    berstatus `approved` pada konten `publish`: hanya konten dengan jumlah
+    komentar disetujui > 0, diurutkan dari jumlah komentar terbanyak. Tidak ada
+    angka/judul demo; bila belum ada komentar disetujui, tampil empty state
+    "Belum ada pembahasan."
 - **Forum diskusi** (menu Diskusi & Agenda): mekanisme **TBD**
   (komentar native per topik vs plugin forum). Data minimum: topik, isi,
   penulis, waktu, status moderasi, tata tertib.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Edukasi Hukum Core
  * Description:       Registrasi CPT & taxonomy platform edukasi kasus hukum — logika data terpisah dari tema.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.6
  * Requires PHP:      8.0
  * Author:            Edukasi Hukum
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EH_CORE_VERSION', '0.1.0' );
+define( 'EH_CORE_VERSION', '0.2.0' );
 define( 'EH_CORE_FILE', __FILE__ );
 define( 'EH_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -30,6 +30,7 @@ require_once EH_CORE_DIR . 'includes/taxonomies/topik.php';
 require_once EH_CORE_DIR . 'includes/taxonomies/jenis-media.php';
 require_once EH_CORE_DIR . 'includes/taxonomies/status-kasus.php';
 require_once EH_CORE_DIR . 'includes/admin-dashboard.php';
+require_once EH_CORE_DIR . 'includes/default-terms.php';
 
 /**
  * Load plugin translations.
@@ -58,6 +59,7 @@ function eh_core_flush_rewrite_rules() {
 	eh_core_register_topik();
 	eh_core_register_jenis_media();
 	eh_core_register_status_kasus();
+	eh_core_ensure_default_terms();
 	flush_rewrite_rules();
 }
 register_activation_hook( __FILE__, 'eh_core_flush_rewrite_rules' );

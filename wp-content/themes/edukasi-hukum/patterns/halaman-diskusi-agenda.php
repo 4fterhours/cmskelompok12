@@ -39,25 +39,14 @@
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"diskusi"} -->
 <div class="wp-block-group eh-section eh-public-section" id="diskusi"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Topik untuk didiskusikan</h2><!-- /wp:heading -->
+<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Sedang Dibahas</h2><!-- /wp:heading -->
 </div>
 <!-- /wp:group -->
-<!-- wp:group {"className":"eh-grid","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-grid"><!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">TOPIK CONTOH</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Apa yang perlu dicatat saat barang tidak sesuai?</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Mulai dari deskripsi produk, bukti transaksi, dan percakapan dengan penjual.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">TOPIK CONTOH</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3,"className":"eh-card-title"} --><h3 class="wp-block-heading eh-card-title">Mengapa kronologi penting?</h3><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-card-excerpt"} --><p class="eh-card-excerpt">Urutan peristiwa membantu membedakan apa yang diketahui dan apa yang masih perlu ditanyakan.</p><!-- /wp:paragraph -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Tata tertib: hormati pendapat orang lain, hindari tuduhan, dan jangan membagikan data pribadi. Diskusi dan moderasi komentar belum tersedia di halaman demonstrasi ini.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Daftar berikut diambil dari komentar yang sudah disetujui pada konten terbit. Judul, jumlah komentar, dan tautan mengikuti data aktual; jika belum ada pembahasan, akan tampil pesan bahwa diskusi belum dimulai.</p><!-- /wp:paragraph -->
+<!-- wp:shortcode -->
+[eh_sedang_dibahas limit="4"]
+<!-- /wp:shortcode -->
+<!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Tata tertib: hormati pendapat orang lain, hindari tuduhan, dan jangan membagikan data pribadi. Komentar dimoderasi sebelum ditampilkan.</p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
 <!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"polling"} -->

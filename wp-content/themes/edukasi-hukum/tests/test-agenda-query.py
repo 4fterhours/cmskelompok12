@@ -54,9 +54,12 @@ assert 'CONTOH AGENDA' not in discussion
 for stale in ('Mengenal alur bedah kasus', 'Menyiapkan kronologi', 'Memahami hak konsumen'):
     assert stale not in discussion, f'Stale hardcoded agenda card remains: {stale}'
 
-# Discussion, polling and question-form sections must be preserved.
-for kept in ('Topik untuk didiskusikan', 'DEMONSTRASI · PILIHAN LOKAL', '[eh_question_form]'):
+# Discussion, polling and question-form sections must be preserved. The discussion
+# list itself is now CMS data (approved comments) instead of demo cards.
+for kept in ('Sedang Dibahas', '[eh_sedang_dibahas', 'DEMONSTRASI · PILIHAN LOKAL', '[eh_question_form]'):
     assert kept in discussion, f'Existing Diskusi content was removed: {kept}'
+for stale in ('TOPIK CONTOH', 'Topik untuk didiskusikan'):
+    assert stale not in discussion, f'Stale demo discussion content remains: {stale}'
 
 # CPT must stay public/REST so published agenda can be queried and opened.
 cpt = AGENDA_CPT.read_text(encoding='utf-8')
