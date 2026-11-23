@@ -94,13 +94,18 @@ assert [item['label'] for item in nav_blocks] == [
 ]
 assert 'Kirim Kasus</a>' in header
 assert '>Kontak &amp; Kirim Kasus</a>' in patterns['footer-columns']
-case = patterns['halaman-bedah-kasus']
-assert case.count('SIMULASI ·') == 6
-assert 'Detail contoh belum tersedia' not in case
-steps = ['>Kronologi</h3>', '>Dasar Hukum &amp; Pasal</h3>',
-         '>Proses Penyelesaian</h3>', '>Analisis</h3>', '>Pelajaran Praktis</h3>']
-assert [case.index(step) for step in steps] == sorted(case.index(step) for step in steps)
+category_pattern = patterns['kategori']
+for field_slug in ('pidana', 'perdata', 'ite', 'konsumen', 'ketenagakerjaan'):
+    assert f'eh_bidang={field_slug}#daftar-kasus' in category_pattern, f'Homepage category link is not wired to the Bedah Kasus filter: {field_slug}'
 learn = patterns['halaman-belajar-dari-kasus']
+assert '/bedah-kasus/#panduan-kasus' in learn and '#contoh-detail' not in learn
+case = patterns['halaman-bedah-kasus']
+assert '[eh_case_explorer]' in case
+assert 'eh-case-hero__visual' in case and 'eh-case-guide-grid' in case
+assert 'SIMULASI ·' not in case and 'CONTOH BEDAH' not in case
+steps = ['>Peristiwa</h3>', '>Pertanyaan hukum</h3>', '>Dasar hukum</h3>',
+         '>Analisis</h3>', '>Pelajaran praktis</h3>']
+assert [case.index(step) for step in steps] == sorted(case.index(step) for step in steps)
 for term in ['Wanprestasi', 'Perjanjian', 'Somasi', 'Legalitas', 'Mediasi']:
     assert f'>{term}</h3>' in learn
 assert 'Pasal 28D ayat (1)' in learn and 'tidak otomatis menunjukkan pelanggaran' in learn

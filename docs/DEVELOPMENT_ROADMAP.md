@@ -117,7 +117,9 @@ jika ada penyimpangan.
   (`templates/front-page.html` + 10 pattern). Konten demo fiktif ber-label
   "Contoh" — setelah CPT `kasus` & konten nyata tersedia (Fase 2), pattern
   demo diganti query dinamis per konten.
-- ☐ Template arsip + single `kasus` (struktur 5 bagian, sidebar, komentar).
+- 🔄 Template single `kasus` dengan header metadata, featured image, kolom baca,
+  dan sidebar status/alur baca sudah ditambahkan. Arsip `kasus`, dukungan komentar,
+  dan pemeriksaan struktur isi 5 bagian masih perlu diselesaikan.
   Catatan: widget polling di Beranda hanya slot kosong — diisi Fase 6 (lihat
   `SITE_BLUEPRINT.md` § Beranda); penomoran bagian kasus mengikuti
   `CONTENT_MODEL.md` §1 (ringkasan = excerpt + 5 bagian konten).
@@ -126,9 +128,15 @@ jika ada penyimpangan.
   mulai bagian ini).
 - ☐ Beranda: ganti pattern demo → query dinamis (kasus unggulan/terbaru,
   artikel, agenda terdekat).
-- ☐ Filter & pencarian arsip kasus.
-- ☐ Navigasi utama: link "Bedah Kasus" saat ini `#` → diarahkan ke arsip kasus
-  setelah CPT aktif; uji visual manual 375/768/1280px.
+- 🔄 Halaman Bedah Kasus V2: daftar CPT `kasus` dinamis, sorotan kasus terbaru,
+  filter `bidang_hukum`/`status_kasus`, pencarian REST tanpa reload, fallback GET,
+  dan pagination sudah diimplementasikan; menunggu uji live XAMPP.
+- ☐ Filter tahun perkara ditunda sampai metadata `eh_tahun` tersedia secara
+  konsisten dan dapat di-query; tanggal publikasi tidak menggantikannya.
+- ☐ Template arsip `kasus` khusus dan dukungan komentar masih perlu diselesaikan.
+- ✅ Navigasi "Bedah Kasus" mengarah ke halaman penjelajah dinamis; tautan bidang
+  dari Beranda/footer memakai parameter filter `bidang_hukum`. Uji visual manual
+  375/768/1280px tetap menunggu pemeriksaan XAMPP.
 
 **Checklist selesai:** alur Beranda → Bedah Kasus → detail kasus berfungsi;
 uji manual tanpa warning; responsif lulus.

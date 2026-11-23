@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/inc/bedah-kasus.php';
+
 /**
  * Menyiapkan dukungan tema block dan gaya editor.
  *
@@ -38,6 +40,68 @@ function eh_enqueue_styles() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'eh_enqueue_styles' );
+
+/**
+ * Memuat aset penjelajah kasus hanya pada halaman Bedah Kasus.
+ *
+ * @return void
+ */
+function eh_enqueue_case_explorer_assets() {
+	$is_explorer_page = is_page( 'bedah-kasus' ) || is_page_template( 'page-bedah-kasus' );
+	$is_single_case   = is_singular( 'kasus' );
+
+	if ( is_admin() || ( ! $is_explorer_page && ! $is_single_case ) ) {
+		return;
+	}
+
+	$style_path = get_template_directory() . '/assets/css/eh-bedah-kasus.css';
+	$style_ver  = file_exists( $style_path ) ? filemtime( $style_path ) : '1.0.0';
+
+	wp_enqueue_style(
+		'eh-case-explorer',
+		get_template_directory_uri() . '/assets/css/eh-bedah-kasus.css',
+		array( 'eh-theme' ),
+		$style_ver
+	);
+
+	// Single-case pages need the reading-layout stylesheet, not the explorer script.
+	if ( ! $is_explorer_page ) {
+		return;
+	}
+
+	$script_path = get_template_directory() . '/assets/js/eh-bedah-kasus.js';
+	$script_ver  = file_exists( $script_path ) ? filemtime( $script_path ) : '1.0.0';
+
+	wp_enqueue_script(
+		'eh-case-explorer',
+		get_template_directory_uri() . '/assets/js/eh-bedah-kasus.js',
+		array(),
+		$script_ver,
+		array(
+			'strategy'  => 'defer',
+			'in_footer' => true,
+		)
+	);
+
+	wp_localize_script(
+		'eh-case-explorer',
+		'ehCaseExplorer',
+		array(
+			'casesEndpoint' => esc_url_raw( rest_url( 'wp/v2/kasus' ) ),
+			'perPage'       => 10,
+			'searchDelay'   => 320,
+			'strings'       => array(
+				'loading'   => __( 'Memuat kasus…', 'edukasi-hukum' ),
+				'results'   => __( '%1$s dari %2$s kasus', 'edukasi-hukum' ),
+				'noResults' => __( 'Belum ada kasus yang sesuai. Coba ubah filter atau kata kunci.', 'edukasi-hukum' ),
+				'error'     => __( 'Filter interaktif tidak dapat dimuat. Gunakan tombol Cari untuk mencoba melalui pemuatan halaman biasa.', 'edukasi-hukum' ),
+				'read'      => __( 'Baca analisis', 'edukasi-hukum' ),
+				'latest'    => __( 'Sorotan terbaru', 'edukasi-hukum' ),
+			),
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'eh_enqueue_case_explorer_assets' );
 
 /**
  * Mendaftarkan kategori pola khusus tema.
@@ -144,7 +208,7 @@ function eh_question_form_shortcode() {
 add_shortcode( 'eh_question_form', 'eh_question_form_shortcode' );
 
 /**
- * Render only our standalone shortcode block when a block template calls a
+ * Render supported standalone shortcode blocks when a block template calls a
  * pattern via do_blocks(), where WordPress does not apply the_content filters.
  * Other shortcode blocks are left to WordPress and its normal content pipeline.
  *
@@ -158,6 +222,9 @@ function eh_render_question_shortcode_block( $block_content, $block ) {
 	}
 	if ( isset( $block['innerHTML'] ) && '[eh_case_form]' === trim( $block['innerHTML'] ) ) {
 		return eh_case_form_shortcode();
+	}
+	if ( isset( $block['innerHTML'] ) && '[eh_case_explorer]' === trim( $block['innerHTML'] ) ) {
+		return eh_case_explorer_shortcode();
 	}
 	return $block_content;
 }
