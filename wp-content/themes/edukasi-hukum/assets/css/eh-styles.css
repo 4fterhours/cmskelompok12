@@ -2572,6 +2572,26 @@ body.admin-bar header.wp-block-template-part {
 	color: var(--eh-ink-muted);
 }
 
+/* Detail Media Edukasi: tanpa gambar unggulan, materi utama langsung mengikuti metadata. */
+.eh-single--media .eh-entry-meta + .eh-media-embed,
+.eh-single--media .eh-entry-meta + .eh-media-player,
+.eh-single--media .eh-entry-meta + .eh-media-download,
+.eh-single--media .eh-entry-meta + .eh-media-notice {
+	margin-top: 24px;
+}
+
+.eh-single--media .eh-entry-header > :last-child {
+	margin-bottom: 0;
+}
+
+.eh-single--media .eh-reading:empty {
+	display: none;
+}
+
+.eh-single--media .eh-entry-header:has(+ .eh-reading:empty) {
+	margin-bottom: 0;
+}
+
 .eh-entry-meta-list {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

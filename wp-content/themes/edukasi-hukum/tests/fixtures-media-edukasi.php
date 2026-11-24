@@ -30,6 +30,11 @@ if ( ! defined( 'WPINC' ) ) {
  */
 function eh_test_media_fixtures() {
 	return array(
+		array( 'fx-video-direct-nothumb', 'FX Video MP4 Tanpa Thumbnail', 'video', 'https://cdn.example.test/video-nothumb.mp4', false, 'publish' ),
+		array( 'fx-pdf-nothumb', 'FX PDF Tanpa Thumbnail', 'pdf', 'https://cdn.example.test/ringkasan-nothumb.pdf', false, 'publish' ),
+		array( 'fx-infografis-nothumb', 'FX Infografis Tanpa Thumbnail', 'infografis', 'https://cdn.example.test/infografis-nothumb.png', false, 'publish' ),
+		array( 'fx-artikel-nothumb', 'FX Artikel Tanpa Thumbnail', 'artikel', '', false, 'publish' ),
+		array( 'fx-podcast-nothumb', 'FX Podcast Tanpa Thumbnail', 'podcast', 'https://open.spotify.com/episode/6rq6FgQbHpFqYlhD2yqQkJ', false, 'publish' ),
 		array( 'fx-video-youtube', 'FX Video YouTube', 'video', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', true, 'publish' ),
 		array( 'fx-video-direct', 'FX Video Direct MP4', 'video', 'https://cdn.example.test/video.mp4', true, 'publish' ),
 		array( 'fx-video-other', 'FX Video Halaman Lain', 'video', 'https://www.facebook.com/watch/?v=123', true, 'publish' ),

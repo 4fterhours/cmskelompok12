@@ -1222,6 +1222,27 @@ function eh_single_featured_image_shortcode() {
 	}
 	return '<figure class="eh-entry-featured-image">' . $image . '</figure>';
 }
+
+/**
+ * Render the featured image for a single media-edukasi post, or nothing when absent.
+ *
+ * Keeps the shared [eh_single_featured_image] shortcode intact for cases,
+ * agendas, and standard posts while omitting the large placeholder on single
+ * media pages so the player, document CTA, or article text leads.
+ *
+ * @return string
+ */
+function eh_media_featured_image_shortcode() {
+	$post_id = get_the_ID();
+	if ( ! $post_id || ! has_post_thumbnail( $post_id ) ) {
+		return '';
+	}
+	$image = get_the_post_thumbnail( $post_id, 'large', array( 'loading' => 'eager', 'alt' => eh_image_alt( $post_id ) ) );
+	if ( '' === trim( (string) $image ) ) {
+		return '';
+	}
+	return eh_single_featured_image_shortcode();
+}
 /**
  * Render related published cases for a single case.
  *
@@ -1507,6 +1528,7 @@ function eh_register_dynamic_shortcodes() {
 	add_shortcode( 'eh_bidang_hukum_links', 'eh_bidang_hukum_links_shortcode' );
 	add_shortcode( 'eh_kasus_meta', 'eh_kasus_meta_shortcode' );
 	add_shortcode( 'eh_single_featured_image', 'eh_single_featured_image_shortcode' );
+	add_shortcode( 'eh_media_featured_image', 'eh_media_featured_image_shortcode' );
 	add_shortcode( 'eh_kasus_terkait', 'eh_kasus_terkait_shortcode' );
 	add_shortcode( 'eh_media_source', 'eh_media_source_shortcode' );
 	add_shortcode( 'eh_media_archive', 'eh_media_archive_shortcode' );

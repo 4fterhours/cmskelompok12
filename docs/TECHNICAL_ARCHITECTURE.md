@@ -187,7 +187,7 @@ sudah ada, tanpa CPT/taxonomy baru. Implementasi terpusat di
 | `[eh_platform_stats]` | `wp_count_posts()`/`wp_count_terms()` | statistik Beranda |
 | `[eh_bidang_hukum_links]` | taxonomy `bidang_hukum` | chips Beranda, daftar footer |
 | `[eh_kasus_meta]`, `[eh_single_featured_image]`, `[eh_kasus_terkait]` | meta + CPT `kasus` | `single-kasus.html` |
-| `[eh_media_source]`, `[eh_media_attachments]` | meta + attachment | `single-media-edukasi.html` |
+| `[eh_media_featured_image]`, `[eh_media_source]`, `[eh_media_attachments]` | gambar unggulan opsional + meta + attachment | `single-media-edukasi.html` |
 | `[eh_agenda_meta]` | meta agenda | `single-agenda.html` |
 | `[eh_case_card_media]` | featured image CPT `kasus` | kartu di Query Loop |
 
@@ -207,7 +207,10 @@ Aturan yang dijaga:
   memanggil `do_shortcode()` hanya untuk shortcode yang terdaftar di
   `$shortcode_tags`. Tanpa ini, `[eh_*]` tampil mentah di halaman publik.
 - Featured image memakai Media Library; bila kosong, kartu menampilkan
-  placeholder berlabel "Belum ada gambar" agar tidak menyamar sebagai foto.
+  placeholder berlabel agar tidak menyamar sebagai foto, sedangkan halaman
+  detail `media-edukasi` (`[eh_media_featured_image]`) tidak menampilkan
+  placeholder agar player/tombol/teks menjadi fokus utama. `[eh_single_featured_image]`
+  tetap dipakai oleh `kasus`, `agenda`, dan `post`.
 - Plugin `edukasi-hukum-core` v0.2.0 menyemai istilah bawaan ke taxonomy yang
   sudah ada lewat `includes/default-terms.php` (guard option
   `eh_core_terms_version`), dipanggil saat aktivasi. Tidak membuat CPT/taxonomy.

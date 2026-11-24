@@ -93,8 +93,9 @@ dari REST, sehingga skema `javascript:`/`data:`/`ftp:` tidak pernah tersimpan.
   `open.spotify.com`, `w.soundcloud.com`) dengan skema https.
 - Kartu katalog menampilkan CTA **Buka Materi** bila Link Materi tersedia.
 - Gambar unggulan memakai Media Library/attachment; jika tidak ada, kartu
-  menampilkan placeholder berlabel "Belum ada gambar" (tidak menyamar sebagai
-  foto kasus).
+  katalog menampilkan placeholder berlabel (tidak menyamar sebagai foto kasus),
+  sedangkan halaman detail `media-edukasi` (`[eh_media_featured_image]`) tidak
+  menampilkan placeholder agar materi utama langsung menjadi fokus.
 
 ### 3.2 Istilah taxonomy bawaan
 

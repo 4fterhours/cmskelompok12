@@ -284,6 +284,19 @@ reset_ctx( 'infografis', '', false );
 $out = eh_single_featured_image_shortcode();
 print_check( false !== strpos( $out, 'eh-media-card--infografis' ) && false === strpos( $out, '<img' ), 'no thumbnail renders the labelled fallback' );
 
+/** Single media-edukasi featured image: keep real images, omit placeholder when absent. */
+foreach ( array( 'video', 'pdf', 'podcast', 'infografis', 'artikel', 'foto' ) as $slug ) {
+	reset_ctx( $slug, 'https://example.test/materi', false );
+	$out = eh_media_featured_image_shortcode();
+	print_check( '' === $out && false === strpos( $out, 'Belum ada gambar' ) && false === strpos( $out, 'eh-media-card' ), 'single media without thumbnail renders no placeholder: ' . $slug );
+}
+reset_ctx( 'infografis', 'https://example.test/full-infografis.png', true );
+$out = eh_media_featured_image_shortcode();
+print_check( false !== strpos( $out, 'href="https://example.test/full-infografis.png"' ) && false !== strpos( $out, '<img' ), 'single media infografis keeps clickable featured image when present' );
+reset_ctx( 'video', 'https://example.test/materi.mp4', true );
+$out = eh_media_featured_image_shortcode();
+print_check( false !== strpos( $out, 'eh-entry-featured-image' ) && false !== strpos( $out, '<img' ), 'single media keeps uploaded featured image when present' );
+
 /** Card: CTA only when a material link exists, safe link attributes, no download wording. */
 reset_ctx( 'pdf', 'https://example.test/materi.pdf', true );
 $GLOBALS['ctx']['post'] = new WP_Post( 7, 'media-edukasi', 'Ringkasan', 'Ringkasan' );

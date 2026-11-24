@@ -74,14 +74,19 @@ parser.add_argument("--video-direct-slug", default="fx-video-direct")
 parser.add_argument("--video-other-slug", default="fx-video-other")
 parser.add_argument("--video-nolink-slug", default="fx-video-nolink")
 parser.add_argument("--nothumb-slug", default="fx-nothumb")
+parser.add_argument("--video-direct-nothumb-slug", default="fx-video-direct-nothumb")
 parser.add_argument("--pdf-slug", default="fx-pdf")
+parser.add_argument("--pdf-nothumb-slug", default="fx-pdf-nothumb")
 parser.add_argument("--infografis-slug", default="fx-infografis")
 parser.add_argument("--infografis-nolink-slug", default="fx-infografis-nolink")
+parser.add_argument("--infografis-nothumb-slug", default="fx-infografis-nothumb")
 parser.add_argument("--artikel-slug", default="fx-artikel")
 parser.add_argument("--artikel-link-slug", default="fx-artikel-link")
+parser.add_argument("--artikel-nothumb-slug", default="fx-artikel-nothumb")
 parser.add_argument("--podcast-spotify-slug", default="fx-podcast-spotify")
 parser.add_argument("--podcast-direct-slug", default="fx-podcast-direct")
 parser.add_argument("--podcast-other-slug", default="fx-podcast-other")
+parser.add_argument("--podcast-nothumb-slug", default="fx-podcast-nothumb")
 parser.add_argument("--draft-slug", default="fx-draft-video")
 args = parser.parse_args()
 
@@ -128,11 +133,13 @@ if not args.skip_fixtures:
     check(iframes(yt) == ["https://www.youtube.com/embed/dQw4w9WgXcQ"], "YouTube renders the whitelisted embed only")
     check(players(yt) == (0, 0, 0), "YouTube page has no native player")
     check("Tonton di YouTube" in yt, "YouTube page offers the provider link")
+    check("eh-entry-featured-image" in yt and "<img" in yt, "YouTube with thumbnail keeps featured image")
 
     direct = single(args.video_direct_slug)
     check(players(direct)[0] == 1 and not iframes(direct), "direct mp4 renders one native video player")
     check(players(direct)[2] >= 1, "native video player has an https source")
     check("Buka sumber video" in direct, "direct video offers the source link")
+    check("eh-entry-featured-image" in direct and "<img" in direct, "direct mp4 with thumbnail keeps featured image")
 
     other = single(args.video_other_slug)
     check(players(other) == (0, 0, 0) and not iframes(other), "unsupported video URL renders no player at all")
@@ -143,12 +150,22 @@ if not args.skip_fixtures:
     check("belum memiliki tautan sumber" in nolink, "video without a link explains the missing material")
 
     nothumb = single(args.nothumb_slug)
-    check("Belum ada gambar" in nothumb, "missing featured image renders the labelled fallback")
+    check("Belum ada gambar" not in nothumb and "eh-media-card-label" not in nothumb, "missing featured image renders no placeholder on single media")
+    check("eh-entry-featured-image" not in nothumb, "missing featured image renders no image figure on single media")
     check(iframes(nothumb) == ["https://www.youtube.com/embed/dQw4w9WgXcQ"], "video without thumbnail still embeds")
+
+    direct_nothumb = single(args.video_direct_nothumb_slug)
+    check("Belum ada gambar" not in direct_nothumb and "eh-media-card-label" not in direct_nothumb, "direct mp4 without thumbnail renders no placeholder")
+    check(players(direct_nothumb)[0] == 1 and players(direct_nothumb)[2] >= 1, "direct mp4 without thumbnail renders native video player")
 
     pdf = single(args.pdf_slug)
     check("Buka Materi" in pdf and "Unduh" not in pdf, "PDF renders Buka Materi without download wording")
     check(not iframes(pdf) and players(pdf) == (0, 0, 0), "PDF has no viewer or player")
+    check("eh-entry-featured-image" in pdf and "<img" in pdf, "PDF with thumbnail keeps featured image")
+
+    pdf_nothumb = single(args.pdf_nothumb_slug)
+    check("Belum ada gambar" not in pdf_nothumb and "eh-media-card-label" not in pdf_nothumb, "PDF without thumbnail renders no placeholder")
+    check("Buka Materi" in pdf_nothumb, "PDF without thumbnail keeps Buka Materi CTA")
 
     info = single(args.infografis_slug)
     check(re.search(r'<a class="eh-entry-featured-image__link" href="https://cdn\.example\.test/infografis-full\.png"', info), "infografis image links to Link Materi")
@@ -158,11 +175,20 @@ if not args.skip_fixtures:
     check(re.search(r'<a class="eh-entry-featured-image__link" href="[^"]+/wp-content/uploads/[^"]+"', info_nolink), "infografis without Link Materi links to the full-size attachment")
     check(not re.search(r'href="https://cdn\.example\.test', info_nolink), "infografis without Link Materi has no external material link")
 
+    info_nothumb = single(args.infografis_nothumb_slug)
+    check("Belum ada gambar" not in info_nothumb and "eh-media-card-label" not in info_nothumb, "infografis without thumbnail renders no placeholder")
+    check("Lihat Infografis" in info_nothumb, "infografis without thumbnail offers Link Materi CTA")
+
     artikel = single(args.artikel_slug)
     check("FX_ARTIKEL_CONTENT" in artikel, "article content is rendered on the page")
     check("belum memiliki" not in artikel and "eh-media-notice" not in artikel, "article without link shows no empty-source notice")
     check('<p class="eh-badge">' not in artikel or re.search(r'rel="tag"[^>]*>Artikel<', artikel), "article carries the Artikel badge")
     check(players(artikel) == (0, 0, 0) and not iframes(artikel), "article renders no player")
+    check("eh-entry-featured-image" in artikel and "<img" in artikel, "article with thumbnail keeps featured image")
+
+    artikel_nothumb = single(args.artikel_nothumb_slug)
+    check("Belum ada gambar" not in artikel_nothumb and "eh-media-card-label" not in artikel_nothumb, "article without thumbnail renders no placeholder")
+    check("FX_ARTIKEL_CONTENT" in artikel_nothumb, "article without thumbnail renders article content directly")
 
     artikel_link = single(args.artikel_link_slug)
     check("Baca sumber asli" in artikel_link, "article with Link Materi offers the original source")
@@ -170,6 +196,11 @@ if not args.skip_fixtures:
     spotify = single(args.podcast_spotify_slug)
     check(iframes(spotify) == ["https://open.spotify.com/embed/episode/6rq6FgQbHpFqYlhD2yqQkJ"], "Spotify renders the whitelisted embed only")
     check(players(spotify) == (0, 0, 0), "Spotify page has no native audio player")
+    check("eh-entry-featured-image" in spotify and "<img" in spotify, "podcast with thumbnail keeps featured image")
+
+    podcast_nothumb = single(args.podcast_nothumb_slug)
+    check("Belum ada gambar" not in podcast_nothumb and "eh-media-card-label" not in podcast_nothumb, "podcast without thumbnail renders no placeholder")
+    check(iframes(podcast_nothumb) == ["https://open.spotify.com/embed/episode/6rq6FgQbHpFqYlhD2yqQkJ"], "podcast without thumbnail still embeds")
 
     podcast_direct = single(args.podcast_direct_slug)
     check(players(podcast_direct)[1] == 1 and not iframes(podcast_direct), "direct mp3 renders one native audio player")
@@ -178,6 +209,9 @@ if not args.skip_fixtures:
     podcast_other = single(args.podcast_other_slug)
     check(players(podcast_other) == (0, 0, 0) and not iframes(podcast_other), "unsupported podcast URL renders no player")
     check("Dengarkan" in podcast_other, "unsupported podcast URL renders the Dengarkan button")
+
+    # Catalog cards without thumbnail still keep their labelled card fallback.
+    check("Belum ada thumbnail" in catalog, "catalog retains labelled fallback for cards without thumbnail")
 
     # --- Published-only -----------------------------------------------------
     status, _ = get(single_base + args.draft_slug + "/")
