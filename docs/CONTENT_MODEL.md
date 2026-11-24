@@ -44,13 +44,22 @@ panjang ber-anchor, (b) CPT kecil `istilah` — **TBD** saat implementasi.
 | Field | Tipe | Meta key | Wajib |
 |---|---|---|---|
 | Judul media | post title | — | ✔ |
-| Deskripsi | editor | post content | ✔ |
-| Jenis media | taxonomy `jenis_media`: `video` / `infografis` / `podcast` / `pdf` / `foto` | — | ✔ |
-| Sumber video URL | URL | `eh_video_url` | jika video |
-| Durasi | text | `eh_durasi` | jika video |
+| Jenis media | taxonomy `jenis_media`: `video` / `pdf` / `infografis` / `artikel` / `podcast`; term lama `foto` dipertahankan untuk konten lama | — | ✔ |
+| Link Materi | URL absolut http/https — **satu field utama**, meta box "Link Materi" di editor | `eh_link_materi` | ✔ Video, PDF, Podcast; opsional Infografis & Artikel |
+| Gambar unggulan | featured image bawaan WordPress | — | ✔ Infografis; disarankan semua kartu |
+| Deskripsi / isi | editor blok (post content) | — | ✔ Artikel (dibaca di halaman detail); ringkasan untuk jenis lain |
+| Sumber lama (fallback, hanya konten lama) | URL | `eh_video_url`, `eh_pdf_url`, `eh_file_url`, `eh_audio_url` | tidak diisi lagi; tetap dibaca bila `eh_link_materi` kosong |
+| Durasi | text | `eh_durasi` | opsional |
 | Koleksi/playlist | meta `eh_koleksi` (text/slug) | opsional |
 | Media terkait kasus | meta `eh_kasus_terkait` (post ID) | opsional |
-| Thumbnail | featured image | — | ✔ |
+
+Website **bukan** tempat penyimpanan file: tidak ada sistem upload/download.
+Admin mengisi judul, jenis media, gambar unggulan, dan Link Materi (tautan
+sumber); pengunjung membuka materi melalui tautan tersebut dari halaman detail.
+`eh_link_materi` teregistrasi via `register_post_meta` (`type string`,
+`show_in_rest`, `sanitize_callback` `eh_core_sanitize_link_materi`): nilai yang
+bukan URL http/https absolut ditolak (dikosongkan) baik dari form editor maupun
+dari REST, sehingga skema `javascript:`/`data:`/`ftp:` tidak pernah tersimpan.
 
 ### 3.1 Aturan tampil (front-end)
 
@@ -75,7 +84,7 @@ Plugin `edukasi-hukum-core` menyemai istilah bawaan saat aktivasi melalui
 `includes/default-terms.php` (guard option `eh_core_terms_version`). Istilah
 yang disemai hanya **mengisi taxonomy yang sudah ada**:
 
-- `jenis_media`: Video, Infografis, Podcast, PDF, Foto
+- `jenis_media`: Video, Infografis, Podcast, PDF, Foto, Artikel (Foto dipertahankan untuk konten lama)
 - `bidang_hukum`, `status_kasus`, `topik`: istilah awal sesuai blueprint
 
 Menyemai istilah tidak membuat CPT/taxonomy baru. Konten lama yang belum

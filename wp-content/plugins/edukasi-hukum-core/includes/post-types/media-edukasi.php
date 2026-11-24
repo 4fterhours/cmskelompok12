@@ -40,7 +40,7 @@ function eh_core_register_media_edukasi() {
 				'item_published'     => __( 'Media diterbitkan.', 'edukasi-hukum-core' ),
 				'item_updated'       => __( 'Media diperbarui.', 'edukasi-hukum-core' ),
 			),
-			'description'   => __( 'Galeri video, foto, dan infografis edukasi hukum.', 'edukasi-hukum-core' ),
+			'description'   => __( 'Perpustakaan digital hukum berbasis katalog: video, PDF, infografis, artikel, dan podcast dengan tautan materi.', 'edukasi-hukum-core' ),
 			'public'        => true,
 			'has_archive'   => true,
 			'show_in_rest'  => true,
