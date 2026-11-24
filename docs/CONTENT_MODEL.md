@@ -72,8 +72,26 @@ dari REST, sehingga skema `javascript:`/`data:`/`ftp:` tidak pernah tersimpan.
   sedang melihat hasil terfilter.
 - Kategori dengan 0 item tetap tampil di daftar filter (dengan angka 0) dan
   menampilkan empty state "Belum ada media pada kategori X".
-- Sumber media di halaman detail mengikuti prioritas: meta `eh_video_url` →
-  attachment anak dengan MIME video/audio → tautan PDF di konten → unduhan.
+- Tautan materi di halaman detail mengikuti prioritas: `eh_link_materi` → meta
+  lama per jenis (`eh_video_url`, `eh_pdf_url`, `eh_audio_url`, `eh_file_url`) →
+  attachment anak dengan MIME cocok → tautan PDF di konten. Hanya URL absolut
+  http/https yang dipakai; skema lain diabaikan.
+- Render per jenis — tidak pernah menampilkan player kosong:
+  - **Video**: YouTube/Vimeo (host di-whitelist, URL embed dibangun ulang dari
+    ID) → iframe https `loading="lazy"`; file `.mp4`/`.webm`/… https langsung →
+    pemutar video bawaan; URL lain → tombol **Tonton Video**.
+  - **PDF**: tombol **Buka Materi** (tab baru); tanpa viewer/unduhan khusus.
+  - **Infografis**: gambar unggulan dapat diklik menuju Link Materi atau file
+    ukuran penuh; tanpa gambar unggulan → tombol **Lihat Infografis** bila ada
+    Link Materi.
+  - **Artikel**: isi dibaca dari editor; Link Materi opsional → "Baca sumber
+    asli"; tanpa notice sumber kosong.
+  - **Podcast**: Spotify/SoundCloud (whitelist) → iframe; file audio https
+    langsung → pemutar audio bawaan; URL lain → tombol **Dengarkan**.
+- Semua tautan eksternal memakai `target="_blank" rel="noopener noreferrer"`.
+  Iframe hanya dari host whitelist (`www.youtube.com`, `player.vimeo.com`,
+  `open.spotify.com`, `w.soundcloud.com`) dengan skema https.
+- Kartu katalog menampilkan CTA **Buka Materi** bila Link Materi tersedia.
 - Gambar unggulan memakai Media Library/attachment; jika tidak ada, kartu
   menampilkan placeholder berlabel "Belum ada gambar" (tidak menyamar sebagai
   foto kasus).

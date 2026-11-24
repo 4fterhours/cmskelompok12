@@ -193,6 +193,9 @@ function eh_media_type( $post_id ) {
 			if ( false !== strpos( $slug, 'pdf' ) || false !== strpos( $name, 'pdf' ) ) {
 				return 'pdf';
 			}
+			if ( false !== strpos( $slug, 'artikel' ) || false !== strpos( $name, 'artikel' ) ) {
+				return 'artikel';
+			}
 			if ( false !== strpos( $slug, 'foto' ) || false !== strpos( $slug, 'photo' ) || false !== strpos( $slug, 'image' )
 				|| false !== strpos( $name, 'foto' ) || false !== strpos( $name, 'photo' ) || false !== strpos( $name, 'image' ) ) {
 				return 'foto';
@@ -205,7 +208,7 @@ function eh_media_type( $post_id ) {
 	$meta = get_post_meta( $post_id, 'eh_jenis_media', true );
 	if ( is_string( $meta ) && '' !== $meta ) {
 		$slug = sanitize_title( $meta );
-		foreach ( array( 'video', 'infografis', 'podcast', 'pdf', 'foto' ) as $type ) {
+		foreach ( array( 'video', 'infografis', 'podcast', 'pdf', 'artikel', 'foto' ) as $type ) {
 			if ( false !== strpos( $slug, $type ) ) {
 				return $type;
 			}
@@ -226,34 +229,45 @@ function eh_media_type_label( $type ) {
 		'infografis'  => __( 'Infografis', 'edukasi-hukum' ),
 		'podcast'     => __( 'Podcast', 'edukasi-hukum' ),
 		'pdf'         => __( 'PDF', 'edukasi-hukum' ),
+		'artikel'     => __( 'Artikel', 'edukasi-hukum' ),
 		'foto'        => __( 'Foto', 'edukasi-hukum' ),
 	);
 	return isset( $labels[ $type ] ) ? $labels[ $type ] : __( 'Media', 'edukasi-hukum' );
 }
 
 /**
- * Resolve the actual file or source URL attached to a media post.
+ * Resolve the material URL for a media post (absolute http/https only).
  *
- * Priority: documented meta key, then a child attachment with a matching MIME
- * type, then the first file link inside the post content.
+ * Priority: Link Materi (`eh_link_materi`), then legacy per-type meta keys for
+ * older content, then a child attachment with a matching MIME type, then the
+ * first PDF link inside the post content.
  *
  * @param int    $post_id Post ID.
  * @param string $type    Media type.
- * @return string Empty when no source exists.
+ * @return string Empty when no usable source exists.
  */
 function eh_media_source_url( $post_id, $type ) {
+	$link = get_post_meta( $post_id, 'eh_link_materi', true );
+	$link = eh_media_safe_url( is_string( $link ) ? $link : '' );
+	if ( '' !== $link ) {
+		return $link;
+	}
+
+	// Legacy keys remain readable for content created before Link Materi existed.
 	$meta_keys = array(
 		'video'      => array( 'eh_video_url' ),
 		'podcast'    => array( 'eh_audio_url', 'eh_video_url' ),
-		'pdf'        => array( 'eh_file_url', 'eh_pdf_url' ),
+		'pdf'        => array( 'eh_pdf_url', 'eh_file_url' ),
+		'artikel'    => array( 'eh_file_url' ),
 		'infografis' => array( 'eh_file_url' ),
 		'foto'       => array( 'eh_file_url' ),
 	);
 	$keys = isset( $meta_keys[ $type ] ) ? $meta_keys[ $type ] : array( 'eh_file_url' );
 	foreach ( $keys as $key ) {
 		$value = get_post_meta( $post_id, $key, true );
-		if ( is_string( $value ) && '' !== trim( $value ) ) {
-			return esc_url_raw( trim( $value ) );
+		$value = eh_media_safe_url( is_string( $value ) ? $value : '' );
+		if ( '' !== $value ) {
+			return $value;
 		}
 	}
 
@@ -278,20 +292,204 @@ function eh_media_source_url( $post_id, $type ) {
 			$ok = 0 === strpos( $mime, 'image/' );
 		}
 		if ( $ok ) {
-			$url = wp_get_attachment_url( $attachment->ID );
-			return $url ? esc_url_raw( $url ) : '';
+			$url = eh_media_safe_url( (string) wp_get_attachment_url( $attachment->ID ) );
+			if ( '' !== $url ) {
+				return $url;
+			}
 		}
 	}
 
 	$post = get_post( $post_id );
 	if ( $post && 'pdf' === $type ) {
 		if ( preg_match( '/href=["\']([^"\']+\.pdf)(\?[^"\']*)?["\']/i', (string) $post->post_content, $matches ) ) {
-			return esc_url_raw( $matches[1] . ( isset( $matches[2] ) ? $matches[2] : '' ) );
+			return eh_media_safe_url( $matches[1] . ( isset( $matches[2] ) ? $matches[2] : '' ) );
 		}
 	}
 	return '';
 }
 
+/**
+ * Check that a value is an absolute http(s) URL with a host.
+ *
+ * @param mixed $url Candidate URL.
+ * @return bool
+ */
+function eh_media_is_http_url( $url ) {
+	if ( ! is_string( $url ) || '' === trim( $url ) ) {
+		return false;
+	}
+	$parts = wp_parse_url( trim( $url ) );
+	if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+		return false;
+	}
+	return in_array( strtolower( (string) $parts['scheme'] ), array( 'http', 'https' ), true );
+}
+
+/**
+ * Return a material URL only when it is an absolute http(s) URL.
+ *
+ * Blocks javascript:, data:, ftp: and relative URLs from ever reaching a
+ * player, iframe or link, regardless of where the value came from.
+ *
+ * @param mixed $url Candidate URL.
+ * @return string Empty when unsafe.
+ */
+function eh_media_safe_url( $url ) {
+	if ( ! eh_media_is_http_url( $url ) ) {
+		return '';
+	}
+	$safe = esc_url_raw( trim( $url ), array( 'http', 'https' ) );
+	return eh_media_is_http_url( $safe ) ? $safe : '';
+}
+
+/**
+ * Check whether a URL points at a direct media file with a known extension.
+ *
+ * @param string $url        URL.
+ * @param array  $extensions Lower-case extensions without dots.
+ * @return bool
+ */
+function eh_media_is_direct_file( $url, $extensions ) {
+	if ( ! eh_media_is_http_url( $url ) ) {
+		return false;
+	}
+	$path = strtolower( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	$ext  = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+	return in_array( $ext, array_map( 'strtolower', (array) $extensions ), true );
+}
+
+/**
+ * Recognise embeddable video providers (YouTube, Vimeo) from a material URL.
+ *
+ * The embed URL is rebuilt from the parsed host and ID, never from the raw
+ * input, so only these two providers can ever end up inside an iframe.
+ *
+ * @param string $url URL.
+ * @return array|null Provider, id, embed_url, label, watch_url — or null.
+ */
+function eh_media_video_provider( $url ) {
+	if ( ! eh_media_is_http_url( $url ) ) {
+		return null;
+	}
+	$host  = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	$path  = (string) wp_parse_url( $url, PHP_URL_PATH );
+	$query = array();
+	parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+
+	if ( preg_match( '/(^|\.)youtube(-nocookie)?\.com$/', $host ) || 'youtu.be' === $host ) {
+		$id = '';
+		if ( 'youtu.be' === $host ) {
+			$id = trim( $path, '/' );
+		} elseif ( preg_match( '#^/(?:embed|shorts|live|v|e)/([A-Za-z0-9_-]{11})#', $path, $m ) ) {
+			$id = $m[1];
+		} elseif ( isset( $query['v'] ) && is_string( $query['v'] ) ) {
+			$id = $query['v'];
+		}
+		if ( preg_match( '/^[A-Za-z0-9_-]{11}$/', $id ) ) {
+			return array(
+				'provider'  => 'youtube',
+				'id'        => $id,
+				'embed_url' => 'https://www.youtube.com/embed/' . $id,
+				'label'     => 'YouTube',
+				'watch_url' => 'https://www.youtube.com/watch?v=' . $id,
+			);
+		}
+	}
+
+	if ( preg_match( '/(^|\.)vimeo\.com$/', $host ) && preg_match( '#^/(?:video/)?(\d+)#', $path, $m ) ) {
+		return array(
+			'provider'  => 'vimeo',
+			'id'        => $m[1],
+			'embed_url' => 'https://player.vimeo.com/video/' . $m[1],
+			'label'     => 'Vimeo',
+			'watch_url' => 'https://vimeo.com/' . $m[1],
+		);
+	}
+	return null;
+}
+
+/**
+ * Recognise embeddable audio providers (Spotify episodes/tracks, SoundCloud).
+ *
+ * @param string $url URL.
+ * @return array|null Provider, embed_url, label, watch_url — or null.
+ */
+function eh_media_audio_provider( $url ) {
+	if ( ! eh_media_is_http_url( $url ) ) {
+		return null;
+	}
+	$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+
+	if ( preg_match( '/(^|\.)spotify\.com$/', $host ) && preg_match( '#^/(episode|track)/([A-Za-z0-9]+)#', $path, $m ) ) {
+		$canonical = 'https://open.spotify.com/' . $m[1] . '/' . $m[2];
+		return array(
+			'provider'  => 'spotify',
+			'embed_url' => 'https://open.spotify.com/embed/' . $m[1] . '/' . $m[2],
+			'label'     => 'Spotify',
+			'watch_url' => $canonical,
+		);
+	}
+
+	if ( preg_match( '/(^|\.)soundcloud\.com$/', $host ) ) {
+		$segments = array_values( array_filter( explode( '/', trim( $path, '/' ) ) ) );
+		if ( count( $segments ) >= 2 && ! in_array( $segments[0], array( 'you', 'discover', 'search', 'upload', 'streams' ), true ) ) {
+			return array(
+				'provider'  => 'soundcloud',
+				'embed_url' => 'https://w.soundcloud.com/player/?url=' . rawurlencode( eh_media_safe_url( $url ) ) . '&visual=true',
+				'label'     => 'SoundCloud',
+				'watch_url' => eh_media_safe_url( $url ),
+			);
+		}
+	}
+	return null;
+}
+
+/**
+ * Render a lazy embed iframe for a whitelisted provider host (https only).
+ *
+ * @param string $src   HTTPS embed URL built by a provider parser.
+ * @param string $title Accessible title.
+ * @return string
+ */
+function eh_media_embed_iframe( $src, $title ) {
+	$src = eh_media_safe_url( $src );
+	if ( '' === $src || 'https' !== strtolower( (string) wp_parse_url( $src, PHP_URL_SCHEME ) ) ) {
+		return '';
+	}
+	// Defence in depth: only the whitelisted embed hosts may ever appear in an iframe.
+	$allowed_hosts = array( 'www.youtube.com', 'player.vimeo.com', 'open.spotify.com', 'w.soundcloud.com' );
+	if ( ! in_array( strtolower( (string) wp_parse_url( $src, PHP_URL_HOST ) ), $allowed_hosts, true ) ) {
+		return '';
+	}
+	return '<div class="eh-media-embed"><div class="eh-media-embed__frame"><iframe src="' . esc_url( $src, array( 'https' ) ) . '" title="' . esc_attr( $title ) . '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+}
+
+/**
+ * Render an external link that always opens safely in a new tab.
+ *
+ * @param string $url   Absolute http(s) URL.
+ * @param string $label Link text.
+ * @param string $class Extra classes.
+ * @return string Empty when the URL is not usable.
+ */
+function eh_media_external_link( $url, $label, $class = '' ) {
+	$url = eh_media_safe_url( $url );
+	if ( '' === $url ) {
+		return '';
+	}
+	return '<a class="' . esc_attr( trim( 'eh-media-cta ' . $class ) ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $label ) . '</a>';
+}
+
+/**
+ * Render a type-specific notice when a material has no usable link.
+ *
+ * @param string $message Message.
+ * @return string
+ */
+function eh_media_notice( $message ) {
+	return '<p class="eh-notice eh-media-notice">' . esc_html( $message ) . '</p>';
+}
 /**
  * Render a consistent fallback visual block.
  *
@@ -345,8 +543,7 @@ function eh_media_card( $post_id ) {
 	$source = eh_media_source_url( $post_id, $type );
 	$out   .= '<p class="eh-meta eh-media-source"><a href="' . esc_url( $permalink ) . '">' . esc_html__( 'Baca selengkapnya', 'edukasi-hukum' ) . ' →</a>';
 	if ( $source ) {
-		$source_label = 'pdf' === $type ? __( 'Unduh PDF', 'edukasi-hukum' ) : __( 'Buka sumber', 'edukasi-hukum' );
-		$out         .= ' <span aria-hidden="true">·</span> <a href="' . esc_url( $source ) . '" target="_blank" rel="noopener">' . esc_html( $source_label ) . '</a>';
+		$out .= ' <span aria-hidden="true">·</span> ' . eh_media_external_link( $source, __( 'Buka Materi', 'edukasi-hukum' ), 'eh-media-source__cta' );
 	}
 	$out .= '</p>';
 	$out .= '</article>';
@@ -1005,12 +1202,23 @@ function eh_kasus_meta_shortcode() {
  */
 function eh_single_featured_image_shortcode() {
 	$post_id = get_the_ID();
-	if ( has_post_thumbnail( $post_id ) ) {
-		return '<figure class="eh-entry-featured-image">' . get_the_post_thumbnail( $post_id, 'large', array( 'loading' => 'eager', 'alt' => eh_image_alt( $post_id ) ) ) . '</figure>';
+	$type    = eh_media_type( $post_id );
+	if ( ! has_post_thumbnail( $post_id ) ) {
+		return eh_media_fallback( 'infografis' === $type ? 'infografis' : 'document', __( 'Belum ada gambar', 'edukasi-hukum' ) );
 	}
-	return '<div class="eh-media-card eh-media-card--document eh-entry-featured-image"><span class="eh-media-card-label">' . esc_html__( 'Belum ada gambar', 'edukasi-hukum' ) . '</span></div>';
+	$image = get_the_post_thumbnail( $post_id, 'large', array( 'loading' => 'eager', 'alt' => eh_image_alt( $post_id ) ) );
+	if ( 'infografis' === $type ) {
+		$full = eh_media_source_url( $post_id, 'infografis' );
+		if ( '' === $full ) {
+			$full = (string) wp_get_attachment_image_url( get_post_thumbnail_id( $post_id ), 'full' );
+		}
+		$full = eh_media_safe_url( $full );
+		if ( '' !== $full ) {
+			return '<figure class="eh-entry-featured-image eh-entry-featured-image--infografis"><a class="eh-entry-featured-image__link" href="' . esc_url( $full ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr__( 'Lihat infografis dalam ukuran penuh', 'edukasi-hukum' ) . '">' . $image . '</a><figcaption class="eh-entry-featured-image__caption">' . esc_html__( 'Klik gambar untuk melihat ukuran penuh.', 'edukasi-hukum' ) . '</figcaption></figure>';
+		}
+	}
+	return '<figure class="eh-entry-featured-image">' . $image . '</figure>';
 }
-
 /**
  * Render related published cases for a single case.
  *
@@ -1064,25 +1272,64 @@ function eh_media_source_shortcode() {
 	$post_id = get_the_ID();
 	$type    = eh_media_type( $post_id );
 	$url     = eh_media_source_url( $post_id, $type );
-	if ( '' === $url ) {
-		return '<p class="eh-notice">' . esc_html__( 'Berkas atau sumber media belum dilampirkan pada entri ini.', 'edukasi-hukum' ) . '</p>';
-	}
-	if ( 'podcast' === $type ) {
-		return '<div class="eh-media-player">' . wp_audio_shortcode( array( 'src' => $url ) ) . '</div><p class="eh-media-download"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Unduh rekaman', 'edukasi-hukum' ) . '</a></p>';
-	}
-	if ( 'pdf' === $type ) {
-		return '<p class="eh-media-download"><a class="wp-element-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Unduh PDF', 'edukasi-hukum' ) . '</a></p>';
-	}
-	if ( 'video' === $type ) {
-		$host = wp_parse_url( $url, PHP_URL_HOST );
-		if ( $host && preg_match( '/(?:youtube\.com|youtu\.be|vimeo\.com)/i', $host ) ) {
-			return '<p class="eh-media-download"><a class="wp-element-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Tonton video', 'edukasi-hukum' ) . '</a></p>';
-		}
-		return '<div class="eh-media-player">' . wp_video_shortcode( array( 'src' => $url ) ) . '</div><p class="eh-media-download"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Buka sumber video', 'edukasi-hukum' ) . '</a></p>';
-	}
-	return '<p class="eh-media-download"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Buka sumber media', 'edukasi-hukum' ) . '</a></p>';
-}
 
+	switch ( $type ) {
+		case 'video':
+			$provider = '' !== $url ? eh_media_video_provider( $url ) : null;
+			if ( $provider ) {
+				return eh_media_embed_iframe( $provider['embed_url'], sprintf( __( 'Video: %s', 'edukasi-hukum' ), get_the_title( $post_id ) ) )
+					. '<p class="eh-media-download">' . eh_media_external_link( $provider['watch_url'], sprintf( __( 'Tonton di %s', 'edukasi-hukum' ), $provider['label'] ) ) . '</p>';
+			}
+			if ( eh_media_is_direct_file( $url, array( 'mp4', 'm4v', 'webm', 'ogg', 'ogv', 'mov' ) ) ) {
+				return '<div class="eh-media-player">' . wp_video_shortcode( array( 'src' => $url ) ) . '</div><p class="eh-media-download">' . eh_media_external_link( $url, __( 'Buka sumber video', 'edukasi-hukum' ) ) . '</p>';
+			}
+			if ( '' !== $url ) {
+				return '<p class="eh-media-download">' . eh_media_external_link( $url, __( 'Tonton Video', 'edukasi-hukum' ), 'wp-element-button' ) . '</p>';
+			}
+			return eh_media_notice( __( 'Video ini belum memiliki tautan sumber. Tambahkan Link Materi pada entri ini.', 'edukasi-hukum' ) );
+
+		case 'pdf':
+			if ( '' !== $url ) {
+				return '<p class="eh-media-download">' . eh_media_external_link( $url, __( 'Buka Materi', 'edukasi-hukum' ), 'wp-element-button' ) . '</p>';
+			}
+			return eh_media_notice( __( 'Dokumen PDF ini belum memiliki tautan. Tambahkan Link Materi pada entri ini.', 'edukasi-hukum' ) );
+
+		case 'podcast':
+			$provider = '' !== $url ? eh_media_audio_provider( $url ) : null;
+			if ( $provider ) {
+				return eh_media_embed_iframe( $provider['embed_url'], sprintf( __( 'Podcast: %s', 'edukasi-hukum' ), get_the_title( $post_id ) ) )
+					. '<p class="eh-media-download">' . eh_media_external_link( $provider['watch_url'], __( 'Buka episode', 'edukasi-hukum' ) ) . '</p>';
+			}
+			if ( eh_media_is_direct_file( $url, array( 'mp3', 'm4a', 'aac', 'ogg', 'oga', 'wav', 'flac' ) ) ) {
+				return '<div class="eh-media-player">' . wp_audio_shortcode( array( 'src' => $url ) ) . '</div><p class="eh-media-download">' . eh_media_external_link( $url, __( 'Buka sumber audio', 'edukasi-hukum' ) ) . '</p>';
+			}
+			if ( '' !== $url ) {
+				return '<p class="eh-media-download">' . eh_media_external_link( $url, __( 'Dengarkan', 'edukasi-hukum' ), 'wp-element-button' ) . '</p>';
+			}
+			return eh_media_notice( __( 'Episode podcast ini belum memiliki tautan sumber. Tambahkan Link Materi pada entri ini.', 'edukasi-hukum' ) );
+
+		case 'infografis':
+			if ( has_post_thumbnail( $post_id ) ) {
+				return '';
+			}
+			if ( '' !== $url ) {
+				return '<p class="eh-media-download">' . eh_media_external_link( $url, __( 'Lihat Infografis', 'edukasi-hukum' ), 'wp-element-button' ) . '</p>';
+			}
+			return eh_media_notice( __( 'Infografis ini belum memiliki gambar unggulan atau tautan sumber.', 'edukasi-hukum' ) );
+
+		case 'artikel':
+			if ( '' !== $url ) {
+				return '<p class="eh-media-download eh-media-download--optional">' . eh_media_external_link( $url, __( 'Baca sumber asli →', 'edukasi-hukum' ) ) . '</p>';
+			}
+			return '';
+
+		default:
+			if ( '' !== $url ) {
+				return '<p class="eh-media-download">' . eh_media_external_link( $url, __( 'Buka Materi', 'edukasi-hukum' ) ) . '</p>';
+			}
+			return eh_media_notice( __( 'Materi ini belum memiliki tautan sumber.', 'edukasi-hukum' ) );
+	}
+}
 /**
  * Render a gallery of image attachments for a single media item.
  *
