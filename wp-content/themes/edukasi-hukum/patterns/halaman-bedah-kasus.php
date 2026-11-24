@@ -60,23 +60,22 @@
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"bidang-hukum"} -->
-<div class="wp-block-group eh-section eh-public-section" id="bidang-hukum"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Pilih bidang hukum</h2><!-- /wp:heading -->
+<!-- wp:group {"className":"eh-section eh-public-section eh-bk-explorer","layout":{"type":"default"},"anchor":"bidang-hukum"} -->
+<div class="wp-block-group eh-section eh-public-section eh-bk-explorer" id="bidang-hukum"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} -->
+<h2 class="wp-block-heading eh-section-title">Pilih bidang hukum</h2>
+<!-- /wp:heading -->
 </div>
 <!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Pilih bidang hukum untuk memfilter daftar kasus di bawah. Daftar bidang diambil dari taxonomy yang dikelola di Dashboard.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-section-intro"} -->
+<p class="eh-section-intro">Pilih bidang hukum untuk memfilter daftar kasus di bawah. Daftar bidang diambil dari taxonomy yang dikelola di Dashboard.</p>
+<!-- /wp:paragraph -->
 <!-- wp:shortcode -->
 [eh_bidang_hukum_links style="chips"]
 <!-- /wp:shortcode -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"daftar-kasus"} -->
-<div class="wp-block-group eh-section eh-public-section" id="daftar-kasus"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Cerita di sekitar kita</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Kasus pada daftar ini dikelola melalui Dashboard dan hanya menampilkan konten berstatus Published. Gunakan filter bidang hukum, status, dan pencarian untuk mempersempit daftar.</p><!-- /wp:paragraph -->
+<!-- wp:html -->
+<div class="eh-bk-anchor" id="daftar-kasus"></div>
+<!-- /wp:html -->
 <!-- wp:shortcode -->
 [eh_kasus_archive per_page="9"]
 <!-- /wp:shortcode -->
