@@ -44,7 +44,7 @@ panjang ber-anchor, (b) CPT kecil `istilah` — **TBD** saat implementasi.
 | Field | Tipe | Meta key | Wajib |
 |---|---|---|---|
 | Judul media | post title | — | ✔ |
-| Jenis media | taxonomy `jenis_media`: `video` / `pdf` / `infografis` / `artikel` / `podcast`; term lama `foto` dipertahankan untuk konten lama | — | ✔ |
+| Jenis media | taxonomy `jenis_media`: `video` / `pdf` / `infografis` / `artikel` / `podcast`; term lama `foto` dipertahankan untuk konten lama. **Satu term per konten**: dipilih lewat panel radio di editor blok (`includes/media-jenis-media.php`, `assets/js/media-jenis-media.js`), ditegakkan di server pada `set_object_terms` | — | ✔ |
 | Link Materi | URL absolut http/https — **satu field utama**, meta box "Link Materi" di editor | `eh_link_materi` | ✔ Video, PDF, Podcast; opsional Infografis & Artikel |
 | Gambar unggulan | featured image bawaan WordPress | — | ✔ Infografis; disarankan semua kartu |
 | Deskripsi / isi | editor blok (post content) | — | ✔ Artikel (dibaca di halaman detail); ringkasan untuk jenis lain |

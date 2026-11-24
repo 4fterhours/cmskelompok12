@@ -106,6 +106,13 @@ Tidak ada query SQL langsung ke tabel konten; semuanya memakai `WP_Query`,
 
 **Plugin `wp-content/plugins/edukasi-hukum-core/`**
 
+- `includes/media-link.php` — **baru**: meta `eh_link_materi` + meta box
+  **Link Materi** (kompatibel editor blok), hanya URL http/https.
+- `includes/media-jenis-media.php` + `assets/js/media-jenis-media.js` — **baru**:
+  panel radio **Jenis Media** di editor blok (tanpa build step) yang menulis ke
+  taxonomy `jenis_media` yang sudah ada; panel tag bawaan disembunyikan; aturan
+  satu term per konten ditegakkan di server (`set_object_terms`). Registrasi
+  taxonomy tidak berubah (non-hierarkis, `show_in_rest`).
 - `includes/default-terms.php` — **baru**: menyemai istilah bawaan ke taxonomy
   yang sudah ada saat aktivasi (guard `eh_core_terms_version`), tanpa membuat
   CPT/taxonomy baru.

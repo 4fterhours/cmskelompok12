@@ -35,12 +35,15 @@ Website adalah katalog, bukan tempat penyimpanan file: tidak ada fitur upload
 atau download khusus. Setiap entri menunjuk ke materi lewat satu tautan.
 
 1. Buka **Edukasi Hukum → Media Edukasi → Tambah Baru**.
-2. Isi **judul**, lalu pilih **Jenis Media** di sidebar editor (tab **Post**,
-   bagian bawah Summary/Excerpt). `jenis_media` bukan checkbox melainkan kotak
-   teks bergaya tag: ketik lalu pilih dari saran, atau tekan Enter untuk membuat
-   term baru. Jenis yang tersedia: Video, PDF, Infografis, Artikel, Podcast
-   (term lama Foto tetap ada untuk konten lama). Jika panel tidak terlihat,
-   buka **Preferences (⋮) → Panels** dan pastikan **Jenis Media** aktif.
+2. Isi **judul**, lalu pilih **Jenis Media** di sidebar editor (tab **Post**).
+   Panel berisi pilihan radio yang sudah tersedia — cukup klik, tanpa mengetik:
+   Video, PDF, Infografis, Artikel, Podcast, dan Foto (term lama tetap ada untuk
+   konten lama). **Satu konten hanya boleh memiliki satu jenis**; bila dari
+   jalur lain (REST/import/classic) dua jenis terkirim, server menyimpan satu
+   (jenis yang baru dipilih menang; konten lama mempertahankan jenis yang
+   sebelumnya tampil). Panel tag bawaan `jenis_media` disembunyikan karena
+   digantikan panel radio ini. Jika panel tidak terlihat, buka
+   **Preferences (⋮) → Panels** dan pastikan **Jenis Media** aktif.
 3. Isi **Link Materi** (meta box di sidebar editor, di atas/bawah panel lain —
    jika tidak terlihat, buka **Preferences → Panels → Additional**). Hanya URL
    `http://`/`https://` yang diterima; nilai lain (mis. `javascript:` atau
@@ -137,6 +140,7 @@ Tes dashboard menggunakan stub API WordPress; ini bukan pengganti uji XAMPP:
 ```text
 php wp-content/plugins/edukasi-hukum-core/tests/test-admin-dashboard.php
 php wp-content/plugins/edukasi-hukum-core/tests/test-media-link.php
+php wp-content/plugins/edukasi-hukum-core/tests/test-media-jenis-media.php
 php wp-content/plugins/edukasi-hukum-core/tests/test-pertanyaan.php
 php wp-content/plugins/edukasi-hukum-core/tests/test-kirim-kasus.php
 ```
