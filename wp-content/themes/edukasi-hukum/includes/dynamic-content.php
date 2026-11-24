@@ -515,9 +515,9 @@ function eh_media_fallback( $type = 'document', $label = '' ) {
 function eh_media_card_media( $post_id, $type, $permalink ) {
 	$thumbnail = get_the_post_thumbnail_url( $post_id, 'large' );
 	if ( $thumbnail ) {
-		return '<a class="eh-media-card eh-media-card--image eh-media-card--' . esc_attr( $type ) . '" href="' . esc_url( $permalink ) . '" tabindex="-1" aria-hidden="true"><img src="' . esc_url( $thumbnail ) . '" alt="' . esc_attr( eh_image_alt( $post_id ) ) . '" loading="lazy" /></a>';
+		return '<div class="eh-media-card-media"><a class="eh-media-card eh-media-card--image eh-media-card--' . esc_attr( $type ) . '" href="' . esc_url( $permalink ) . '" tabindex="-1" aria-hidden="true"><img src="' . esc_url( $thumbnail ) . '" alt="' . esc_attr( eh_image_alt( $post_id ) ) . '" loading="lazy" /></a></div>';
 	}
-	return eh_media_fallback( $type, __( 'Belum ada thumbnail', 'edukasi-hukum' ) );
+	return '<div class="eh-media-card-media">' . eh_media_fallback( $type, __( 'Belum ada thumbnail', 'edukasi-hukum' ) ) . '</div>';
 }
 
 /**
@@ -536,16 +536,19 @@ function eh_media_card( $post_id ) {
 	$title     = get_the_title( $post );
 	$out       = '<article class="eh-card eh-media-item">';
 	$out      .= eh_media_card_media( $post_id, $type, $permalink );
+	$out      .= '<div class="eh-card-body">';
 	$out      .= '<p class="eh-badge">' . esc_html( eh_media_type_label( $type ) ) . '</p>';
 	$out      .= '<h3 class="eh-card-title"><a href="' . esc_url( $permalink ) . '">' . esc_html( $title ) . '</a></h3>';
 	$out      .= '<p class="eh-card-excerpt">' . eh_card_excerpt( $post, 28 ) . '</p>';
+	$out      .= '</div>';
 
 	$source = eh_media_source_url( $post_id, $type );
-	$out   .= '<p class="eh-meta eh-media-source"><a href="' . esc_url( $permalink ) . '">' . esc_html__( 'Baca selengkapnya', 'edukasi-hukum' ) . ' →</a>';
+	$out   .= '<div class="eh-card-footer eh-media-source">';
+	$out   .= '<a href="' . esc_url( $permalink ) . '">' . esc_html__( 'Baca selengkapnya', 'edukasi-hukum' ) . ' →</a>';
 	if ( $source ) {
-		$out .= ' <span aria-hidden="true">·</span> ' . eh_media_external_link( $source, __( 'Buka Materi', 'edukasi-hukum' ), 'eh-media-source__cta' );
+		$out .= eh_media_external_link( $source, __( 'Buka Materi', 'edukasi-hukum' ), 'eh-media-source__cta' );
 	}
-	$out .= '</p>';
+	$out .= '</div>';
 	$out .= '</article>';
 	return $out;
 }
