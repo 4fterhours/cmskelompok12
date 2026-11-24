@@ -1,17 +1,43 @@
 <!-- wp:template-part {"slug":"header","area":"header"} /-->
-<!-- wp:group {"tagName":"main","anchor":"eh-main","className":"eh-page eh-single eh-single--kasus","layout":{"type":"constrained"}} -->
-<main class="wp-block-group eh-page eh-single eh-single--kasus" id="eh-main"><!-- wp:group {"className":"eh-entry-header","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-entry-header"><!-- wp:post-terms {"term":"bidang_hukum","className":"eh-badge eh-entry-terms"} /--><!-- wp:post-title {"level":1,"className":"eh-entry-title"} /--><!-- wp:group {"className":"eh-entry-meta","layout":{"type":"flex","flexWrap":"wrap"}} -->
-<div class="wp-block-group eh-entry-meta"><!-- wp:post-date {"className":"eh-meta"} /--><!-- wp:post-terms {"term":"status_kasus","className":"eh-badge"} /--></div>
-<!-- /wp:group --><!-- wp:shortcode -->
+<!-- wp:group {"tagName":"main","anchor":"eh-main","className":"eh-page eh-single eh-single--kasus eh-bk-single","layout":{"type":"constrained","contentSize":"1200px"}} -->
+<main class="wp-block-group eh-page eh-single eh-single--kasus eh-bk-single" id="eh-main"><!-- wp:group {"className":"eh-bk-single__hero","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-bk-single__hero"><!-- wp:post-terms {"term":"bidang_hukum","className":"eh-bk-single__terms"} /--><!-- wp:post-title {"level":1,"className":"eh-bk-single__title"} /--><!-- wp:post-excerpt {"className":"eh-bk-single__excerpt"} /--><!-- wp:post-date {"className":"eh-bk-single__date"} /--></div>
+<!-- /wp:group --><!-- wp:columns {"className":"eh-bk-single__layout","verticalAlignment":"top"} -->
+<div class="wp-block-columns are-vertically-aligned-top eh-bk-single__layout"><!-- wp:column {"width":"68%"} -->
+<div class="wp-block-column" style="flex-basis:68%"><!-- wp:shortcode -->
 [eh_single_featured_image]
 <!-- /wp:shortcode --><!-- wp:shortcode -->
 [eh_kasus_meta]
-<!-- /wp:shortcode --></div>
-<!-- /wp:group --><!-- wp:post-content {"className":"eh-reading","layout":{"type":"constrained"}} /--><!-- wp:group {"className":"eh-entry-footer","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-entry-footer"><!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Konten ini bukan nasihat hukum. Setiap persoalan memiliki fakta dan konteks yang berbeda.</p><!-- /wp:paragraph --><!-- wp:shortcode -->
+<!-- /wp:shortcode --><!-- wp:post-content {"className":"eh-reading eh-bk-single__content","layout":{"type":"constrained","contentSize":"720px"}} /--><!-- wp:paragraph {"className":"eh-bk-single__disclaimer"} -->
+<p class="eh-bk-single__disclaimer">Konten ini bukan nasihat hukum. Setiap persoalan memiliki fakta dan konteks yang berbeda.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --><!-- wp:column {"width":"32%"} -->
+<div class="wp-block-column" style="flex-basis:32%"><!-- wp:group {"className":"eh-bk-single__sidebar","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-bk-single__sidebar"><!-- wp:paragraph {"className":"eh-bk-single__sidebar-kicker"} -->
+<p class="eh-bk-single__sidebar-kicker">Ringkasan konteks</p>
+<!-- /wp:paragraph --><!-- wp:heading {"level":2,"className":"eh-bk-single__sidebar-title"} -->
+<h2 class="wp-block-heading eh-bk-single__sidebar-title">Status perkara</h2>
+<!-- /wp:heading --><!-- wp:post-terms {"term":"status_kasus","className":"eh-bk-single__status"} /--><!-- wp:separator {"className":"eh-bk-single__separator"} -->
+<hr class="wp-block-separator has-alpha-channel-opacity eh-bk-single__separator"/>
+<!-- /wp:separator --><!-- wp:heading {"level":3,"className":"eh-bk-single__sidebar-title"} -->
+<h3 class="wp-block-heading eh-bk-single__sidebar-title">Alur membaca</h3>
+<!-- /wp:heading --><!-- wp:list {"className":"eh-bk-single__reading-list"} -->
+<ul class="wp-block-list eh-bk-single__reading-list"><!-- wp:list-item -->
+<li>Periksa kronologi dan fakta.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Temukan pertanyaan hukum utama.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Telusuri dasar hukum dan proses.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Baca analisis beserta batasannya.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Tarik pelajaran praktis secara proporsional.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --><!-- wp:shortcode -->
 [eh_kasus_terkait]
-<!-- /wp:shortcode --></div>
-<!-- /wp:group --></main>
+<!-- /wp:shortcode --></main>
 <!-- /wp:group -->
 <!-- wp:template-part {"slug":"footer","area":"footer"} /-->

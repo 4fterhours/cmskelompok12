@@ -42,6 +42,33 @@ function eh_enqueue_styles() {
 add_action( 'wp_enqueue_scripts', 'eh_enqueue_styles' );
 
 /**
+ * Memuat gaya Bedah Kasus V2 hanya pada halaman dan single yang membutuhkan.
+ *
+ * Gaya diisolasi pada file terpisah agar komponen CMS lain tidak berubah.
+ * Dependensi pada stylesheet utama menjaga urutan token dan cascade.
+ *
+ * @return void
+ */
+function eh_enqueue_bedah_kasus_styles() {
+	if ( is_admin() || ( ! is_page( 'bedah-kasus' ) && ! is_singular( 'kasus' ) ) ) {
+		return;
+	}
+
+	$stylesheet_path = get_stylesheet_directory() . '/assets/css/eh-bedah-kasus.css';
+	if ( ! file_exists( $stylesheet_path ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'eh-bedah-kasus',
+		get_stylesheet_directory_uri() . '/assets/css/eh-bedah-kasus.css',
+		array( 'eh-theme' ),
+		filemtime( $stylesheet_path )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'eh_enqueue_bedah_kasus_styles' );
+
+/**
  * Mendaftarkan kategori pola khusus tema.
  *
  * @return void

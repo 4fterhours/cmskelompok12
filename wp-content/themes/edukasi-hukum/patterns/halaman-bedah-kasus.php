@@ -8,33 +8,74 @@
  * @package Edukasi_Hukum
  */
 ?>
-<!-- wp:group {"className":"eh-section eh-section--hero","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section eh-section--hero"><!-- wp:group {"className":"eh-hero","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-hero"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Bedah kasus / memahami lewat cerita</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Di balik setiap kasus, ada pelajaran.</h1><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Ikuti peristiwa dari awal, pahami pertanyaannya, lalu temukan langkah praktis untuk kehidupan sehari-hari. Daftar kasus utama diambil dari konten yang sudah diterbitkan; bagian "Ikuti alur" adalah simulasi editorial.</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#daftar-kasus">Jelajahi kasus</a> <a href="#simulasi-detail">Baca satu simulasi</a></p><!-- /wp:paragraph -->
+<!-- wp:group {"className":"eh-bk-page","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-bk-page">
+<!-- wp:group {"className":"eh-section eh-bk-hero-section","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-section eh-bk-hero-section"><!-- wp:group {"className":"eh-bk-hero","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-bk-hero">
+<!-- wp:group {"className":"eh-bk-hero__copy","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-bk-hero__copy"><!-- wp:paragraph {"className":"eh-bk-hero__kicker"} -->
+<p class="eh-bk-hero__kicker">Ruang belajar hukum / bedah kasus</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading {"level":1,"className":"eh-bk-hero__title"} -->
+<h1 class="wp-block-heading eh-bk-hero__title">Memahami perkara. Menemukan perspektif.</h1>
+<!-- /wp:heading -->
+<!-- wp:paragraph {"className":"eh-bk-hero__lead"} -->
+<p class="eh-bk-hero__lead">Telusuri kronologi, kenali pertanyaan hukum, dan pahami bagaimana aturan diterapkan. Setiap analisis disusun agar persoalan hukum terasa lebih dekat dengan kehidupan sehari-hari.</p>
+<!-- /wp:paragraph -->
+<!-- wp:buttons {"className":"eh-bk-hero__actions"} -->
+<div class="wp-block-buttons eh-bk-hero__actions">
+<!-- wp:button {"className":"eh-btn--gold"} -->
+<div class="wp-block-button eh-btn--gold"><a class="wp-block-button__link wp-element-button" href="#daftar-kasus">Jelajahi kasus <span aria-hidden="true">↘</span></a></div>
+<!-- /wp:button -->
+<!-- wp:button {"className":"eh-btn--outline"} -->
+<div class="wp-block-button eh-btn--outline"><a class="wp-block-button__link wp-element-button" href="#bidang-hukum">Pilih bidang hukum</a></div>
+<!-- /wp:button -->
+</div>
+<!-- /wp:buttons -->
+<!-- wp:paragraph {"className":"eh-bk-hero__note"} -->
+<p class="eh-bk-hero__note">Konten kasus yang ditampilkan berasal dari data terbit di platform.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+<!-- wp:html -->
+<div class="eh-bk-hero__visual" aria-hidden="true">
+<div class="eh-bk-hero__orbit eh-bk-hero__orbit--one"></div>
+<div class="eh-bk-hero__orbit eh-bk-hero__orbit--two"></div>
+<div class="eh-bk-file eh-bk-file--back"><span class="eh-bk-file__tab">CATATAN ANALISIS</span><span class="eh-bk-file__line"></span><span class="eh-bk-file__line eh-bk-file__line--short"></span><span class="eh-bk-file__line"></span></div>
+<div class="eh-bk-file eh-bk-file--front">
+<div class="eh-bk-file__top"><span>CASE / STUDY</span><span>EH—01</span></div>
+<div class="eh-bk-file__seal">EH</div>
+<div class="eh-bk-file__rule"></div>
+<span class="eh-bk-file__label">DOKUMEN ANALISIS</span>
+<div class="eh-bk-file__line"></div>
+<div class="eh-bk-file__line eh-bk-file__line--short"></div>
+<div class="eh-bk-file__line eh-bk-file__line--medium"></div>
+<div class="eh-bk-file__bottom"><span>FAKTA</span><span>ATURAN</span><span>ANALISIS</span></div>
+</div>
+<span class="eh-bk-hero__stamp">BERPIKIR<br>KRITIS</span>
+</div>
+<!-- /wp:html -->
 </div>
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"bidang-hukum"} -->
-<div class="wp-block-group eh-section eh-public-section" id="bidang-hukum"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Pilih bidang hukum</h2><!-- /wp:heading -->
+<!-- wp:group {"className":"eh-section eh-public-section eh-bk-explorer","layout":{"type":"default"},"anchor":"bidang-hukum"} -->
+<div class="wp-block-group eh-section eh-public-section eh-bk-explorer" id="bidang-hukum"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
+<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} -->
+<h2 class="wp-block-heading eh-section-title">Pilih bidang hukum</h2>
+<!-- /wp:heading -->
 </div>
 <!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Pilih bidang hukum untuk memfilter daftar kasus di bawah. Daftar bidang diambil dari taxonomy yang dikelola di Dashboard.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-section-intro"} -->
+<p class="eh-section-intro">Pilih bidang hukum untuk memfilter daftar kasus di bawah. Daftar bidang diambil dari taxonomy yang dikelola di Dashboard.</p>
+<!-- /wp:paragraph -->
 <!-- wp:shortcode -->
 [eh_bidang_hukum_links style="chips"]
 <!-- /wp:shortcode -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"eh-section eh-public-section","layout":{"type":"default"},"anchor":"daftar-kasus"} -->
-<div class="wp-block-group eh-section eh-public-section" id="daftar-kasus"><!-- wp:group {"className":"eh-section-head","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Cerita di sekitar kita</h2><!-- /wp:heading -->
-</div>
-<!-- /wp:group -->
-<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Kasus pada daftar ini dikelola melalui Dashboard dan hanya menampilkan konten berstatus Published. Gunakan filter bidang hukum, status, dan pencarian untuk mempersempit daftar.</p><!-- /wp:paragraph -->
+<!-- wp:html -->
+<div class="eh-bk-anchor" id="daftar-kasus"></div>
+<!-- /wp:html -->
 <!-- wp:shortcode -->
 [eh_kasus_archive per_page="9"]
 <!-- /wp:shortcode -->
@@ -87,6 +128,8 @@
 <!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Kasus serupa atau preseden</h3><!-- /wp:heading -->
 <!-- wp:paragraph --><p>Rujukan kasus serupa atau putusan terverifikasi belum tersedia untuk ilustrasi ini.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Konten ini bukan nasihat hukum. Setiap persoalan memiliki fakta dan konteks yang berbeda.</p><!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
 </div>
 <!-- /wp:group -->
 </div>
