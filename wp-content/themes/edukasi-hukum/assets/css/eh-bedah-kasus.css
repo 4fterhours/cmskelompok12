@@ -951,3 +951,219 @@
 		transform: none;
 	}
 }
+
+/* ------------------------------------------------------------------
+ * Single kasus: kolom 68/32 dengan sidebar sticky, gambar 16:9,
+ * dan tipografi konten yang lebih nyaman dibaca.
+ * ------------------------------------------------------------------ */
+
+.eh-bk-single {
+	padding-top: 52px;
+	padding-bottom: 88px;
+}
+
+.eh-bk-single__hero {
+	max-width: 940px;
+	margin: 0 auto 34px;
+}
+
+.eh-bk-single__terms {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 16px;
+}
+
+.eh-bk-single__terms a,
+.eh-bk-single__status a {
+	display: inline-flex;
+	padding: 6px 10px;
+	border: 1px solid rgba(200, 150, 62, 0.42);
+	border-radius: 999px;
+	background: rgba(200, 150, 62, 0.1);
+	color: var(--eh-navy, #142b4c);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-decoration: none;
+}
+
+.eh-bk-single__terms a:hover,
+.eh-bk-single__terms a:focus-visible,
+.eh-bk-single__status a:hover,
+.eh-bk-single__status a:focus-visible {
+	border-color: var(--eh-gold, #c8963e);
+	color: var(--eh-navy-light, #2a4a7b);
+}
+
+.eh-bk-single__title {
+	max-width: 18ch;
+	margin: 0 0 16px;
+	font-family: var(--eh-serif, Georgia, serif);
+	font-size: clamp(36px, 5vw, 56px);
+	letter-spacing: -0.035em;
+	line-height: 1.08;
+	text-wrap: balance;
+}
+
+.eh-bk-single__excerpt {
+	max-width: 70ch;
+	margin: 0 0 16px;
+	color: var(--eh-bk-muted);
+	font-size: 18px;
+	line-height: 1.7;
+}
+
+.eh-bk-single__date {
+	margin: 0;
+	color: var(--eh-bk-muted);
+	font-size: 13px;
+}
+
+.eh-bk-single__layout {
+	align-items: flex-start;
+	gap: clamp(28px, 4vw, 52px);
+}
+
+.eh-bk-single__layout > .wp-block-column {
+	min-width: 0;
+}
+
+.eh-bk-single .eh-entry-featured-image {
+	aspect-ratio: 16 / 9;
+	margin: 0 0 34px;
+	overflow: hidden;
+	border-radius: 10px;
+}
+
+.eh-bk-single .eh-entry-featured-image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-height: 500px;
+	border-radius: inherit;
+	object-fit: cover;
+}
+
+.eh-bk-single .eh-entry-meta-list {
+	margin: 0 0 34px;
+}
+
+.eh-bk-single__content {
+	max-width: 720px;
+	margin-inline: auto;
+}
+
+.eh-bk-single__content > :first-child {
+	margin-top: 0;
+}
+
+.eh-bk-single__content h2,
+.eh-bk-single__content .wp-block-heading {
+	margin-top: 44px;
+	padding-top: 18px;
+	border-top: 1px solid var(--eh-bk-border);
+	font-family: var(--eh-serif, Georgia, serif);
+	font-size: 28px;
+	line-height: 1.25;
+}
+
+.eh-bk-single__content h3 {
+	margin-top: 32px;
+	font-family: var(--eh-serif, Georgia, serif);
+	font-size: 22px;
+}
+
+.eh-bk-single__content blockquote,
+.eh-bk-single__content .wp-block-quote {
+	margin: 32px 0;
+	padding: 18px 22px;
+	border-left: 3px solid var(--eh-gold, #c8963e);
+	border-radius: 0 7px 7px 0;
+	background: rgba(200, 150, 62, 0.08);
+}
+
+.eh-bk-single__disclaimer {
+	margin: 34px 0 0;
+	padding: 15px 18px;
+	border-left: 3px solid var(--eh-gold, #c8963e);
+	background: rgba(200, 150, 62, 0.08);
+	color: var(--eh-bk-muted);
+	font-size: 13px;
+	line-height: 1.65;
+}
+
+.eh-bk-single__sidebar {
+	position: sticky;
+	top: 112px;
+	padding: 24px;
+	border: 1px solid var(--eh-bk-border);
+	border-top: 3px solid var(--eh-gold, #c8963e);
+	border-radius: 9px;
+	background: var(--eh-bk-surface);
+	box-shadow: 0 10px 28px rgba(20, 43, 76, 0.06);
+}
+
+.eh-bk-single__sidebar-kicker {
+	margin: 0 0 9px;
+	color: var(--eh-gold, #c8963e);
+	font-size: 10px;
+	font-weight: 850;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+}
+
+.eh-bk-single__sidebar-title {
+	margin: 0 0 12px;
+	font-family: var(--eh-serif, Georgia, serif);
+	font-size: 21px;
+}
+
+.eh-bk-single__status {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+
+.eh-bk-single__separator {
+	margin: 22px 0;
+	border-color: var(--eh-bk-border);
+}
+
+.eh-bk-single__reading-list {
+	margin: 0;
+	padding-left: 20px;
+	color: var(--eh-bk-muted);
+	font-size: 13px;
+	line-height: 1.7;
+}
+
+.eh-bk-single__reading-list li + li {
+	margin-top: 8px;
+}
+
+.eh-bk-single .eh-related-cases {
+	margin-top: 56px;
+}
+
+.eh-bk-single a:focus-visible {
+	outline: 3px solid var(--eh-gold, #c8963e);
+	outline-offset: 3px;
+}
+
+@media (max-width: 781px) {
+	.eh-bk-single__layout {
+		flex-wrap: wrap;
+	}
+
+	.eh-bk-single__sidebar {
+		position: static;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.eh-bk-single__sidebar,
+	.eh-bk-single .eh-entry-featured-image img {
+		transition: none;
+	}
+}
