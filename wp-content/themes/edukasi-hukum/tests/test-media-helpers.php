@@ -8,6 +8,7 @@
  */
 
 define( 'ABSPATH', __DIR__ );
+define( 'WPINC', 'wp-includes' );
 
 $GLOBALS['ctx'] = array(
 	'post_id'    => 7,
@@ -20,6 +21,15 @@ $GLOBALS['ctx'] = array(
 );
 
 function add_action( ...$args ) {}
+function add_filter( ...$args ) {}
+function is_page( $slug = '' ) { return (bool) $GLOBALS['ctx']['is_page_media']; }
+function wp_is_block_theme() { return true; }
+function is_embed() { return false; }
+class WP_Block_Patterns_Registry {
+	public static $pattern = null;
+	public static function get_instance() { return new self(); }
+	public function get_registered( $slug ) { return self::$pattern; }
+}
 function __( $text, $domain = '' ) { return $text; }
 function esc_html__( $text, $domain = '' ) { return htmlspecialchars( $text, ENT_QUOTES ); }
 function esc_attr__( $text, $domain = '' ) { return htmlspecialchars( $text, ENT_QUOTES ); }
@@ -288,5 +298,16 @@ print_check( false === strpos( $out, 'Buka Materi' ) && false !== strpos( $out, 
 reset_ctx( 'artikel', 'javascript:alert(1)', true );
 $out = eh_media_card( 7 );
 print_check( false === strpos( $out, 'Buka Materi' ) && false === strpos( $out, 'javascript:' ), 'card never renders an unsafe link' );
+
+/** Catalog page template fallback: pattern when registered, gallery shortcode otherwise. */
+$GLOBALS['ctx']['is_page_media'] = false;
+print_check( 'original.php' === eh_media_catalog_page_template( 'original.php' ), 'catalog template fallback leaves other pages untouched' );
+$GLOBALS['ctx']['is_page_media'] = true;
+WP_Block_Patterns_Registry::$pattern = array( 'content' => '<p>PATTERN_CONTENT</p>' );
+$path = eh_media_catalog_page_template( 'original.php' );
+print_check( false !== strpos( $path, 'template-canvas.php' ) && false !== strpos( $GLOBALS['_wp_current_template_content'], 'PATTERN_CONTENT' ) && false !== strpos( $GLOBALS['_wp_current_template_content'], 'wp:template-part' ), 'catalog template fallback renders the registered pattern' );
+WP_Block_Patterns_Registry::$pattern = null;
+$path = eh_media_catalog_page_template( 'original.php' );
+print_check( false !== strpos( $path, 'template-canvas.php' ) && false !== strpos( $GLOBALS['_wp_current_template_content'], '[eh_media_gallery' ), 'catalog template fallback uses the gallery shortcode when the pattern is unavailable' );
 
 echo "PASS test-media-helpers\n";

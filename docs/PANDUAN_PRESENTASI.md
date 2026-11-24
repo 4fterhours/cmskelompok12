@@ -72,6 +72,32 @@ Bila permalink atau konflik slug menghalangi URL di tabel, sesuaikan penugasan
 halaman dan tautan di editor/site sesuai keputusan pemilik; dokumentasikan
 perubahan tersebut. Jangan menganggap URL arsip CPT sama dengan halaman ini.
 
+### `/media/` masih menampilkan kartu demo statis
+
+Gejala: `/media-edukasi/` menampilkan konten terbit, tetapi `/media/` masih
+menampilkan kartu demo lama dan tidak memuat materi baru. Periksa di XAMPP:
+
+1. **Tema aktif** — pastikan folder tema yang aktif berisi
+   `templates/page-media.html` dan `patterns/halaman-media.php`. Tanpa file
+   template ini, hierarki WordPress memakai `page.html` dan merender isi editor
+   halaman (kartu demo lama), bukan katalog dinamis.
+2. **Template halaman** — buka **Pages → Media** dan pastikan **Template** adalah
+   **Presentasi — Media** (atau biarkan default). Isi editor sebaiknya kosong;
+   template memanggil pola `halaman-media` dan mengabaikan isi editor.
+3. **Cache** — kosongkan cache halaman/plugin dan cache pattern tema
+   (deaktivasi-reaktivasi tema, atau hapus transient `wp_theme_files_patterns-*`).
+4. **Routing** — pastikan tidak ada folder/file fisik `media/` di root XAMPP
+   yang dilayani sebelum WordPress.
+5. **Bukti** — bandingkan HTML `/media/` dan `/media-edukasi/`; katalog yang
+   benar memuat `eh-media-gallery` dan kartu `eh-media-item`, bukan teks kartu
+   demo statis.
+
+Tema kini memasang fallback `template_include` untuk `/media/`: bila
+`templates/page-media.html` tidak tersedia, halaman merender pola
+`halaman-media` (atau `[eh_media_gallery]` bila pola tidak terdaftar), sehingga
+katalog tetap dinamis. Fallback ini tidak menggantikan pemeriksaan deployment
+dan template di atas.
+
 ## Checklist pengujian lokal
 
 - [ ] Periksa lima URL di atas, Beranda, navbar, footer, tombol, dan anchor

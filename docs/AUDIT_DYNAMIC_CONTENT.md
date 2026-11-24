@@ -95,6 +95,9 @@ Tidak ada query SQL langsung ke tabel konten; semuanya memakai `WP_Query`,
   (keduanya memakai `[eh_media_archive]`, bukan shortcode di dalam Query Loop
   karena shortcode template dieksekusi setelah loop selesai); diubah:
   `single.html` (generik + `topik`), `archive.html` (Query Loop + pagination).
+  `page-media.html` memakai `wp:pattern` `halaman-media`; fallback
+  `template_include` di `includes/dynamic-content.php` menjaga `/media/`
+  tetap merender katalog dinamis bila template tersebut tidak tersedia.
 - `tests/` — `check-public-pages.py` (assertion disesuaikan + larangan
   placeholder), `test-agenda-query.py` (heading `Sedang Dibahas` + larangan
   `TOPIK CONTOH`), `test-case-form.php` / `test-question-form.php` /

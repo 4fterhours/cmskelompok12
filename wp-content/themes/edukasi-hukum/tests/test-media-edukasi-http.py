@@ -114,6 +114,8 @@ check(all(re.search(r'<a class="eh-card-title"|class="eh-card-title"><a', c) for
 check("Unduh" not in catalog, "catalog uses no download wording")
 check(not external_links_are_safe(catalog_html), "catalog external links use rel=noopener noreferrer")
 check('[eh_media_gallery' not in catalog and 'eh-media-gallery' in catalog, "gallery shortcode rendered")
+check(any("FX PDF Ringkasan" in c for c in catalog_cards), "catalog includes the published PDF fixture")
+check(any("FX Artikel Tanpa Link" in c for c in catalog_cards), "catalog includes the published article fixture")
 
 status, artikel_filter = get(base + "/" + args.base_slug + "/?jenis=artikel")
 check(status == 200, "?jenis=artikel should be 200 (term seeded)")
@@ -200,7 +202,14 @@ if not args.skip_fixtures:
     cb = body(cpt)
     check(len(cards(cb)) >= 5, "CPT archive renders media cards")
     check(any(re.search(r'<p class="eh-badge">Artikel</p>', c) for c in cards(cb)), "CPT archive cards show the media type")
+    check(any("FX PDF Ringkasan" in c for c in cards(cb)), "CPT archive includes the same published PDF fixture as the catalog")
     check("Belum ada media yang diterbitkan" not in cb, "CPT archive does not show the empty state while media exists")
+
+    status, page2 = get(base + "/" + args.base_slug + "/?halaman=2")
+    check(status == 200 and len(cards(body(page2))) >= 1, "catalog pagination page 2 renders published cards")
+
+    status, unknown = get(base + "/" + args.base_slug + "/?jenis=zzz")
+    check(status == 200 and "Tidak ada media untuk filter ini" in body(unknown), "unknown filter shows the empty state")
 
     # --- Cross-page safety --------------------------------------------------
     for url, st, html in pages:

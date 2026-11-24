@@ -1512,3 +1512,40 @@ function eh_register_dynamic_shortcodes() {
 	add_shortcode( 'eh_case_card_media', 'eh_case_card_media_shortcode' );
 }
 add_action( 'init', 'eh_register_dynamic_shortcodes' );
+
+/**
+ * Keep the /media/ catalog page dynamic when its block template is missing
+ * or the page is routed through a template that renders stored page content.
+ *
+ * The canonical page template (templates/page-media.html) calls the
+ * edukasi-hukum/halaman-media pattern, which contains [eh_media_gallery]. If
+ * the active theme copy is missing that template, WordPress falls back to
+ * page.html and renders the page's legacy static demo cards instead of the
+ * live catalog. This filter restores the catalog from the registered pattern
+ * (or the gallery shortcode when the pattern is unavailable) without adding
+ * a second catalog query.
+ *
+ * @param string $template Resolved template path.
+ * @return string
+ */
+function eh_media_catalog_page_template( $template ) {
+	if ( ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() || ! is_page( 'media' ) || is_embed() ) {
+		return $template;
+	}
+
+	$pattern = null;
+	if ( class_exists( 'WP_Block_Patterns_Registry' ) ) {
+		$pattern = WP_Block_Patterns_Registry::get_instance()->get_registered( 'edukasi-hukum/halaman-media' );
+	}
+	$inner = $pattern && ! empty( $pattern['content'] ) ? $pattern['content'] : '[eh_media_gallery per_page="9"]';
+
+	global $_wp_current_template_content, $_wp_current_template_id;
+	$_wp_current_template_content = '<!-- wp:template-part {"slug":"header","area":"header"} /-->'
+		. '<!-- wp:group {"tagName":"main","anchor":"eh-main","className":"eh-public-page","layout":{"type":"constrained","contentSize":"1200px"}} --><main class="wp-block-group eh-public-page" id="eh-main">'
+		. $inner
+		. '</main><!-- /wp:group -->'
+		. '<!-- wp:template-part {"slug":"footer","area":"footer"} /-->';
+	$_wp_current_template_id = 'edukasi-hukum//page-media';
+	return ABSPATH . WPINC . '/template-canvas.php';
+}
+add_filter( 'template_include', 'eh_media_catalog_page_template', 99 );
