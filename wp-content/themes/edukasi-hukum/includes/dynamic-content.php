@@ -1331,37 +1331,63 @@ function eh_media_source_shortcode() {
 	}
 }
 /**
- * Render a gallery of image attachments for a single media item.
+ * Render the media cards for the main archive query (taxonomy or CPT archive).
+ *
+ * A shortcode inside a Query Loop cannot see the loop's current post, because
+ * shortcodes run after the whole template has been rendered, so the archive
+ * runs its own loop from the main query variables instead.
  *
  * @return string
  */
-function eh_media_attachments_shortcode() {
-	$post_id    = get_the_ID();
-	$attachments = get_posts(
-		array(
-			'post_type'      => 'attachment',
-			'post_parent'    => $post_id,
-			'post_status'    => 'inherit',
-			'posts_per_page' => -1,
-			'orderby'        => 'menu_order',
-			'order'          => 'ASC',
-		)
-	);
-	$images = array_filter(
-		$attachments,
-		static function ( $attachment ) {
-			return wp_attachment_is_image( $attachment );
-		}
-	);
-	if ( count( $images ) < 2 ) {
+function eh_media_archive_shortcode() {
+	global $wp_query;
+	if ( ! $wp_query instanceof WP_Query ) {
 		return '';
 	}
-	$out = '<div class="eh-gallery" aria-label="' . esc_attr__( 'Galeri foto', 'edukasi-hukum' ) . '">';
-	foreach ( $images as $image ) {
-		$out .= '<figure class="eh-gallery-item">' . wp_get_attachment_image( $image->ID, 'large' ) . '</figure>';
+	$paged = max( 1, (int) get_query_var( 'paged' ) );
+	$query = new WP_Query( $wp_query->query_vars );
+	$out   = '<div class="eh-media-gallery eh-media-archive">';
+	if ( $query->have_posts() ) {
+		$out .= '<div class="eh-grid eh-media-grid">';
+		while ( $query->have_posts() ) {
+			$query->the_post();
+			$out .= eh_media_card( get_the_ID() );
+		}
+		$out .= '</div>';
+		$links = paginate_links(
+			array(
+				'type'      => 'list',
+				'current'   => $paged,
+				'total'     => (int) $query->max_num_pages,
+				'prev_text' => __( '‹ Sebelumnya', 'edukasi-hukum' ),
+				'next_text' => __( 'Berikutnya ›', 'edukasi-hukum' ),
+			)
+		);
+		if ( $links ) {
+			$out .= '<nav class="eh-pagination" aria-label="' . esc_attr__( 'Navigasi halaman', 'edukasi-hukum' ) . '">' . wp_kses_post( $links ) . '</nav>';
+		}
+	} else {
+		$label = $wp_query->get( 'tax_query' ) ? __( 'jenis ini', 'edukasi-hukum' ) : __( 'katalog', 'edukasi-hukum' );
+		$out  .= eh_empty_state(
+			sprintf( esc_html__( 'Belum ada media yang diterbitkan pada %s.', 'edukasi-hukum' ), $label ),
+			esc_html__( 'Media yang diterbitkan melalui Dashboard akan tampil di sini secara otomatis.', 'edukasi-hukum' ),
+			'<p class="eh-card-link"><a href="' . esc_url( eh_page_url( 'media', 'media' ) ) . '">' . esc_html__( 'Lihat semua media →', 'edukasi-hukum' ) . '</a></p>'
+		);
 	}
-	$out .= '</div>';
-	return $out;
+	wp_reset_postdata();
+	return $out . '</div>';
+}
+
+/**
+ * Render a link back to the media catalog page.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function eh_media_catalog_link_shortcode( $atts ) {
+	$atts  = shortcode_atts( array( 'label' => '' ), $atts, 'eh_media_catalog_link' );
+	$label = '' !== $atts['label'] ? $atts['label'] : __( 'Lihat semua media →', 'edukasi-hukum' );
+	return '<p class="eh-card-link"><a href="' . esc_url( eh_page_url( 'media', 'media' ) ) . '">' . esc_html( $label ) . '</a></p>';
 }
 
 /**
@@ -1480,7 +1506,8 @@ function eh_register_dynamic_shortcodes() {
 	add_shortcode( 'eh_single_featured_image', 'eh_single_featured_image_shortcode' );
 	add_shortcode( 'eh_kasus_terkait', 'eh_kasus_terkait_shortcode' );
 	add_shortcode( 'eh_media_source', 'eh_media_source_shortcode' );
-	add_shortcode( 'eh_media_attachments', 'eh_media_attachments_shortcode' );
+	add_shortcode( 'eh_media_archive', 'eh_media_archive_shortcode' );
+	add_shortcode( 'eh_media_catalog_link', 'eh_media_catalog_link_shortcode' );
 	add_shortcode( 'eh_agenda_meta', 'eh_agenda_meta_shortcode' );
 	add_shortcode( 'eh_case_card_media', 'eh_case_card_media_shortcode' );
 }

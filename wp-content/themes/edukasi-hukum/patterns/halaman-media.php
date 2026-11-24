@@ -12,7 +12,7 @@
 <div class="wp-block-group eh-section eh-section--hero"><!-- wp:group {"className":"eh-hero","layout":{"type":"default"}} -->
 <div class="wp-block-group eh-hero"><!-- wp:paragraph {"className":"eh-hero-kicker"} --><p class="eh-hero-kicker">Media / belajar dengan cara Anda</p><!-- /wp:paragraph -->
 <!-- wp:heading {"level":1,"className":"eh-hero-title"} --><h1 class="wp-block-heading eh-hero-title">Cerita hukum dalam beragam format.</h1><!-- /wp:heading -->
-<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Jelajahi video, infografis, podcast, PDF, dan foto yang diterbitkan melalui Dashboard. Kartu di bawah diambil dari Media Edukasi yang sudah terbit.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"eh-hero-lead"} --><p class="eh-hero-lead">Jelajahi video, PDF, infografis, artikel, dan podcast yang diterbitkan melalui Dashboard. Kartu di bawah diambil dari Media Edukasi yang sudah terbit dan membuka halaman detail beserta tautan materinya.</p><!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"eh-chips"} --><p class="eh-chips"><a href="#galeri-media">Jelajahi galeri</a> <a href="#kategori-media">Kategori media</a></p><!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
