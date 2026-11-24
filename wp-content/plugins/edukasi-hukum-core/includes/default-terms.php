@@ -24,6 +24,7 @@ function eh_core_default_terms() {
 			'podcast'     => _x( 'Podcast', 'Default jenis media term', 'edukasi-hukum-core' ),
 			'pdf'         => _x( 'PDF', 'Default jenis media term', 'edukasi-hukum-core' ),
 			'foto'        => _x( 'Foto', 'Default jenis media term', 'edukasi-hukum-core' ),
+			'artikel'     => _x( 'Artikel', 'Default jenis media term', 'edukasi-hukum-core' ),
 		),
 		'status_kasus' => array(
 			'putusan'     => _x( 'Putusan', 'Default status kasus term', 'edukasi-hukum-core' ),

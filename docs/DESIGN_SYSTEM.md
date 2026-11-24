@@ -73,6 +73,7 @@ Wajib diuji di 375px, 768px, 1280px (lihat `AGENTS.md` § 5).
 | `.eh-grid` | Grid kartu 3→2→1 responsif | ✅ |
 | `.eh-hero` (+ panel) | Panel navy gradient + garis gold + CTA | ✅ |
 | `.eh-media-card` | Thumbnail 16:9 CSS-only (play/dokumen/chart) | ✅ |
+| `.eh-media-card-media` / `.eh-card-body` / `.eh-card-footer` | Struktur internal kartu media: thumbnail → badge/judul/ringkasan → footer CTA. Kolom flex, tinggi mengikuti isi (tanpa `height` tetap), CTA di alur normal dengan `margin-top:auto` | ✅ |
 | `.eh-section` | Spacing vertikal section konsisten | ✅ |
 | Skip-link + `:focus-visible` | Aksesibilitas (gold 3px, `prefers-reduced-motion` dihormati) | ✅ |
 | Tombol primary/outline | navy / outline gold (fallback CSS agar konsisten) | ✅ |

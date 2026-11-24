@@ -44,13 +44,22 @@ panjang ber-anchor, (b) CPT kecil `istilah` — **TBD** saat implementasi.
 | Field | Tipe | Meta key | Wajib |
 |---|---|---|---|
 | Judul media | post title | — | ✔ |
-| Deskripsi | editor | post content | ✔ |
-| Jenis media | taxonomy `jenis_media`: `video` / `infografis` / `podcast` / `pdf` / `foto` | — | ✔ |
-| Sumber video URL | URL | `eh_video_url` | jika video |
-| Durasi | text | `eh_durasi` | jika video |
+| Jenis media | taxonomy `jenis_media`: `video` / `pdf` / `infografis` / `artikel` / `podcast`; term lama `foto` dipertahankan untuk konten lama. **Satu term per konten**: dipilih lewat panel radio di editor blok (`includes/media-jenis-media.php`, `assets/js/media-jenis-media.js`), ditegakkan di server pada `set_object_terms` | — | ✔ |
+| Link Materi | URL absolut http/https — **satu field utama**, meta box "Link Materi" di editor | `eh_link_materi` | ✔ Video, PDF, Podcast; opsional Infografis & Artikel |
+| Gambar unggulan | featured image bawaan WordPress | — | ✔ Infografis; disarankan semua kartu |
+| Deskripsi / isi | editor blok (post content) | — | ✔ Artikel (dibaca di halaman detail); ringkasan untuk jenis lain |
+| Sumber lama (fallback, hanya konten lama) | URL | `eh_video_url`, `eh_pdf_url`, `eh_file_url`, `eh_audio_url` | tidak diisi lagi; tetap dibaca bila `eh_link_materi` kosong |
+| Durasi | text | `eh_durasi` | opsional |
 | Koleksi/playlist | meta `eh_koleksi` (text/slug) | opsional |
 | Media terkait kasus | meta `eh_kasus_terkait` (post ID) | opsional |
-| Thumbnail | featured image | — | ✔ |
+
+Website **bukan** tempat penyimpanan file: tidak ada sistem upload/download.
+Admin mengisi judul, jenis media, gambar unggulan, dan Link Materi (tautan
+sumber); pengunjung membuka materi melalui tautan tersebut dari halaman detail.
+`eh_link_materi` teregistrasi via `register_post_meta` (`type string`,
+`show_in_rest`, `sanitize_callback` `eh_core_sanitize_link_materi`): nilai yang
+bukan URL http/https absolut ditolak (dikosongkan) baik dari form editor maupun
+dari REST, sehingga skema `javascript:`/`data:`/`ftp:` tidak pernah tersimpan.
 
 ### 3.1 Aturan tampil (front-end)
 
@@ -63,11 +72,30 @@ panjang ber-anchor, (b) CPT kecil `istilah` — **TBD** saat implementasi.
   sedang melihat hasil terfilter.
 - Kategori dengan 0 item tetap tampil di daftar filter (dengan angka 0) dan
   menampilkan empty state "Belum ada media pada kategori X".
-- Sumber media di halaman detail mengikuti prioritas: meta `eh_video_url` →
-  attachment anak dengan MIME video/audio → tautan PDF di konten → unduhan.
+- Tautan materi di halaman detail mengikuti prioritas: `eh_link_materi` → meta
+  lama per jenis (`eh_video_url`, `eh_pdf_url`, `eh_audio_url`, `eh_file_url`) →
+  attachment anak dengan MIME cocok → tautan PDF di konten. Hanya URL absolut
+  http/https yang dipakai; skema lain diabaikan.
+- Render per jenis — tidak pernah menampilkan player kosong:
+  - **Video**: YouTube/Vimeo (host di-whitelist, URL embed dibangun ulang dari
+    ID) → iframe https `loading="lazy"`; file `.mp4`/`.webm`/… https langsung →
+    pemutar video bawaan; URL lain → tombol **Tonton Video**.
+  - **PDF**: tombol **Buka Materi** (tab baru); tanpa viewer/unduhan khusus.
+  - **Infografis**: gambar unggulan dapat diklik menuju Link Materi atau file
+    ukuran penuh; tanpa gambar unggulan → tombol **Lihat Infografis** bila ada
+    Link Materi.
+  - **Artikel**: isi dibaca dari editor; Link Materi opsional → "Baca sumber
+    asli"; tanpa notice sumber kosong.
+  - **Podcast**: Spotify/SoundCloud (whitelist) → iframe; file audio https
+    langsung → pemutar audio bawaan; URL lain → tombol **Dengarkan**.
+- Semua tautan eksternal memakai `target="_blank" rel="noopener noreferrer"`.
+  Iframe hanya dari host whitelist (`www.youtube.com`, `player.vimeo.com`,
+  `open.spotify.com`, `w.soundcloud.com`) dengan skema https.
+- Kartu katalog menampilkan CTA **Buka Materi** bila Link Materi tersedia.
 - Gambar unggulan memakai Media Library/attachment; jika tidak ada, kartu
-  menampilkan placeholder berlabel "Belum ada gambar" (tidak menyamar sebagai
-  foto kasus).
+  katalog menampilkan placeholder berlabel (tidak menyamar sebagai foto kasus),
+  sedangkan halaman detail `media-edukasi` (`[eh_media_featured_image]`) tidak
+  menampilkan placeholder agar materi utama langsung menjadi fokus.
 
 ### 3.2 Istilah taxonomy bawaan
 
@@ -75,7 +103,7 @@ Plugin `edukasi-hukum-core` menyemai istilah bawaan saat aktivasi melalui
 `includes/default-terms.php` (guard option `eh_core_terms_version`). Istilah
 yang disemai hanya **mengisi taxonomy yang sudah ada**:
 
-- `jenis_media`: Video, Infografis, Podcast, PDF, Foto
+- `jenis_media`: Video, Infografis, Podcast, PDF, Foto, Artikel (Foto dipertahankan untuk konten lama)
 - `bidang_hukum`, `status_kasus`, `topik`: istilah awal sesuai blueprint
 
 Menyemai istilah tidak membuat CPT/taxonomy baru. Konten lama yang belum

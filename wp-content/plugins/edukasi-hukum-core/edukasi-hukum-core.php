@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EH_CORE_VERSION', '0.2.0' );
+define( 'EH_CORE_VERSION', '0.3.1' );
 define( 'EH_CORE_FILE', __FILE__ );
 define( 'EH_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -31,6 +31,8 @@ require_once EH_CORE_DIR . 'includes/taxonomies/jenis-media.php';
 require_once EH_CORE_DIR . 'includes/taxonomies/status-kasus.php';
 require_once EH_CORE_DIR . 'includes/admin-dashboard.php';
 require_once EH_CORE_DIR . 'includes/default-terms.php';
+require_once EH_CORE_DIR . 'includes/media-link.php';
+require_once EH_CORE_DIR . 'includes/media-jenis-media.php';
 
 /**
  * Load plugin translations.

@@ -18,7 +18,9 @@ dan rencana fitur produksi tidak diubah.
    - **Usulan Kasus** — CPT privat `usulan-kasus`.
 3. Klik judul daftar untuk mengedit; gunakan **Tambah Baru** yang tersedia oleh
    editor native WordPress untuk membuat konten. Pengelolaan kategori, bidang,
-   jenis media, status kasus dan metadata tetap memakai UI WordPress yang sudah ada.
+   jenis media dan status kasus tetap memakai panel taxonomy bawaan WordPress;
+   tautan materi Media Edukasi diisi pada meta box **Link Materi** (lihat bagian
+   di bawah).
 
 Menu dashboard memakai kapabilitas `eh_view_editorial_dashboard` yang dipetakan
 hanya kepada role Administrator dan Editor; tidak memakai `manage_options` sebagai
@@ -26,6 +28,45 @@ satu-satunya gate. Pertanyaan dan usulan tetap dilindungi kapabilitas khusus yan
 sudah ada. Author, Contributor, Subscriber dan tamu tidak dapat membuka daftar
 atau detail privat tersebut. Kapabilitas konten publik lainnya tetap mengikuti
 WordPress dan CPT masing-masing.
+
+## Menambahkan Media Edukasi (katalog + tautan)
+
+Website adalah katalog, bukan tempat penyimpanan file: tidak ada fitur upload
+atau download khusus. Setiap entri menunjuk ke materi lewat satu tautan.
+
+1. Buka **Edukasi Hukum → Media Edukasi → Tambah Baru**.
+2. Isi **judul**, lalu pilih **Jenis Media** di sidebar editor (tab **Post**).
+   Panel berisi pilihan radio yang sudah tersedia — cukup klik, tanpa mengetik:
+   Video, PDF, Infografis, Artikel, Podcast, dan Foto (term lama tetap ada untuk
+   konten lama). **Satu konten hanya boleh memiliki satu jenis**; bila dari
+   jalur lain (REST/import/classic) dua jenis terkirim, server menyimpan satu
+   (jenis yang baru dipilih menang; konten lama mempertahankan jenis yang
+   sebelumnya tampil). Panel tag bawaan `jenis_media` disembunyikan karena
+   digantikan panel radio ini. Jika panel tidak terlihat, buka
+   **Preferences (⋮) → Panels** dan pastikan **Jenis Media** aktif.
+3. Isi **Link Materi** (meta box di sidebar editor, di atas/bawah panel lain —
+   jika tidak terlihat, buka **Preferences → Panels → Additional**). Hanya URL
+   `http://`/`https://` yang diterima; nilai lain (mis. `javascript:` atau
+   `ftp:`) ditolak dan nilai sebelumnya dipertahankan.
+   - **Video** (wajib): URL YouTube/Vimeo untuk pemutar tertanam, atau URL file
+     `.mp4`/`.webm` https langsung untuk pemutar video. URL lain tetap
+     ditampilkan sebagai tombol **Tonton Video**.
+   - **PDF** (wajib): URL dokumen; pengunjung membukanya lewat tombol **Buka Materi**.
+   - **Podcast** (wajib): URL episode Spotify/SoundCloud untuk pemutar tertanam,
+     atau URL file audio https langsung; selain itu tombol **Dengarkan**.
+   - **Infografis** (opsional): gambar unggulan adalah materi; Link Materi boleh
+     diisi untuk membuka versi ukuran penuh.
+   - **Artikel** (opsional): isi artikel ditulis di editor; Link Materi boleh
+     diisi untuk tautan sumber asli.
+4. Tetapkan **Gambar Unggulan** (wajib untuk Infografis, disarankan untuk semua
+   kartu). Isi ringkasan/excerpt untuk teks kartu. Artikel ditulis pada badan
+   editor.
+5. Atur status **Publish**. Hanya konten Published yang tampil di `/media/`,
+   beranda, arsip jenis media, dan REST publik.
+
+Meta lama `eh_video_url`, `eh_pdf_url`, `eh_file_url`, `eh_audio_url` tetap
+dibaca sebagai fallback untuk konten lama, tetapi tidak lagi diisi; gunakan
+Link Materi untuk semua konten baru.
 
 ## Memahami hitungan
 
@@ -98,6 +139,8 @@ Tes dashboard menggunakan stub API WordPress; ini bukan pengganti uji XAMPP:
 
 ```text
 php wp-content/plugins/edukasi-hukum-core/tests/test-admin-dashboard.php
+php wp-content/plugins/edukasi-hukum-core/tests/test-media-link.php
+php wp-content/plugins/edukasi-hukum-core/tests/test-media-jenis-media.php
 php wp-content/plugins/edukasi-hukum-core/tests/test-pertanyaan.php
 php wp-content/plugins/edukasi-hukum-core/tests/test-kirim-kasus.php
 ```

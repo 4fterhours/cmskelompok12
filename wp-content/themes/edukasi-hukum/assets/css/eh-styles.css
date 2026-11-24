@@ -1400,6 +1400,24 @@ body.admin-bar header.wp-block-template-part {
 	padding-bottom: 48px;
 }
 
+/*
+ * Ritme khusus halaman Media. Tanpa ini, .eh-public-section menumpuk
+ * padding 48px + 48px sehingga jarak antarseksi berubah-ubah (tergantung
+ * ada tidaknya konten). Pola di bawah: 32px di tepi bawah seksi, 0px di
+ * tepi atas seksi lanjutan, sehingga jarak antarseksi tetap 56px.
+ */
+.eh-public-page #kategori-media,
+.eh-public-page #galeri-media,
+.eh-public-page #alur-infografis {
+	padding-top: 32px;
+	padding-bottom: 32px;
+}
+
+.eh-public-page #galeri-media,
+.eh-public-page #alur-infografis {
+	padding-top: 0;
+}
+
 .eh-section-intro {
 	max-width: 72ch;
 	margin: 0 0 24px;
@@ -2332,21 +2350,103 @@ body.admin-bar header.wp-block-template-part {
 	object-fit: cover;
 }
 
+/*
+ * Katalog media. Struktur kartu: media -> .eh-card-body -> .eh-card-footer.
+ * Semua jarak diatur lewat padding/gap flex (bukan margin antarblok), dan
+ * footer memakai margin-top:auto agar CTA selalu sejajar di dasar kartu
+ * tanpa keluar dari alur normal.
+ */
+.eh-media-gallery,
+.eh-media-gallery *,
+.eh-media-gallery *::before,
+.eh-media-gallery *::after {
+	box-sizing: border-box;
+}
+
+/* Paragraf editorial setelah galeri memiliki margin-top 0 (layout flow WP),
+   jadi jarak galeri -> teks editorial disediakan di sini. */
+.eh-media-gallery {
+	margin: 0 0 24px;
+}
+
+.eh-media-grid {
+	min-width: 0;
+}
+
+/* .eh-card memakai height:100%; untuk grid katalog tinggi baris mengikuti
+   kartu tertinggi agar kartu tidak melewati batas .eh-media-gallery. */
 .eh-media-grid .eh-card {
-	height: 100%;
+	height: auto;
+	min-width: 0;
 }
 
 .eh-media-grid .eh-media-card {
 	margin-block: 0;
 }
 
-.eh-media-source {
-	margin-top: auto;
+/* Gap flex 12px dari .eh-card dinonaktifkan; jarak antarzona dipindah ke
+   padding .eh-card-body dan .eh-card-footer agar konsisten di semua kartu. */
+.eh-media-item {
+	gap: 0;
+	min-width: 0;
 }
 
-.eh-media-source a {
+/* Pembungkus thumbnail/fallback menahan anchor di alur normal: wpautop pada
+   blok shortcode tidak lagi menyisipkan </p> yatim di tengah kartu. */
+.eh-media-card-media {
+	display: block;
+	flex: 0 0 auto;
+	min-width: 0;
+	margin: 0;
+}
+
+.eh-card-body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	padding-top: 18px;
+}
+
+.eh-card-body .eh-badge {
+	align-self: flex-start;
+}
+
+.eh-card-title,
+.eh-card-excerpt {
+	overflow-wrap: break-word;
+}
+
+/* Footer CTA menggantikan <p class="eh-meta"> lama yang menampung dua link
+   sekaligus. Flex-wrap + gap menjaga dua CTA tidak bertumpuk. */
+.eh-card-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	min-width: 0;
+	margin-top: auto;
+	padding-top: 12px;
+	border-top: 1px solid var(--eh-line);
+}
+
+.eh-card-footer a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
 	font-size: 14px;
 	font-weight: 600;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.eh-card-footer .eh-media-cta {
+	font-weight: 700;
+}
+
+.eh-media-gallery > .eh-empty-state {
+	margin: 0;
 }
 
 .eh-media-download {
@@ -2362,6 +2462,43 @@ body.admin-bar header.wp-block-template-part {
 .eh-media-player video {
 	width: 100%;
 	max-width: 100%;
+}
+
+.eh-media-embed__frame {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: var(--eh-radius-card);
+	background-color: var(--eh-navy);
+}
+
+.eh-media-embed__frame iframe {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+.eh-media-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.eh-media-cta:hover {
+	text-decoration: underline;
+}
+
+.eh-media-cta.wp-element-button {
+	text-decoration: none;
+}
+
+.eh-media-notice {
+	margin: 0 0 24px;
 }
 
 .eh-gallery {
@@ -2417,6 +2554,42 @@ body.admin-bar header.wp-block-template-part {
 	width: 100%;
 	height: auto;
 	border-radius: var(--eh-radius-card);
+}
+
+.eh-entry-featured-image__link {
+	display: block;
+	border-radius: var(--eh-radius-card);
+}
+
+.eh-entry-featured-image__link:focus-visible {
+	outline: 3px solid var(--eh-gold);
+	outline-offset: 3px;
+}
+
+.eh-entry-featured-image__caption {
+	margin: 8px 0 0;
+	font-size: 14px;
+	color: var(--eh-ink-muted);
+}
+
+/* Detail Media Edukasi: tanpa gambar unggulan, materi utama langsung mengikuti metadata. */
+.eh-single--media .eh-entry-meta + .eh-media-embed,
+.eh-single--media .eh-entry-meta + .eh-media-player,
+.eh-single--media .eh-entry-meta + .eh-media-download,
+.eh-single--media .eh-entry-meta + .eh-media-notice {
+	margin-top: 24px;
+}
+
+.eh-single--media .eh-entry-header > :last-child {
+	margin-bottom: 0;
+}
+
+.eh-single--media .eh-reading:empty {
+	display: none;
+}
+
+.eh-single--media .eh-entry-header:has(+ .eh-reading:empty) {
+	margin-bottom: 0;
 }
 
 .eh-entry-meta-list {
@@ -2537,6 +2710,32 @@ body.admin-bar header.wp-block-template-part {
 
 	.eh-gallery {
 		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 640px) {
+	.eh-public-page #kategori-media,
+	.eh-public-page #galeri-media,
+	.eh-public-page #alur-infografis {
+		padding-top: 24px;
+		padding-bottom: 24px;
+	}
+
+	.eh-public-page #galeri-media,
+	.eh-public-page #alur-infografis {
+		padding-top: 0;
+	}
+
+	.eh-media-item {
+		padding: 20px;
+	}
+
+	.eh-card-body {
+		padding-top: 16px;
+	}
+
+	.eh-card-footer {
+		gap: 8px 10px;
 	}
 }
 

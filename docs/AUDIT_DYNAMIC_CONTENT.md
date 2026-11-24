@@ -52,16 +52,16 @@ token warna, tipografi, dan tata letak lama tidak diubah; aturan
 | Sumber | Dipakai untuk | Catatan |
 |---|---|---|
 | CPT `kasus` | Bedah Kasus, Kasus Pilihan, Kasus Terbaru, kartu terkait, arsip | `publish` saja; thumbnail dari featured image; excerpt dari post excerpt |
-| CPT `media-edukasi` | Galeri Multimedia, Beranda, detail media | `publish` saja; sumber file/URL dari meta & attachment |
+| CPT `media-edukasi` | Galeri Multimedia, Beranda, detail media, arsip jenis/CPT | `publish` saja; tautan dari `eh_link_materi` (Link Materi) → fallback meta lama/attachment; render per jenis (video/PDF/infografis/artikel/podcast) |
 | CPT `agenda` | Diskusi & Agenda, detail agenda | tidak diubah strukturnya |
 | `post` | Sedang Dibahas, Belajar dari Kasus, detail artikel | Query Loop native |
 | Taxonomy `bidang_hukum` | badge kasus, filter `?bidang=`, chips Beranda, footer | istilah tervalidasi; istilah tak dikenal → empty state |
-| Taxonomy `jenis_media` | filter `?jenis=`, chip kategori, kelas kartu | Video/Infografis/Podcast/PDF/Foto |
+| Taxonomy `jenis_media` | filter `?jenis=`, chip kategori, kelas kartu, arsip `taxonomy-jenis_media.html` | Video/Infografis/Podcast/PDF/Foto/Artikel (Foto dipertahankan untuk konten lama) |
 | Taxonomy `status_kasus` | filter `?status=` | Putusan/Banding/Kasasi |
 | Taxonomy `topik` | detail & arsip `post` | tidak diubah |
 | Komentar native | Sedang Dibahas | hanya `comment_approved = 1` pada konten `publish`; jumlah = `get_comments_number()` |
 | Featured image / attachment | kartu, detail, unduhan | Media Library; fallback berlabel, bukan gambar palsu |
-| Meta `eh_video_url`, `eh_jenis_media`, `eh_instansi`, `eh_tahun`, `eh_nomor_perkara`, `eh_mulai`, `eh_selesai`, `eh_lokasi`, `eh_mode`, `eh_durasi` | detail kartu/single | dibaca dengan `get_post_meta`, di-escape saat output |
+| Meta `eh_link_materi` (Link Materi, meta box + `register_post_meta`, hanya http/https), `eh_video_url`, `eh_jenis_media`, `eh_instansi`, `eh_tahun`, `eh_nomor_perkara`, `eh_mulai`, `eh_selesai`, `eh_lokasi`, `eh_mode`, `eh_durasi` | detail kartu/single | dibaca dengan `get_post_meta`, di-escape saat output |
 
 Tidak ada query SQL langsung ke tabel konten; semuanya memakai `WP_Query`,
 `get_posts()`, `get_terms()`, dan API komentar WordPress. Satu-satunya
@@ -79,8 +79,10 @@ Tidak ada query SQL langsung ke tabel konten; semuanya memakai `WP_Query`,
   `eh_media_categories`, `eh_media_gallery`, `eh_home_media`, `eh_kasus_archive`,
   `eh_kasus_pilihan`, `eh_sedang_dibahas`, `eh_platform_stats`,
   `eh_bidang_hukum_links`, `eh_kasus_meta`, `eh_single_featured_image`,
-  `eh_kasus_terkait`, `eh_media_source`, `eh_media_attachments`,
-  `eh_agenda_meta`, `eh_case_card_media`; helper filter/pagination/empty state.
+  `eh_kasus_terkait`, `eh_media_source`, `eh_media_archive`,
+  `eh_media_catalog_link`, `eh_agenda_meta`, `eh_case_card_media`; helper
+  filter/pagination/empty state; helper render per jenis (provider whitelist
+  YouTube/Vimeo/Spotify/SoundCloud, file langsung, `noopener noreferrer`).
 - `assets/css/eh-styles.css` — bagian 10 baru (filter, empty state, kartu
   ber-gambar, meta detail, pagination, galeri, responsif, reduced-motion).
 - `style.css` — versi tema `0.2.0`.
@@ -89,16 +91,31 @@ Tidak ada query SQL langsung ke tabel konten; semuanya memakai `WP_Query`,
   `footer-columns`, `halaman-diskusi-agenda`, `belajar`,
   `halaman-belajar-dari-kasus`.
 - `templates/` — baru: `single-kasus.html`, `single-media-edukasi.html`,
-  `single-agenda.html`; diubah: `single.html` (generik + `topik`),
-  `archive.html` (Query Loop + pagination).
+  `single-agenda.html`, `taxonomy-jenis_media.html`, `archive-media-edukasi.html`
+  (keduanya memakai `[eh_media_archive]`, bukan shortcode di dalam Query Loop
+  karena shortcode template dieksekusi setelah loop selesai); diubah:
+  `single.html` (generik + `topik`), `archive.html` (Query Loop + pagination).
+  `page-media.html` memakai `wp:pattern` `halaman-media`; fallback
+  `template_include` di `includes/dynamic-content.php` menjaga `/media/`
+  tetap merender katalog dinamis bila template tersebut tidak tersedia.
 - `tests/` — `check-public-pages.py` (assertion disesuaikan + larangan
   placeholder), `test-agenda-query.py` (heading `Sedang Dibahas` + larangan
   `TOPIK CONTOH`), `test-case-form.php` / `test-question-form.php` /
   `check-poll-enqueue.php` (stub `do_shortcode`/`add_shortcode`/`add_filter`),
-  **baru** `test-dynamic-content-http.py` (11 pemeriksaan HTTP read-only).
+  **baru** `test-dynamic-content-http.py` (11 pemeriksaan HTTP read-only),
+  `test-media-helpers.php` (stub WP: URL gate, provider whitelist, render per
+  jenis), `test-media-edukasi-http.py` (katalog, lima jenis, published-only,
+  arsip) + `fixtures-media-edukasi.php` (fixture sementara, `--cleanup`).
 
 **Plugin `wp-content/plugins/edukasi-hukum-core/`**
 
+- `includes/media-link.php` — **baru**: meta `eh_link_materi` + meta box
+  **Link Materi** (kompatibel editor blok), hanya URL http/https.
+- `includes/media-jenis-media.php` + `assets/js/media-jenis-media.js` — **baru**:
+  panel radio **Jenis Media** di editor blok (tanpa build step) yang menulis ke
+  taxonomy `jenis_media` yang sudah ada; panel tag bawaan disembunyikan; aturan
+  satu term per konten ditegakkan di server (`set_object_terms`). Registrasi
+  taxonomy tidak berubah (non-hierarkis, `show_in_rest`).
 - `includes/default-terms.php` — **baru**: menyemai istilah bawaan ke taxonomy
   yang sudah ada saat aktivasi (guard `eh_core_terms_version`), tanpa membuat
   CPT/taxonomy baru.
