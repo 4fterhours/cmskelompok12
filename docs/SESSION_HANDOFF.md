@@ -51,7 +51,8 @@
 ### Tambahan: penyesuaian replace lima Post pengujian (PR terpisah)
 
 - Lima Post pengujian di target (ID `47`/`49`/`51`/`53`/`55`) boleh diganti oleh
-  lima tulisan sumber (`HUKUM PIDANA`, `HUKUM PERDATA`, `HUKUM ITE`,
+  lima tulisan sumber (`HUKUM PIDANA`, `HUKUM PERDATA`,
+  `HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)`,
   `HUKUM PERLINDUNGAN KONSUMEN`, `HUKUM KETENAGAKERJAAN`). Pemetaan tetap di
   `eh_mig_replace_map()` — tidak bisa diubah dari manifest; item lain tetap
   insert-only.
@@ -67,7 +68,13 @@
 - Dry-run yang diharapkan pada paket 33 item: `would-replace: 5`,
   `would-import: 22`, `skip-conflict-slug: 0`, `error: 0`. **Belum ada import
   sungguhan dan tidak ada database pengguna yang diubah.**
-- Pengujian: 586 assertion (167 logika + 349 CLI + 70 web) + 5 renderer, lulus
+- Koreksi pasca-merge: judul sumber #51 semula `HUKUM ITE` (singkatan) sehingga
+  item ITE tidak cocok, tetap insert-only, lalu kena `skip-conflict-slug: 1`
+  (slug manifest `2` = slug target). Pemetaan kini memakai judul aktual
+  `HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)`; validasi target tetap exact
+  (`post` · `2` · `2`), slug hasil tetap `hukum-ite-pengantar`, dan singkatan
+  lama sengaja tidak dicocokkan.
+- Pengujian: 620 assertion (183 logika + 367 CLI + 70 web) + 5 renderer, lulus
   pada PHP 8.1.28 & 8.4.
 
 ## Sesi 2026-11-23 — Audit & Implementasi CMS Dynamic Content (branch sesi, belum di-merge)

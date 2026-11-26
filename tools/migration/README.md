@@ -51,10 +51,12 @@ insert-only. Pemetaan tetap (bukan dari manifest):
 |---|---|---|---|
 | `47` | post · `Hukum Pidana` · `hukum-pidana` | HUKUM PIDANA | `hukum-pidana` |
 | `49` | post · `1` · `1` | HUKUM PERDATA | `hukum-perdata-pengantar` |
-| `51` | post · `2` · `2` | HUKUM ITE | `hukum-ite-pengantar` |
+| `51` | post · `2` · `2` | HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE) | `hukum-ite-pengantar` |
 | `53` | post · `3` · `3` | HUKUM PERLINDUNGAN KONSUMEN | `hukum-konsumen-pengantar` |
 | `55` | post · `4` · `4` | HUKUM KETENAGAKERJAAN | `hukum-ketenagakerjaan-pengantar` |
 
+- Judul sumber harus sama dengan judul aktual manifest (singkatan seperti
+  `HUKUM ITE` tidak dicocokkan).
 - Mismatch satu field saja → entri `error`, konten target tidak disentuh.
 - ID dipertahankan, hasil **Draft**, featured image tidak diganti.
 - Konten lama dicadangkan (`_eh_migration_replace_backup`) dan dipulihkan oleh
@@ -75,7 +77,7 @@ C:\xampp\php\php.exe tools\migration\tests\run-renderer-test.php    # bukti peri
 Tanpa PHP terpasang: `npm install --no-save php-wasm && node tools/migration/tests/run-node.cjs`
 (set `PHP_VERSION=8.1` untuk menguji dengan PHP 8.1).
 
-Hasil rujukan: **586 assertion lulus, 0 gagal** (167 logika + 349 CLI + 70 web) + 5 uji renderer podcast, pada
+Hasil rujukan: **620 assertion lulus, 0 gagal** (183 logika + 367 CLI + 70 web) + 5 uji renderer podcast, pada
 PHP 8.1.28 (PHP-WASM) dan PHP 8.4, tanpa database.
 
 ## Struktur

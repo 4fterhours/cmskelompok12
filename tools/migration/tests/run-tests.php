@@ -543,6 +543,16 @@ t_same(
 	'Empat slug angka diganti slug terbaca'
 );
 t_same( 'post', $replace_map[0]['target_type'], 'Replace hanya untuk tipe post' );
+// Target #51 memakai judul sumber AKTUAL dari manifest, bukan singkatan.
+t_same(
+	'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)',
+	$replace_map[2]['source_title'],
+	'Judul sumber #51 memakai judul aktual manifest'
+);
+t_same( 51, (int) $replace_map[2]['target_id'], 'Pemetaan ITE tetap target #51' );
+t_same( '2', $replace_map[2]['target_title'], 'Target #51 tetap harus berjudul "2"' );
+t_same( '2', $replace_map[2]['target_slug'], 'Target #51 tetap harus berslug "2"' );
+t_same( 'hukum-ite-pengantar', $replace_map[2]['new_slug'], 'Slug hasil #51 tetap hukum-ite-pengantar' );
 
 $existing_replace = array(
 	array( 'id' => 47, 'type' => 'post', 'slug' => 'hukum-pidana', 'title' => 'Hukum Pidana', 'identity' => '' ),
@@ -552,7 +562,7 @@ $existing_replace = array(
 	array( 'id' => 55, 'type' => 'post', 'slug' => '4', 'title' => '4', 'identity' => '' ),
 	array( 'id' => 90, 'type' => 'post', 'slug' => 'konten-lain', 'title' => 'Konten Lain', 'identity' => '' ),
 );
-$replace_titles = array( 'HUKUM PIDANA', 'HUKUM PERDATA', 'HUKUM ITE', 'HUKUM PERLINDUNGAN KONSUMEN', 'HUKUM KETENAGAKERJAAN' );
+$replace_titles = array( 'HUKUM PIDANA', 'HUKUM PERDATA', 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)', 'HUKUM PERLINDUNGAN KONSUMEN', 'HUKUM KETENAGAKERJAAN' );
 $replace_items  = array();
 foreach ( $replace_titles as $i => $source_title ) {
 	$replace_items[] = t_item(
@@ -598,6 +608,61 @@ $kasus_plan = eh_mig_validate_manifest(
 	array( 'items' => array( t_item( array( 'source_id' => 5011, 'source_type' => 'kasus', 'title' => 'HUKUM PIDANA', 'slug' => 'hukum-pidana-kasus' ) ) ) )
 )['items'];
 t_same( null, eh_mig_replace_match( $kasus_plan[0] ), 'Tipe kasus tetap insert-only (bukan replace)' );
+
+// Target #51: judul sumber aktual (dari manifest) dicocokkan sempit.
+$ite_item = function ( $title ) {
+	return t_item(
+		array(
+			'source_id'   => 5021,
+			'source_type' => 'post',
+			'title'       => $title,
+			// Slug manifest untuk item ini adalah "2" (sama dengan slug target),
+			// sehingga tanpa replace akan menjadi skip-conflict-slug.
+			'slug'        => '2',
+		)
+	);
+};
+$ite_existing = array( array( 'id' => 51, 'type' => 'post', 'slug' => '2', 'title' => '2', 'identity' => '' ) );
+$ite_plan     = eh_mig_validate_manifest( array( 'items' => array( $ite_item( 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)' ) ) ) )['items'];
+$ite_match    = eh_mig_replace_match( $ite_plan[0] );
+t_same( 51, (int) $ite_match['target_id'], 'Judul ITE aktual cocok ke target #51' );
+$ite_applied = eh_mig_apply_replace( $ite_plan, $ite_existing );
+t_same( 'would-replace', $ite_applied[0]['action'], 'Judul ITE aktual => would-replace' );
+t_same( 51, $ite_applied[0]['target_id'], 'Target #51 dipertahankan pada rencana replace' );
+t_same( 'hukum-ite-pengantar', $ite_applied[0]['normalized']['slug'], 'Slug angka "2" diganti slug ITE terbaca' );
+t_same(
+	'would-replace',
+	eh_mig_detect_duplicates( $ite_applied, $ite_existing )[0]['action'],
+	'Deteksi duplikasi tidak menjadikan ITE skip-conflict-slug'
+);
+
+// Singkatan lama TIDAK dicocokkan: pemetaan tetap sempit, bukan diperluas.
+$short_plan    = eh_mig_validate_manifest( array( 'items' => array( $ite_item( 'HUKUM ITE' ) ) ) )['items'];
+t_same( null, eh_mig_replace_match( $short_plan[0] ), 'Singkatan "HUKUM ITE" tidak memicu replace' );
+$short_applied = eh_mig_apply_replace( $short_plan, $ite_existing );
+t_same( 'would-import', $short_applied[0]['action'], 'Singkatan lama tetap insert-only sebelum deteksi duplikasi' );
+t_same(
+	'skip-conflict-slug',
+	eh_mig_detect_duplicates( $short_applied, $ite_existing )[0]['action'],
+	'Slug "2" tanpa replace tetap konflik (konten target tidak ditimpa)'
+);
+
+// Validasi exact target #51 tidak dilonggarkan.
+$ite_wrong_title = eh_mig_apply_replace(
+	eh_mig_validate_manifest( array( 'items' => array( $ite_item( 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)' ) ) ) )['items'],
+	array( array( 'id' => 51, 'type' => 'post', 'slug' => '2', 'title' => 'HUKUM ITE', 'identity' => '' ) )
+);
+t_same( 'error', $ite_wrong_title[0]['action'], 'Judul target #51 bukan "2" => replace diblokir' );
+$ite_wrong_slug = eh_mig_apply_replace(
+	eh_mig_validate_manifest( array( 'items' => array( $ite_item( 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)' ) ) ) )['items'],
+	array( array( 'id' => 51, 'type' => 'post', 'slug' => 'hukum-ite', 'title' => '2', 'identity' => '' ) )
+);
+t_same( 'error', $ite_wrong_slug[0]['action'], 'Slug target #51 bukan "2" => replace diblokir' );
+$ite_wrong_type = eh_mig_apply_replace(
+	eh_mig_validate_manifest( array( 'items' => array( $ite_item( 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)' ) ) ) )['items'],
+	array( array( 'id' => 51, 'type' => 'kasus', 'slug' => '2', 'title' => '2', 'identity' => '' ) )
+);
+t_same( 'error', $ite_wrong_type[0]['action'], 'post_type target #51 bukan post => replace diblokir' );
 
 // Satu item, kondisi target dimanipulasi.
 $one_replace = function ( $existing_rows, $title = 'HUKUM PIDANA' ) {

@@ -923,8 +923,10 @@ function c_replace_manifest() {
 			array(
 				'source_id'   => 7103,
 				'source_type' => 'post',
-				'title'       => 'HUKUM ITE',
-				'slug'        => 'hukum-ite',
+				// Judul & slug aktual dari manifest sumber: slug "2" sama dengan
+				// slug target #51, sehingga tanpa replace akan menjadi konflik.
+				'title'       => 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)',
+				'slug'        => '2',
 				'content'     => '<!-- wp:paragraph --><p>Isi baru ite.</p><!-- /wp:paragraph -->',
 				'excerpt'     => 'Ringkasan baru ite',
 				'date'        => '2024-07-08 09:10:11',
@@ -1001,6 +1003,11 @@ foreach ( $old_replace as $id => $before ) {
 	c_same( 'catatan lama #' . $id, EH_Test_Store::$meta[ $id ]['eh_catatan_lama'], 'Meta lain #' . $id . ' tidak dihapus' );
 }
 c_same( 'HUKUM PERDATA', EH_Test_Store::$posts[49]['post_title'], 'Judul target #49 diganti judul sumber' );
+c_same(
+	'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)',
+	EH_Test_Store::$posts[51]['post_title'],
+	'Judul target #51 diganti judul sumber aktual (ITE)'
+);
 c_same( 'hukum-perdata-pengantar', EH_Test_Store::$posts[49]['post_name'], 'Slug angka "1" diganti slug terbaca' );
 c_same( 'hukum-ite-pengantar', EH_Test_Store::$posts[51]['post_name'], 'Slug angka "2" diganti slug terbaca' );
 c_same( 'hukum-konsumen-pengantar', EH_Test_Store::$posts[53]['post_name'], 'Slug angka "3" diganti slug terbaca' );
@@ -1079,6 +1086,66 @@ c_same( 'Isi pengujian lama #47', EH_Test_Store::$posts[47]['post_content'], 'Is
 c_same( '', (string) ( EH_Test_Store::$meta[47]['_eh_migration_source_id'] ?? '' ), 'Tidak ada meta migrasi di #47' );
 c_same( 'HUKUM PERDATA', EH_Test_Store::$posts[49]['post_title'], 'Target lain yang valid tetap diganti' );
 c_same( 'draft', EH_Test_Store::$posts[49]['post_status'], 'Target lain tetap Draft' );
+
+// --- Judul sumber yang diperluas tidak boleh mengganti mapping sempit ---
+// Regresi: singkatan "HUKUM ITE" (judul lama) BUKAN judul sumber aktual.
+// Item seperti ini tidak boleh menjadi replace; tetap insert-only dan, karena
+// slug manifest "2" sama dengan slug target #51, berakhir skip-conflict-slug.
+$old_ite = c_replace_setup();
+$manifest_ite_short = c_manifest(
+	array(
+		c_item(
+			array(
+				'source_id'   => 7301,
+				'source_type' => 'post',
+				'title'       => 'HUKUM ITE',
+				'slug'        => '2',
+				'content'     => '<!-- wp:paragraph --><p>Isi ITE versi singkat.</p><!-- /wp:paragraph -->',
+				'date'        => '2024-07-08 09:10:11',
+			)
+		),
+	)
+);
+$result_ite_short = $tmproot . '/replace-ite-short.json';
+$r = c_run( array( '--manifest=' . $manifest_ite_short, '--as-user=admin', '--result=' . $result_ite_short ) );
+c_same( 0, $r['code'], 'Dry-run singkatan lama exit 0' );
+c_assert( false !== strpos( $r['out'], 'would-replace: 0' ), 'Singkatan lama tidak menghasilkan replace' );
+c_assert( false !== strpos( $r['out'], 'would-import: 0' ), 'Singkatan lama tidak diimpor sebagai konten baru' );
+c_assert( false !== strpos( $r['out'], 'skip-conflict-slug: 1' ), 'Singkatan lama berakhir skip-conflict-slug (tidak menimpa)' );
+c_assert( false !== strpos( $r['out'], 'error: 0' ), 'Singkatan lama bukan error' );
+$rt_ite_short = json_decode( (string) file_get_contents( $result_ite_short ), true );
+c_same( 'skip-conflict-slug', $rt_ite_short['entries'][0]['action'], 'Entri singkatan lama tetap skip-conflict-slug' );
+c_same( false, isset( $rt_ite_short['entries'][0]['replaced'] ), 'Singkatan lama tidak ditandai replace' );
+c_same( '2', EH_Test_Store::$posts[51]['post_title'], 'Target #51 tidak disentuh oleh judul singkat' );
+c_same( '2', EH_Test_Store::$posts[51]['post_name'], 'Slug target #51 tidak disentuh oleh judul singkat' );
+c_same( 'publish', EH_Test_Store::$posts[51]['post_status'], 'Status target #51 tidak disentuh oleh judul singkat' );
+c_same( '', (string) ( EH_Test_Store::$meta[51]['_eh_migration_source_id'] ?? '' ), 'Tidak ada meta migrasi di target #51' );
+
+// Judul aktual dengan kondisi target yang tidak persis tetap diblokir.
+EH_Test_Store::$posts[51]['post_title'] = 'Judul Target Berubah';
+$manifest_ite_actual = c_manifest(
+	array(
+		c_item(
+			array(
+				'source_id'   => 7302,
+				'source_type' => 'post',
+				'title'       => 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)',
+				'slug'        => '2',
+				'content'     => '<!-- wp:paragraph --><p>Isi ITE.</p><!-- /wp:paragraph -->',
+				'date'        => '2024-07-08 09:10:11',
+			)
+		),
+	)
+);
+$result_ite_actual = $tmproot . '/replace-ite-actual.json';
+$r = c_run( array( '--manifest=' . $manifest_ite_actual, '--as-user=admin', '--result=' . $result_ite_actual ) );
+c_same( 0, $r['code'], 'Dry-run ITE dengan target berubah exit 0' );
+c_assert( false !== strpos( $r['out'], 'would-replace: 0' ), 'Target #51 tidak cocok => tidak ada replace' );
+$rt_ite_actual = json_decode( (string) file_get_contents( $result_ite_actual ), true );
+c_same( 'error', $rt_ite_actual['entries'][0]['action'], 'Target #51 berubah => error (validasi exact)' );
+c_assert( false !== strpos( implode( ' ', $rt_ite_actual['entries'][0]['errors'] ), 'tidak cocok' ), 'Alasan target #51 tidak cocok dilaporkan' );
+c_same( 'Judul Target Berubah', EH_Test_Store::$posts[51]['post_title'], 'Target #51 berubah tidak disentuh' );
+c_same( '', (string) ( EH_Test_Store::$meta[51]['_eh_migration_source_id'] ?? '' ), 'Tidak ada meta migrasi setelah blokir ITE' );
 
 // --- Rollback: pulihkan konten pengujian lama (ID tetap), hapus insert baru ---
 $old_restore = c_replace_setup();
