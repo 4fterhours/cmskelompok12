@@ -1,10 +1,13 @@
 # Alat Migrasi Edukasi Hukum (sekali-pakai)
 
 Utilitas untuk memindahkan konten dari situs sumber ke situs target **tanpa**
-restore `.wpress`, tanpa mengganti database, dan tanpa menimpa konten existing.
+restore `.wpress`, tanpa mengganti database, dan tanpa menimpa konten existing —
+kecuali **lima Post pengujian** yang boleh diganti lewat pemetaan eksplisit.
 
 - **Default aman:** menjalankan `migrate.php` tanpa `--import` = **dry-run**.
 - **Import selalu Draft**, tidak pernah publish otomatis.
+- **Insert-only**, kecuali lima replace eksplisit (ID 47/49/51/53/55) yang
+  memverifikasi ID + post_type + judul + slug target lebih dulu.
 - **Tanpa WP-CLI** — cukup PHP bawaan XAMPP.
 - **Tanpa sideload** PDF/attachment, tanpa URL localhost publik, tanpa user baru.
 
@@ -26,18 +29,36 @@ Tanpa argumen `--import`, perintah di atas hanya menulis rencana JSON ke
 | Perintah | Efek |
 |---|---|
 | `--manifest=PATH --as-user=LOGIN` | Dry-run (default). Tidak menulis DB. |
-| `--import` | Buat konten baru sebagai **Draft**; lewati yang sudah ada. |
+| `--import` | Buat konten baru sebagai **Draft**; lewati yang sudah ada. Lima Post pengujian di-replace (ID dipertahankan). |
 | `--only=TYPE` | Filter `media-edukasi` / `kasus` / `post`. |
 | `--source-id=ID` | Proses satu item. |
 | `--limit=N --offset=N` | Import bertahap. |
 | `--result=PATH` | Lokasi manifest hasil (default `data/result-<waktu>.json`). |
 | `--rollback --result=PATH` | Rollback **dry-run**: daftar kandidat hapus. |
-| `--rollback --result=PATH --execute` | Hapus post hasil impor yang terverifikasi. |
+| `--rollback --result=PATH --execute` | Hapus post hasil impor; pulihkan konten lama hasil replace (bila belum diedit). |
 | `--wp-load=PATH` | Path `wp-load.php` bila tidak dijalankan dari root WP. |
 | `--help` | Bantuan. |
 
 Mode lain yang tidak sah (mis. `--execute` tanpa `--import`/`--rollback`)
 ditolak dengan exit code 1.
+
+## Replace lima Post pengujian
+
+`eh_mig_replace_map()` (`lib/EhMig.php`) adalah satu-satunya pengecualian
+insert-only. Pemetaan tetap (bukan dari manifest):
+
+| Target | Harus cocok persis saat ini | Sumber (judul) | Slug hasil |
+|---|---|---|---|
+| `47` | post · `Hukum Pidana` · `hukum-pidana` | HUKUM PIDANA | `hukum-pidana` |
+| `49` | post · `1` · `1` | HUKUM PERDATA | `hukum-perdata-pengantar` |
+| `51` | post · `2` · `2` | HUKUM ITE | `hukum-ite-pengantar` |
+| `53` | post · `3` · `3` | HUKUM PERLINDUNGAN KONSUMEN | `hukum-konsumen-pengantar` |
+| `55` | post · `4` · `4` | HUKUM KETENAGAKERJAAN | `hukum-ketenagakerjaan-pengantar` |
+
+- Mismatch satu field saja → entri `error`, konten target tidak disentuh.
+- ID dipertahankan, hasil **Draft**, featured image tidak diganti.
+- Konten lama dicadangkan (`_eh_migration_replace_backup`) dan dipulihkan oleh
+  rollback selama hasil migrasi belum diedit pengguna.
 
 ## Pengujian
 
@@ -54,7 +75,7 @@ C:\xampp\php\php.exe tools\migration\tests\run-renderer-test.php    # bukti peri
 Tanpa PHP terpasang: `npm install --no-save php-wasm && node tools/migration/tests/run-node.cjs`
 (set `PHP_VERSION=8.1` untuk menguji dengan PHP 8.1).
 
-Hasil rujukan: **353 assertion lulus, 0 gagal** (121 logika + 173 CLI + 59 web) + 5 uji renderer podcast, pada
+Hasil rujukan: **586 assertion lulus, 0 gagal** (167 logika + 349 CLI + 70 web) + 5 uji renderer podcast, pada
 PHP 8.1.28 (PHP-WASM) dan PHP 8.4, tanpa database.
 
 ## Struktur
@@ -76,7 +97,8 @@ tests/             Pengujian + stub WordPress in-memory
 - Web: login admin + nonce `eh_mig_dryrun`; tidak ada jalur impor via browser.
 - `data/.htaccess` menolak akses publik ke manifest & hasil.
 - `tools/migration/.htaccess` menolak akses web ke `migrate.php` dan `lib/*`.
-- Rollback hanya menghapus post yang meta identitas sumbernya cocok.
+- Rollback hanya menyentuh post yang meta identitas sumbernya cocok; entri replace dipulihkan (bukan dihapus) dari cadangan konten lama.
+- Featured image tidak pernah diganti oleh migrator.
 
 ## Kebijakan yang ditegakkan alat
 

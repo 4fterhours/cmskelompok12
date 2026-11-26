@@ -66,7 +66,12 @@ class EH_Test_Store {
  * @return int ID.
  */
 function eh_test_add_post( $data ) {
-	$id = EH_Test_Store::$next_id++;
+	// ID eksplisit hanya dipakai pengujian (mis. target replace #47); import
+	// nyata tidak pernah mengirim ID sehingga selalu memakai ID baru.
+	$id = isset( $data['ID'] ) ? (int) $data['ID'] : EH_Test_Store::$next_id++;
+	if ( $id >= EH_Test_Store::$next_id ) {
+		EH_Test_Store::$next_id = $id + 1;
+	}
 	// WordPress menjalankan wp_unslash() di wp_insert_post(); stub menirunya
 	// agar pengujian dapat membuktikan alat mengirim data ber-slash dengan benar.
 	EH_Test_Store::$posts[ $id ] = array(
@@ -192,9 +197,40 @@ function get_post( $id ) {
  * @param bool $single Single.
  * @return mixed
  */
-function get_post_meta( $id, $key, $single = false ) {
+function get_post_meta( $id, $key = '', $single = false ) {
+	$id = (int) $id;
+	// Tanpa key: kembalikan seluruh meta sebagai key => daftar nilai (seperti WP).
+	if ( '' === (string) $key ) {
+		$all = isset( EH_Test_Store::$meta[ $id ] ) ? (array) EH_Test_Store::$meta[ $id ] : array();
+		$out = array();
+		foreach ( $all as $k => $v ) {
+			$out[ (string) $k ] = array( $v );
+		}
+		return $out;
+	}
 	$v = isset( EH_Test_Store::$meta[ $id ][ $key ] ) ? EH_Test_Store::$meta[ $id ][ $key ] : '';
 	return $single ? $v : array( $v );
+}
+
+/**
+ * @param int $id Post ID.
+ * @param string $key Meta key.
+ * @param mixed $value Value.
+ * @return bool
+ */
+function add_post_meta( $id, $key, $value ) {
+	EH_Test_Store::$meta[ $id ][ $key ] = $value;
+	return true;
+}
+
+/**
+ * @param int $id Post ID.
+ * @param string $key Meta key.
+ * @return bool
+ */
+function delete_post_meta( $id, $key ) {
+	unset( EH_Test_Store::$meta[ $id ][ $key ] );
+	return true;
 }
 
 /**
@@ -346,6 +382,94 @@ function get_gmt_from_date( $date ) {
  */
 function wp_insert_post( $postarr, $wp_error = false ) {
 	return eh_test_add_post( $postarr );
+}
+
+/**
+ * Cermin wp_update_post() untuk subset field yang ditulis migrator.
+ *
+ * Teks di-unslash seperti WordPress asli (wp_update_post menjalankan
+ * wp_unslash()), sehingga data ber-slash dari alat tidak korup.
+ *
+ * @param array $postarr Data post (wajib ID).
+ * @param bool $wp_error Tidak dipakai.
+ * @return int ID post, atau 0 bila post tidak ada.
+ */
+function wp_update_post( $postarr, $wp_error = false ) {
+	$id = isset( $postarr['ID'] ) ? (int) $postarr['ID'] : 0;
+	if ( $id <= 0 || ! isset( EH_Test_Store::$posts[ $id ] ) ) {
+		return 0;
+	}
+	foreach ( array( 'post_title', 'post_content', 'post_excerpt' ) as $k ) {
+		if ( isset( $postarr[ $k ] ) ) {
+			EH_Test_Store::$posts[ $id ][ $k ] = wp_unslash( (string) $postarr[ $k ] );
+		}
+	}
+	foreach ( array( 'post_type', 'post_status', 'post_name', 'post_date', 'post_date_gmt' ) as $k ) {
+		if ( isset( $postarr[ $k ] ) ) {
+			EH_Test_Store::$posts[ $id ][ $k ] = (string) $postarr[ $k ];
+		}
+	}
+	if ( isset( $postarr['post_author'] ) ) {
+		EH_Test_Store::$posts[ $id ]['post_author'] = (int) $postarr['post_author'];
+	}
+	// WordPress menghitung ulang GMT bila post_date berubah tanpa post_date_gmt.
+	if ( isset( $postarr['post_date'] ) && ! isset( $postarr['post_date_gmt'] ) ) {
+		EH_Test_Store::$posts[ $id ]['post_date_gmt'] = get_gmt_from_date( (string) $postarr['post_date'] );
+	}
+	return $id;
+}
+
+/**
+ * Daftar taxonomy terdaftar untuk sebuah tipe post (subset situs target).
+ *
+ * @param string $type Tipe post.
+ * @return string[]
+ */
+function get_object_taxonomies( $type, $output = 'names' ) {
+	$map = array(
+		'post'          => array( 'category', 'post_tag', 'topik', 'bidang_hukum' ),
+		'kasus'         => array( 'bidang_hukum', 'status_kasus' ),
+		'media-edukasi' => array( 'jenis_media', 'topik' ),
+	);
+	return isset( $map[ $type ] ) ? $map[ $type ] : array();
+}
+
+/**
+ * @param int $id Post ID.
+ * @param string $tax Taxonomy.
+ * @param array $args Argumen (fields=ids didukung).
+ * @return array
+ */
+function wp_get_object_terms( $id, $tax, $args = array() ) {
+	$ids = isset( EH_Test_Store::$terms[ (int) $id ][ $tax ] ) ? (array) EH_Test_Store::$terms[ (int) $id ][ $tax ] : array();
+	$ids = array_values( array_map( 'intval', $ids ) );
+	if ( isset( $args['fields'] ) && 'ids' === $args['fields'] ) {
+		return $ids;
+	}
+	$out = array();
+	foreach ( $ids as $term_id ) {
+		$out[] = (object) array( 'term_id' => $term_id, 'slug' => 'term-' . $term_id, 'name' => 'term-' . $term_id );
+	}
+	return $out;
+}
+
+/**
+ * @param int $id Post ID.
+ * @param int $attachment_id Attachment ID.
+ * @return bool
+ */
+function set_post_thumbnail( $id, $attachment_id ) {
+	EH_Test_Store::$thumbnail[ (int) $id ] = (int) $attachment_id;
+	return true;
+}
+
+/**
+ * @param int $id Post ID.
+ * @return bool
+ */
+function delete_post_thumbnail( $id ) {
+	unset( EH_Test_Store::$thumbnail[ (int) $id ] );
+	return true;
 }
 
 /**

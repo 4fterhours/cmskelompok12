@@ -250,9 +250,26 @@ function eh_mig_cli_migrate( $args, $as_user, $wp_load, $import ) {
 		$plans = $filtered;
 	}
 
-	$plans  = eh_mig_detect_duplicates( $plans, eh_mig_wp_list_existing() );
-	$mode   = $import ? 'import' : 'dry-run';
-	$counts = eh_mig_cli_counts( $plans );
+	// Replace eksplisit (lima pemetaan) diterapkan lebih dulu agar ID target
+	// dikenali sebagai tujuan replace, bukan konflik slug. Item lain tetap
+	// insert-only dan melewati deteksi duplikasi seperti biasa.
+	$existing = eh_mig_wp_list_existing();
+	$plans    = eh_mig_apply_replace( $plans, $existing );
+	$plans    = eh_mig_detect_duplicates( $plans, $existing );
+	$mode     = $import ? 'import' : 'dry-run';
+	// Ringkasan selalu menampilkan empat angka kunci (termasuk nol, urutan
+	// tetap) agar hasil dry-run mudah dibandingkan dengan rencana yang
+	// disetujui; aksi lain menyusul di belakangnya.
+	$raw_counts = eh_mig_cli_counts( $plans );
+	$counts     = array();
+	foreach ( array( 'would-import', 'would-replace', 'skip-conflict-slug', 'error' ) as $key ) {
+		$counts[ $key ] = isset( $raw_counts[ $key ] ) ? $raw_counts[ $key ] : 0;
+	}
+	foreach ( $raw_counts as $key => $n ) {
+		if ( ! isset( $counts[ $key ] ) ) {
+			$counts[ $key ] = $n;
+		}
+	}
 
 	echo 'Mode: ' . $mode . ' | Item: ' . count( $plans ) . "\n";
 	foreach ( $counts as $action => $count ) {
@@ -263,6 +280,9 @@ function eh_mig_cli_migrate( $args, $as_user, $wp_load, $import ) {
 		$title  = isset( $plan['title'] ) ? $plan['title'] : '(tanpa judul)';
 		$action = isset( $plan['action'] ) ? $plan['action'] : 'error';
 		$flags  = array();
+		if ( ! empty( $plan['replace'] ) ) {
+			$flags[] = 'REPLACE #' . (int) $plan['replace']['target_id'];
+		}
 		if ( ! empty( $plan['normalized']['blocked'] ) ) {
 			$flags[] = 'BLOCKED/Draft';
 		}
@@ -298,24 +318,43 @@ function eh_mig_cli_migrate( $args, $as_user, $wp_load, $import ) {
 		return 0;
 	}
 
-	// Import: hanya would-import (selalu Draft, tidak menimpa existing).
+	// Import: would-import selalu Draft; would-replace hanya untuk lima
+	// pemetaan eksplisit yang targetnya sudah terverifikasi (ID dipertahankan).
 	$imported = 0;
+	$replaced = 0;
 	$failed   = 0;
 	foreach ( $plans as $i => $plan ) {
-		if ( ! isset( $plan['action'] ) || 'would-import' !== $plan['action'] || empty( $plan['normalized'] ) ) {
+		$action = isset( $plan['action'] ) ? $plan['action'] : '';
+		if ( empty( $plan['normalized'] ) || ! in_array( $action, array( 'would-import', 'would-replace' ), true ) ) {
 			continue;
 		}
-		$r = eh_mig_wp_import_item( $plan['normalized'], (int) $admin['user_id'] );
+		if ( 'would-replace' === $action ) {
+			if ( empty( $plan['replace'] ) ) {
+				$plans[ $i ]['action']   = 'error';
+				$plans[ $i ]['errors'][] = 'Pemetaan replace tidak tersedia — dibatalkan.';
+				$failed++;
+				continue;
+			}
+			$r = eh_mig_wp_replace_item( $plan['normalized'], (int) $admin['user_id'], $plan['replace'] );
+		} else {
+			$r = eh_mig_wp_import_item( $plan['normalized'], (int) $admin['user_id'] );
+		}
 		if ( $r['ok'] ) {
-			$plans[ $i ]['action']    = 'imported';
 			$plans[ $i ]['target_id'] = (int) $r['target_id'];
-			$imported++;
-			echo ' + Diimpor #' . $r['target_id'] . ' [' . $plan['normalized']['source_type'] . '] ' . $plan['normalized']['title'] . "\n";
+			if ( 'would-replace' === $action ) {
+				$plans[ $i ]['action'] = 'replaced';
+				$replaced++;
+				echo ' ~ Diganti #' . $r['target_id'] . ' [post] ' . $plan['normalized']['title'] . " (ID dipertahankan, Draft)\n";
+			} else {
+				$plans[ $i ]['action'] = 'imported';
+				$imported++;
+				echo ' + Diimpor #' . $r['target_id'] . ' [' . $plan['normalized']['source_type'] . '] ' . $plan['normalized']['title'] . "\n";
+			}
 		} else {
 			$plans[ $i ]['action']   = 'error';
 			$plans[ $i ]['errors'][] = $r['error'];
 			$failed++;
-			eh_mig_cli_err( ' X Gagal impor "' . $plan['normalized']['title'] . '": ' . $r['error'] );
+			eh_mig_cli_err( ' X Gagal ' . ( 'would-replace' === $action ? 'replace' : 'impor' ) . ' "' . $plan['normalized']['title'] . '": ' . $r['error'] );
 		}
 	}
 	$result = eh_mig_build_result( $plans, 'import', array( 'manifest' => basename( $manifest_path ) ) );
@@ -323,9 +362,22 @@ function eh_mig_cli_migrate( $args, $as_user, $wp_load, $import ) {
 		eh_mig_cli_err( 'Gagal menulis manifest hasil ke: ' . $result_path );
 		return 1;
 	}
-	echo 'Import selesai: ' . $imported . ' Diimpor (Draft), ' . $failed . " gagal.\n";
+	$blocked = 0;
+	foreach ( $plans as $plan ) {
+		if ( isset( $plan['action'] ) && 'error' === $plan['action'] ) {
+			$blocked++;
+		}
+	}
+	$summary = 'Import selesai: ' . $imported . ' Diimpor (Draft)';
+	if ( $replaced > 0 ) {
+		$summary .= ', ' . $replaced . ' Diganti (Draft, ID dipertahankan)';
+	}
+	if ( $blocked > 0 ) {
+		$summary .= ', ' . $blocked . ' diblokir (tidak ditulis)';
+	}
+	echo $summary . ', ' . $failed . " gagal.\n";
 	echo 'Manifest hasil: ' . $result_path . "\n";
-	return $failed > 0 ? 1 : 0;
+	return ( $failed > 0 || $blocked > 0 ) ? 1 : 0;
 }
 
 /**
@@ -376,26 +428,36 @@ function eh_mig_cli_rollback( $args, $as_user, $wp_load ) {
 
 	echo 'Rollback (' . ( $execute ? 'EXECUTE' : 'dry-run' ) . '): ' . count( $to_delete ) . " post terverifikasi.\n";
 	foreach ( $to_delete as $entry ) {
-		echo ' - [' . $entry['source_type'] . '] ' . $entry['title'] . ' (target #' . $entry['target_id'] . ")\n";
+		$tag = eh_mig_wp_is_replace_entry( $entry ) ? ' [dipulihkan]' : '';
+		echo ' - [' . $entry['source_type'] . '] ' . $entry['title'] . ' (target #' . $entry['target_id'] . ')' . $tag . "\n";
 	}
 	foreach ( $skipped as $row ) {
 		echo ' . DILEWATI #' . (int) $row['entry']['target_id'] . ' [' . $row['entry']['source_type'] . '] ' . $row['entry']['title'] . ' — ' . $row['reason'] . "\n";
 	}
 	if ( ! $execute ) {
-		echo "Dry-run: belum ada yang dihapus. Tambahkan --execute untuk menghapus.\n";
+		echo "Dry-run: belum ada yang dipulihkan/dihapus. Tambahkan --execute untuk menjalankan rollback.\n";
 		return 0;
 	}
-	$ok   = 0;
-	$fail = 0;
+	$restored = 0;
+	$deleted  = 0;
+	$fail     = 0;
 	foreach ( $to_delete as $entry ) {
 		$r = eh_mig_wp_rollback_entry( $entry );
-		if ( $r['ok'] ) {
-			$ok++;
-		} else {
+		if ( ! $r['ok'] ) {
 			$fail++;
 			eh_mig_cli_err( 'Gagal rollback #' . $entry['target_id'] . ': ' . $r['error'] );
+			continue;
+		}
+		if ( ! empty( $r['restored'] ) ) {
+			$restored++;
+		} else {
+			$deleted++;
 		}
 	}
-	echo 'Rollback selesai: ' . $ok . ' dihapus, ' . $fail . " gagal.\n";
+	if ( $restored > 0 ) {
+		echo 'Rollback selesai: ' . $restored . ' dipulihkan, ' . $deleted . ' dihapus, ' . $fail . " gagal.\n";
+	} else {
+		echo 'Rollback selesai: ' . $deleted . ' dihapus, ' . $fail . " gagal.\n";
+	}
 	return $fail > 0 ? 1 : 0;
 }

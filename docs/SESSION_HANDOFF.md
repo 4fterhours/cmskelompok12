@@ -48,6 +48,28 @@
   "Tonton Podcast": dibuktikan `tests/run-renderer-test.php` memakai fungsi
   asli tema (audio provider hanya Spotify/SoundCloud) — perlu PR tema terpisah.
 
+### Tambahan: penyesuaian replace lima Post pengujian (PR terpisah)
+
+- Lima Post pengujian di target (ID `47`/`49`/`51`/`53`/`55`) boleh diganti oleh
+  lima tulisan sumber (`HUKUM PIDANA`, `HUKUM PERDATA`, `HUKUM ITE`,
+  `HUKUM PERLINDUNGAN KONSUMEN`, `HUKUM KETENAGAKERJAAN`). Pemetaan tetap di
+  `eh_mig_replace_map()` — tidak bisa diubah dari manifest; item lain tetap
+  insert-only.
+- Proteksi: verifikasi **persis** ID + `post_type` + judul + slug target sebelum
+  menulis; mismatch = `error` (konten target tidak disentuh, `--import` exit 1).
+  ID dipertahankan, hasil Draft, slug angka (`1`–`4`) menjadi slug terbaca,
+  featured image tidak diganti.
+- Cadangan `_eh_migration_replace_backup` (+ hash) memuat seluruh field post,
+  taxonomy, metadata non-migrasi, dan featured image. Rollback memulihkan
+  konten lama dengan ID yang sama bila hasil migrasi belum diedit; bila sudah
+  diedit pengguna, entri dilewati. Import ulang idempoten (cadangan asli tidak
+  tertimpa).
+- Dry-run yang diharapkan pada paket 33 item: `would-replace: 5`,
+  `would-import: 22`, `skip-conflict-slug: 0`, `error: 0`. **Belum ada import
+  sungguhan dan tidak ada database pengguna yang diubah.**
+- Pengujian: 586 assertion (167 logika + 349 CLI + 70 web) + 5 renderer, lulus
+  pada PHP 8.1.28 & 8.4.
+
 ## Sesi 2026-11-23 — Audit & Implementasi CMS Dynamic Content (branch sesi, belum di-merge)
 
 - Branch `arena/fa29e138-cmskelompok12` dari `main` @ `9ae6481`. **Belum ada PR

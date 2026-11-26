@@ -71,6 +71,9 @@ if ( ! $check['ok'] ) {
 echo '<table border="1" cellpadding="4" cellspacing="0"><tr><th>Tipe</th><th>Judul</th><th>Slug</th><th>Aksi</th><th>Status</th><th>Catatan</th></tr>';
 foreach ( $plan['plans'] as $item ) {
 	$flags = array();
+	if ( ! empty( $item['replace'] ) ) {
+		$flags[] = 'REPLACE #' . (int) $item['replace']['target_id'];
+	}
 	if ( ! empty( $item['normalized']['blocked'] ) ) {
 		$flags[] = 'BLOCKED/Draft';
 	}

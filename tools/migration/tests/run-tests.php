@@ -526,6 +526,147 @@ t_same( false, eh_mig_post_fingerprint( 'Judul', 'Isi' ) === eh_mig_post_fingerp
 t_same( false, eh_mig_post_fingerprint( 'Judul', 'Isi' ) === eh_mig_post_fingerprint( 'Judul 2', 'Isi' ), 'Sidik jari berubah saat judul berubah' );
 
 /* ------------------------------------------------------------------ */
+/* 16. Replace eksplisit: lima mapping terbatas                        */
+/* ------------------------------------------------------------------ */
+$replace_map = eh_mig_replace_map();
+t_same( 5, count( $replace_map ), 'Lima pemetaan replace' );
+$map_ids = array();
+$map_slugs = array();
+foreach ( $replace_map as $row ) {
+	$map_ids[]   = (int) $row['target_id'];
+	$map_slugs[] = (string) $row['new_slug'];
+}
+t_same( array( 47, 49, 51, 53, 55 ), $map_ids, 'ID target replace sesuai keputusan' );
+t_same(
+	array( 'hukum-pidana', 'hukum-perdata-pengantar', 'hukum-ite-pengantar', 'hukum-konsumen-pengantar', 'hukum-ketenagakerjaan-pengantar' ),
+	$map_slugs,
+	'Empat slug angka diganti slug terbaca'
+);
+t_same( 'post', $replace_map[0]['target_type'], 'Replace hanya untuk tipe post' );
+
+$existing_replace = array(
+	array( 'id' => 47, 'type' => 'post', 'slug' => 'hukum-pidana', 'title' => 'Hukum Pidana', 'identity' => '' ),
+	array( 'id' => 49, 'type' => 'post', 'slug' => '1', 'title' => '1', 'identity' => '' ),
+	array( 'id' => 51, 'type' => 'post', 'slug' => '2', 'title' => '2', 'identity' => '' ),
+	array( 'id' => 53, 'type' => 'post', 'slug' => '3', 'title' => '3', 'identity' => '' ),
+	array( 'id' => 55, 'type' => 'post', 'slug' => '4', 'title' => '4', 'identity' => '' ),
+	array( 'id' => 90, 'type' => 'post', 'slug' => 'konten-lain', 'title' => 'Konten Lain', 'identity' => '' ),
+);
+$replace_titles = array( 'HUKUM PIDANA', 'HUKUM PERDATA', 'HUKUM ITE', 'HUKUM PERLINDUNGAN KONSUMEN', 'HUKUM KETENAGAKERJAAN' );
+$replace_items  = array();
+foreach ( $replace_titles as $i => $source_title ) {
+	$replace_items[] = t_item(
+		array(
+			'source_id'   => 5000 + $i,
+			'source_type' => 'post',
+			'title'       => $source_title,
+			'slug'        => 'sumber-' . $i,
+			'terms'       => array( 'category' => array( 'hukum' ) ),
+		)
+	);
+}
+$plans_replace = eh_mig_apply_replace(
+	eh_mig_validate_manifest( array( 'items' => $replace_items ) )['items'],
+	$existing_replace
+);
+t_same( 5, count( $plans_replace ), 'Lima item replace' );
+foreach ( $plans_replace as $i => $plan ) {
+	t_same( 'would-replace', $plan['action'], 'Item ' . ( $i + 1 ) . ' => would-replace' );
+	t_same( $map_ids[ $i ], $plan['target_id'], 'Target ID ' . $map_ids[ $i ] . ' dipertahankan' );
+	t_same( $map_slugs[ $i ], $plan['normalized']['slug'], 'Slug hasil replace ' . $map_ids[ $i ] );
+}
+t_same( 'hukum-pidana', $plans_replace[0]['slug'], 'Slug judul sumber diperbarui ke slug hasil' );
+
+// Deteksi duplikasi tidak boleh mengubah would-replace menjadi skip-conflict-slug.
+$after_dup = eh_mig_detect_duplicates( $plans_replace, $existing_replace );
+t_same( 'would-replace', $after_dup[0]['action'], 'Replace tetap would-replace setelah deteksi duplikasi' );
+t_same( 'would-replace', $after_dup[4]['action'], 'Replace #55 tetap would-replace setelah deteksi duplikasi' );
+
+// Manifest hasil menandai replace untuk rollback (pulihkan, bukan hapus).
+$res_replace = eh_mig_build_result( $plans_replace, 'dry-run' );
+t_same( true, $res_replace['entries'][0]['replaced'], 'Entri hasil menandai replaced' );
+t_same( 49, $res_replace['entries'][1]['target_id'], 'Entri hasil memuat target_id replace' );
+t_same( '1', $res_replace['entries'][1]['previous_title'], 'Entri hasil mencatat judul lama' );
+t_same( '1', $res_replace['entries'][1]['previous_slug'], 'Entri hasil mencatat slug lama' );
+
+// Pencocokan judul tidak peka huruf besar/kecil; tipe lain tidak pernah replace.
+$lower_plan = eh_mig_validate_manifest(
+	array( 'items' => array( t_item( array( 'source_id' => 5010, 'source_type' => 'post', 'title' => 'Hukum Pidana', 'slug' => 'hukum-pidana' ) ) ) )
+)['items'];
+t_same( 'HUKUM PIDANA', eh_mig_replace_match( $lower_plan[0] )['source_title'], 'Pencocokan judul tidak peka huruf besar/kecil' );
+$kasus_plan = eh_mig_validate_manifest(
+	array( 'items' => array( t_item( array( 'source_id' => 5011, 'source_type' => 'kasus', 'title' => 'HUKUM PIDANA', 'slug' => 'hukum-pidana-kasus' ) ) ) )
+)['items'];
+t_same( null, eh_mig_replace_match( $kasus_plan[0] ), 'Tipe kasus tetap insert-only (bukan replace)' );
+
+// Satu item, kondisi target dimanipulasi.
+$one_replace = function ( $existing_rows, $title = 'HUKUM PIDANA' ) {
+	$item = t_item(
+		array(
+			'source_id'   => 6001,
+			'source_type' => 'post',
+			'title'       => $title,
+			'slug'        => 'hukum-pidana',
+		)
+	);
+	return eh_mig_apply_replace( eh_mig_validate_manifest( array( 'items' => array( $item ) ) )['items'], $existing_rows )[0];
+};
+$only_47 = array( array( 'id' => 47, 'type' => 'post', 'slug' => 'hukum-pidana', 'title' => 'Hukum Pidana', 'identity' => '' ) );
+
+$wrong_title = $one_replace( array( array( 'id' => 47, 'type' => 'post', 'slug' => 'hukum-pidana', 'title' => 'Hukum Pidana Diedit', 'identity' => '' ) ) );
+t_same( 'error', $wrong_title['action'], 'Judul target tidak cocok => replace diblokir' );
+t_assert( false !== strpos( implode( ' ', $wrong_title['errors'] ), 'tidak cocok' ), 'Alasan blokir judul dilaporkan' );
+t_assert( false !== strpos( implode( ' ', $wrong_title['errors'] ), 'judul' ), 'Field judul disebut pada alasan blokir' );
+
+$wrong_slug = $one_replace( array( array( 'id' => 47, 'type' => 'post', 'slug' => 'hukum-pidana-baru', 'title' => 'Hukum Pidana', 'identity' => '' ) ) );
+t_same( 'error', $wrong_slug['action'], 'Slug target tidak cocok => replace diblokir' );
+t_assert( false !== strpos( implode( ' ', $wrong_slug['errors'] ), 'slug' ), 'Field slug disebut pada alasan blokir' );
+
+$wrong_type = $one_replace( array( array( 'id' => 47, 'type' => 'kasus', 'slug' => 'hukum-pidana', 'title' => 'Hukum Pidana', 'identity' => '' ) ) );
+t_same( 'error', $wrong_type['action'], 'post_type target tidak cocok => replace diblokir' );
+
+$missing = $one_replace( array() );
+t_same( 'error', $missing['action'], 'Target replace tidak ada => diblokir' );
+t_assert( false !== strpos( implode( ' ', $missing['errors'] ), 'tidak ditemukan' ), 'Alasan target tidak ditemukan dilaporkan' );
+
+$same_identity = $one_replace( array( array( 'id' => 47, 'type' => 'post', 'slug' => 'hukum-pidana', 'title' => 'Hukum Pidana', 'identity' => 'post:6001' ) ) );
+t_same( 'skip-already-imported', $same_identity['action'], 'Identitas sama => idempoten (bukan replace ulang)' );
+
+$other_identity = $one_replace( array( array( 'id' => 47, 'type' => 'post', 'slug' => 'hukum-pidana', 'title' => 'Hukum Pidana', 'identity' => 'post:9999' ) ) );
+t_same( 'error', $other_identity['action'], 'Identitas migrasi lain di target => diblokir' );
+
+$good = $one_replace( $only_47, 'Hukum Pidana' );
+t_same( 'would-replace', $good['action'], 'Kondisi target cocok => would-replace' );
+
+// Dua item tidak boleh mengklaim satu target yang sama.
+$dup_claim = eh_mig_validate_manifest(
+	array(
+		'items' => array(
+			t_item( array( 'source_id' => 7001, 'source_type' => 'post', 'title' => 'HUKUM PIDANA', 'slug' => 'hukum-pidana-a' ) ),
+			t_item( array( 'source_id' => 7002, 'source_type' => 'post', 'title' => 'HUKUM PIDANA', 'slug' => 'hukum-pidana-b' ) ),
+		),
+	)
+)['items'];
+$dup_claim = eh_mig_apply_replace( $dup_claim, $only_47 );
+t_same( 'would-replace', $dup_claim[0]['action'], 'Item pertama mengklaim target replace' );
+t_same( 'error', $dup_claim[1]['action'], 'Item kedua dengan target sama diblokir' );
+
+// Item di luar lima mapping tetap insert-only.
+$other_items = eh_mig_validate_manifest(
+	array(
+		'items' => array(
+			t_item( array( 'source_id' => 7003, 'source_type' => 'post', 'title' => 'Artikel Lain', 'slug' => 'artikel-lain' ) ),
+			t_item( array( 'source_id' => 7004, 'source_type' => 'kasus', 'title' => 'Kasus Lain', 'slug' => 'kasus-lain' ) ),
+		),
+	)
+)['items'];
+$other_applied = eh_mig_apply_replace( $other_items, $existing_replace );
+t_same( 'would-import', $other_applied[0]['action'], 'Post di luar mapping tetap would-import' );
+t_same( 'artikel-lain', $other_applied[0]['normalized']['slug'], 'Slug post di luar mapping tidak diubah' );
+t_same( 'would-import', $other_applied[1]['action'], 'Kasus tetap would-import' );
+t_same( false, isset( $other_applied[0]['replace'] ), 'Post di luar mapping tanpa penanda replace' );
+
+/* ------------------------------------------------------------------ */
 /* Ringkasan                                                           */
 /* ------------------------------------------------------------------ */
 $t = $GLOBALS['eh_t'];
