@@ -118,6 +118,49 @@ w_same( false, $bad['ok'], 'Manifest rusak ditolak' );
 w_same( 400, $bad['status'], 'Manifest rusak => HTTP 400' );
 
 /* ------------------------------------------------------------------ */
+/* 3b. Rencana dry-run: replace eksplisit tetap read-only              */
+/* ------------------------------------------------------------------ */
+$replace_existing = array(
+	array( 'id' => 47, 'type' => 'post', 'slug' => 'hukum-pidana', 'title' => 'Hukum Pidana', 'identity' => '' ),
+	array( 'id' => 49, 'type' => 'post', 'slug' => '1', 'title' => '1', 'identity' => '' ),
+	array( 'id' => 51, 'type' => 'post', 'slug' => '2', 'title' => '2', 'identity' => '' ),
+	array( 'id' => 53, 'type' => 'post', 'slug' => '3', 'title' => '3', 'identity' => '' ),
+	array( 'id' => 55, 'type' => 'post', 'slug' => '4', 'title' => '4', 'identity' => '' ),
+);
+$replace_payload = array(
+	'version' => 1,
+	'items'   => array(
+		array( 'source_id' => 8101, 'source_type' => 'post', 'title' => 'HUKUM PIDANA', 'slug' => 'hukum-pidana', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
+		array( 'source_id' => 8102, 'source_type' => 'post', 'title' => 'HUKUM PERDATA', 'slug' => 'hukum-perdata', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
+		array( 'source_id' => 8103, 'source_type' => 'post', 'title' => 'HUKUM ITE', 'slug' => 'hukum-ite', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
+		array( 'source_id' => 8104, 'source_type' => 'post', 'title' => 'HUKUM PERLINDUNGAN KONSUMEN', 'slug' => 'hukum-konsumen', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
+		array( 'source_id' => 8105, 'source_type' => 'post', 'title' => 'HUKUM KETENAGAKERJAAN', 'slug' => 'hukum-ketenagakerjaan', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
+		array( 'source_id' => 8106, 'source_type' => 'post', 'title' => 'Artikel Baru', 'slug' => 'artikel-baru', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
+	),
+);
+$webreplace = eh_mig_web_plan( (string) json_encode( $replace_payload ), $replace_existing, 'replace.json' );
+w_same( true, $webreplace['ok'], 'Rencana replace terbentuk' );
+$replace_actions = array();
+foreach ( $webreplace['plans'] as $plan ) {
+	$replace_actions[] = $plan['action'];
+}
+w_same( 5, count( array_keys( $replace_actions, 'would-replace', true ) ), 'Rencana web: lima would-replace' );
+w_same( 1, count( array_keys( $replace_actions, 'would-import', true ) ), 'Rencana web: satu would-import' );
+w_same( 0, count( array_keys( $replace_actions, 'skip-conflict-slug', true ) ), 'Rencana web: tanpa skip-conflict-slug' );
+w_same( 0, count( array_keys( $replace_actions, 'error', true ) ), 'Rencana web: tanpa error' );
+w_same( true, $webreplace['result']['entries'][1]['replaced'], 'Entri rencana web bertanda replaced' );
+w_same( 49, $webreplace['result']['entries'][1]['target_id'], 'Entri rencana web memuat target #49' );
+w_same( 'hukum-perdata-pengantar', $webreplace['result']['entries'][1]['slug'], 'Rencana web memakai slug terbaca' );
+
+// Target berubah => rencana memblokir replace (tetap read-only, tanpa exception).
+$replace_existing_bad = $replace_existing;
+$replace_existing_bad[2]['title'] = 'Judul Orang Lain';
+$webblocked = eh_mig_web_plan( (string) json_encode( $replace_payload ), $replace_existing_bad, 'replace.json' );
+w_same( true, $webblocked['ok'], 'Rencana dengan target berubah tetap terbentuk' );
+w_same( 'error', $webblocked['plans'][2]['action'], 'Target #51 berubah => error, bukan replace' );
+w_assert( false !== strpos( implode( ' ', $webblocked['plans'][2]['errors'] ), 'tidak cocok' ), 'Pesan target tidak cocok tampil di rencana web' );
+
+/* ------------------------------------------------------------------ */
 /* 4. Audit source: tidak ada jalur tulis/impor di halaman web         */
 /* ------------------------------------------------------------------ */
 $web_src = (string) file_get_contents( dirname( __DIR__ ) . '/dry-run-web.php' );

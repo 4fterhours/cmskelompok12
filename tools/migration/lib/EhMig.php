@@ -45,6 +45,221 @@ function eh_mig_denied_agenda() {
 }
 
 /**
+ * Pemetaan replace eksplisit: lima Post pengujian di situs target boleh
+ * ditimpa oleh lima tulisan sumber.
+ *
+ * Ini SATU-SATUNYA pengecualian kebijakan insert-only. Setiap entri mengikat
+ * satu item sumber (dicocokkan lewat judul) ke satu post target yang sudah
+ * ada. Sebelum replace, migrator memverifikasi kondisi target secara exact:
+ * ID, post_type, judul saat ini, dan slug saat ini. Bila satu saja tidak
+ * cocok, replace DIBLOKIR (tidak ada tebakan, tidak ada pencarian pengganti).
+ *
+ * Field:
+ *  - target_id    ID post target yang dipertahankan.
+ *  - target_type  post_type target (hanya `post`).
+ *  - target_title Judul target yang harus cocok persis saat ini.
+ *  - target_slug  Slug target yang harus cocok persis saat ini.
+ *  - source_title Judul item sumber (pembanding, tanpa beda huruf besar/kecil).
+ *  - new_slug     Slug hasil replace; empat slug angka diganti slug terbaca.
+ *
+ * @return array[]
+ */
+function eh_mig_replace_map() {
+	return array(
+		array(
+			'target_id'    => 47,
+			'target_type'  => 'post',
+			'target_title' => 'Hukum Pidana',
+			'target_slug'  => 'hukum-pidana',
+			'source_title' => 'HUKUM PIDANA',
+			'new_slug'     => 'hukum-pidana',
+		),
+		array(
+			'target_id'    => 49,
+			'target_type'  => 'post',
+			'target_title' => '1',
+			'target_slug'  => '1',
+			'source_title' => 'HUKUM PERDATA',
+			'new_slug'     => 'hukum-perdata-pengantar',
+		),
+		array(
+			'target_id'    => 51,
+			'target_type'  => 'post',
+			'target_title' => '2',
+			'target_slug'  => '2',
+			'source_title' => 'HUKUM ITE',
+			'new_slug'     => 'hukum-ite-pengantar',
+		),
+		array(
+			'target_id'    => 53,
+			'target_type'  => 'post',
+			'target_title' => '3',
+			'target_slug'  => '3',
+			'source_title' => 'HUKUM PERLINDUNGAN KONSUMEN',
+			'new_slug'     => 'hukum-konsumen-pengantar',
+		),
+		array(
+			'target_id'    => 55,
+			'target_type'  => 'post',
+			'target_title' => '4',
+			'target_slug'  => '4',
+			'source_title' => 'HUKUM KETENAGAKERJAAN',
+			'new_slug'     => 'hukum-ketenagakerjaan-pengantar',
+		),
+	);
+}
+
+/**
+ * Kunci pembanding judul: huruf kecil, spasi dirapikan.
+ *
+ * Hanya untuk mencocokkan item sumber dengan pemetaan replace; verifikasi
+ * kondisi target tetap memakai perbandingan persis (string ===).
+ *
+ * @param string $text Judul.
+ * @return string
+ */
+function eh_mig_replace_key( $text ) {
+	$text = strtolower( trim( (string) $text ) );
+	$text = preg_replace( '/\s+/u', ' ', $text );
+	return (string) $text;
+}
+
+/**
+ * Cari pemetaan replace untuk satu plan item (null bila bukan target replace).
+ *
+ * Pencocokan hanya lewat judul item sumber dan hanya untuk tipe `post`;
+ * item di luar lima pemetaan selalu mengikuti kebijakan insert-only.
+ *
+ * @param array $plan Plan hasil eh_mig_validate_manifest()['items'].
+ * @return array|null Entri eh_mig_replace_map() atau null.
+ */
+function eh_mig_replace_match( $plan ) {
+	if ( ! is_array( $plan ) || empty( $plan['normalized'] ) ) {
+		return null;
+	}
+	$type = isset( $plan['normalized']['source_type'] ) ? (string) $plan['normalized']['source_type'] : '';
+	if ( 'post' !== $type ) {
+		return null;
+	}
+	$title = isset( $plan['normalized']['title'] ) ? (string) $plan['normalized']['title'] : ( isset( $plan['title'] ) ? (string) $plan['title'] : '' );
+	$key   = eh_mig_replace_key( $title );
+	if ( '' === $key ) {
+		return null;
+	}
+	foreach ( eh_mig_replace_map() as $map ) {
+		if ( eh_mig_replace_key( $map['source_title'] ) === $key ) {
+			return $map;
+		}
+	}
+	return null;
+}
+
+/**
+ * Terapkan pemetaan replace pada plans (logika murni, tanpa menulis apa pun).
+ *
+ * Untuk setiap item yang cocok dengan pemetaan:
+ *  - target harus ada, bertipe sama, dan judul + slug saat ini harus cocok
+ *    PERSIS dengan pemetaan; bila tidak, aksi menjadi `error` (diblokir);
+ *  - identitas sumber yang sudah terpasang di target membuat item
+ *    `skip-already-imported` (idempoten; cadangan asli tidak ditimpa);
+ *  - identitas sumber lain yang sudah ada di target memblokir replace;
+ *  - slug item diganti `new_slug` (empat slug angka menjadi slug terbaca);
+ *  - aksi menjadi `would-replace` dengan `target_id` = ID target dipertahankan.
+ *
+ * @param array $plans Plans hasil eh_mig_validate_manifest()['items'].
+ * @param array $existing Daftar konten target [{id, type, slug, title, identity}].
+ * @return array Plans yang diperbarui.
+ */
+function eh_mig_apply_replace( $plans, $existing ) {
+	if ( ! is_array( $plans ) ) {
+		return array();
+	}
+	$by_id = array();
+	foreach ( (array) $existing as $row ) {
+		if ( is_array( $row ) && isset( $row['id'] ) ) {
+			$by_id[ (int) $row['id'] ] = $row;
+		}
+	}
+	$claimed = array();
+	foreach ( $plans as $i => $plan ) {
+		if ( ! isset( $plan['action'] ) || 'would-import' !== $plan['action'] || empty( $plan['normalized'] ) ) {
+			continue;
+		}
+		$map = eh_mig_replace_match( $plan );
+		if ( null === $map ) {
+			continue;
+		}
+		$target_id = (int) $map['target_id'];
+		$type      = (string) $plan['normalized']['source_type'];
+		$identity  = (string) $plan['normalized']['identity'];
+
+		if ( $type !== (string) $map['target_type'] ) {
+			$plans[ $i ]['action']   = 'error';
+			$plans[ $i ]['errors'][] = 'Replace #' . $target_id . ' hanya untuk tipe ' . $map['target_type'] . ' (item ini ' . $type . ') — replace diblokir.';
+			continue;
+		}
+		if ( isset( $claimed[ $target_id ] ) ) {
+			$plans[ $i ]['action']   = 'error';
+			$plans[ $i ]['errors'][] = 'Target replace #' . $target_id . ' sudah diklaim item lain di manifest — replace diblokir.';
+			continue;
+		}
+		$row = isset( $by_id[ $target_id ] ) ? $by_id[ $target_id ] : null;
+		if ( null === $row ) {
+			$plans[ $i ]['action']   = 'error';
+			$plans[ $i ]['errors'][] = 'Target replace #' . $target_id . ' tidak ditemukan — replace diblokir, tidak ada konten baru dibuat.';
+			continue;
+		}
+		$row_identity = isset( $row['identity'] ) ? (string) $row['identity'] : '';
+		// Sudah pernah di-replace oleh sumber yang sama: idempoten, jangan
+		// menimpa cadangan konten asli dengan hasil migrasi.
+		if ( '' !== $row_identity && $row_identity === $identity ) {
+			$plans[ $i ]['action']      = 'skip-already-imported';
+			$plans[ $i ]['existing_id'] = $target_id;
+			$plans[ $i ]['warnings'][]  = 'Sudah pernah di-replace dari identitas ' . $identity . ' — dilewati (idempoten), cadangan konten lama tetap utuh.';
+			continue;
+		}
+		if ( '' !== $row_identity ) {
+			$plans[ $i ]['action']   = 'error';
+			$plans[ $i ]['errors'][] = 'Target replace #' . $target_id . ' sudah berisi hasil migrasi lain (' . $row_identity . ') — replace diblokir.';
+			continue;
+		}
+		$mismatch = array();
+		if ( isset( $row['type'] ) && (string) $row['type'] !== (string) $map['target_type'] ) {
+			$mismatch[] = 'post_type (ditemukan "' . (string) $row['type'] . '")';
+		}
+		if ( ! isset( $row['title'] ) || (string) $row['title'] !== (string) $map['target_title'] ) {
+			$mismatch[] = 'judul (ditemukan "' . ( isset( $row['title'] ) ? (string) $row['title'] : '' ) . '", harus "' . $map['target_title'] . '")';
+		}
+		if ( ! isset( $row['slug'] ) || (string) $row['slug'] !== (string) $map['target_slug'] ) {
+			$mismatch[] = 'slug (ditemukan "' . ( isset( $row['slug'] ) ? (string) $row['slug'] : '' ) . '", harus "' . $map['target_slug'] . '")';
+		}
+		if ( ! empty( $mismatch ) ) {
+			$plans[ $i ]['action']   = 'error';
+			$plans[ $i ]['errors'][] = 'Target replace #' . $target_id . ' tidak cocok: ' . implode( '; ', $mismatch ) . ' — replace diblokir, konten target tidak disentuh.';
+			continue;
+		}
+
+		$claimed[ $target_id ] = true;
+		// Slug hasil replace ditetapkan pemetaan (bukan tebakan dari manifest).
+		$plans[ $i ]['normalized']['slug'] = (string) $map['new_slug'];
+		$plans[ $i ]['normalized']['hash'] = eh_mig_source_hash( $plans[ $i ]['normalized'] );
+		$plans[ $i ]['slug']               = (string) $map['new_slug'];
+		$plans[ $i ]['action']             = 'would-replace';
+		$plans[ $i ]['target_id']          = $target_id;
+		$plans[ $i ]['replace']            = array(
+			'target_id'    => $target_id,
+			'target_type'  => (string) $map['target_type'],
+			'target_title' => (string) $map['target_title'],
+			'target_slug'  => (string) $map['target_slug'],
+			'source_title' => (string) $map['source_title'],
+			'new_slug'     => (string) $map['new_slug'],
+		);
+		$plans[ $i ]['warnings'][]         = 'Replace eksplisit #' . $target_id . ' (ID dipertahankan, hasil Draft, konten lama dicadangkan untuk rollback).';
+	}
+	return $plans;
+}
+
+/**
  * Normalisasi slug mirip sanitize_title(): huruf kecil, non-alnum jadi "-".
  *
  * @param string $slug Raw slug.
@@ -1100,6 +1315,13 @@ function eh_mig_build_result( $plans, $mode, $extra = array() ) {
 			'errors'      => isset( $plan['errors'] ) ? $plan['errors'] : array(),
 			'warnings'    => isset( $plan['warnings'] ) ? $plan['warnings'] : array(),
 		);
+		if ( ! empty( $plan['replace'] ) ) {
+			// Penanda replace dipakai rollback untuk memilih jalur pemulihan
+			// (restore konten lama) alih-alih hapus.
+			$entry['replaced']       = true;
+			$entry['previous_title'] = isset( $plan['replace']['target_title'] ) ? $plan['replace']['target_title'] : '';
+			$entry['previous_slug']  = isset( $plan['replace']['target_slug'] ) ? $plan['replace']['target_slug'] : '';
+		}
 		if ( ! empty( $plan['normalized'] ) ) {
 			$entry['identity'] = $plan['normalized']['identity'];
 			$entry['hash']     = $plan['normalized']['hash'];

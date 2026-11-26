@@ -126,6 +126,17 @@ Key lain diabaikan alat (tidak ditulis ke database).
   kategori bernama `artikel`.
 - Isi Gutenberg dipertahankan (blok core tetap valid). Jangan mengubah ke HTML
   mentah atau memindahkan konten ke shortcode.
+- Lima tulisan **HUKUM PIDANA**, **HUKUM PERDATA**, **HUKUM ITE**,
+  **HUKUM PERLINDUNGAN KONSUMEN**, dan **HUKUM KETENAGAKERJAAN** adalah target
+  **replace eksplisit**: judulnya dicocokkan dengan lima Post pengujian di situs
+  target (ID 47/49/51/53/55, lihat `docs/PANDUAN_MIGRASI_WPRESS.md` §5.1).
+  - Jangan memakai salah satu judul itu untuk item lain — satu judul = satu item.
+  - `slug` tetap wajib dan valid di manifest, tetapi hasil akhirnya memakai slug
+    yang ditetapkan alat: `hukum-pidana`, `hukum-perdata-pengantar`,
+    `hukum-ite-pengantar`, `hukum-konsumen-pengantar`,
+    `hukum-ketenagakerjaan-pengantar`.
+  - Hasil replace tetap Draft; ID target dipertahankan; featured image tidak
+    diganti.
 
 ## 8. Yang tidak boleh ada di paket
 

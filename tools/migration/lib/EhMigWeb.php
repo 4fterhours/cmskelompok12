@@ -70,7 +70,10 @@ function eh_mig_web_plan( $raw_json, $existing, $manifest_name ) {
 		return array( 'ok' => false, 'status' => 400, 'error' => $parsed['error'], 'plans' => array(), 'result' => array() );
 	}
 	$validated = eh_mig_validate_manifest( $parsed['data'] );
-	$plans     = eh_mig_detect_duplicates( $validated['items'], $existing );
+	// Pemetaan replace eksplisit diterapkan sebelum deteksi duplikasi agar
+	// target replace dikenali (bukan skip-conflict-slug). Tetap read-only.
+	$plans     = eh_mig_apply_replace( $validated['items'], $existing );
+	$plans     = eh_mig_detect_duplicates( $plans, $existing );
 	$result    = eh_mig_build_result( $plans, 'dry-run', array( 'manifest' => $manifest_name ) );
 	return array( 'ok' => true, 'status' => 200, 'error' => '', 'plans' => $plans, 'result' => $result );
 }

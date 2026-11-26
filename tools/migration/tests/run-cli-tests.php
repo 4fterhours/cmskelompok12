@@ -837,6 +837,300 @@ c_assert( false !== strpos( $r['out'], 'belum lengkap' ), 'Pesan CPT/taxonomy be
 c_same( $before_cpt, count( EH_Test_Store::$posts ), 'Tidak ada post ditulis saat CPT hilang' );
 
 /* ------------------------------------------------------------------ */
+/* 11. Replace eksplisit: lima Post pengujian                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Siapkan lima Post pengujian (ID 47/49/51/53/55) lengkap dengan konten lama.
+ *
+ * @return array<int,array> Data lama untuk pembanding rollback.
+ */
+function c_replace_setup() {
+	EH_Test_Store::reset();
+	EH_Test_Store::$taxonomies = array( 'category', 'post_tag', 'bidang_hukum', 'jenis_media', 'status_kasus', 'topik' );
+	$rows = array(
+		47 => array( 'title' => 'Hukum Pidana', 'slug' => 'hukum-pidana', 'kategori' => 'kategori-lama-pidana' ),
+		49 => array( 'title' => '1', 'slug' => '1', 'kategori' => 'kategori-lama-perdata' ),
+		51 => array( 'title' => '2', 'slug' => '2', 'kategori' => 'kategori-lama-ite' ),
+		53 => array( 'title' => '3', 'slug' => '3', 'kategori' => 'kategori-lama-konsumen' ),
+		55 => array( 'title' => '4', 'slug' => '4', 'kategori' => 'kategori-lama-kerja' ),
+	);
+	$old = array();
+	foreach ( $rows as $id => $row ) {
+		$content = 'Isi pengujian lama #' . $id;
+		$excerpt = 'Ringkasan lama #' . $id;
+		eh_test_add_post(
+			array(
+				'ID'           => $id,
+				'post_type'    => 'post',
+				'post_status'  => 'publish',
+				'post_title'   => $row['title'],
+				'post_name'    => $row['slug'],
+				'post_content' => $content,
+				'post_excerpt' => $excerpt,
+				'post_date'    => '2023-02-03 04:05:06',
+				'post_author'  => 2,
+			)
+		);
+		$term = eh_mig_wp_ensure_term( 'category', $row['kategori'] );
+		wp_set_object_terms( $id, array( $term['term_id'] ), 'category' );
+		update_post_meta( $id, 'eh_catatan_lama', 'catatan lama #' . $id );
+		EH_Test_Store::$thumbnail[ $id ] = 900 + $id;
+		$old[ $id ] = array(
+			'title'    => $row['title'],
+			'slug'     => $row['slug'],
+			'kategori' => $row['kategori'],
+			'content'  => $content,
+			'excerpt'  => $excerpt,
+			'thumb'    => 900 + $id,
+		);
+	}
+	return $old;
+}
+
+/**
+ * Manifest lima item replace + dua item insert-only (kontrol).
+ *
+ * @return string Path manifest.
+ */
+function c_replace_manifest() {
+	$items = array(
+		c_item(
+			array(
+				'source_id'   => 7101,
+				'source_type' => 'post',
+				'title'       => 'HUKUM PIDANA',
+				'slug'        => 'hukum-pidana',
+				'content'     => '<!-- wp:paragraph --><p>Isi baru pidana.</p><!-- /wp:paragraph -->',
+				'excerpt'     => 'Ringkasan baru pidana',
+				'date'        => '2024-07-08 09:10:11',
+				'terms'       => array( 'category' => array( 'pidana-baru' ), 'bidang_hukum' => array( 'pidana' ) ),
+			)
+		),
+		c_item(
+			array(
+				'source_id'   => 7102,
+				'source_type' => 'post',
+				'title'       => 'HUKUM PERDATA',
+				'slug'        => 'hukum-perdata',
+				'content'     => '<!-- wp:paragraph --><p>Isi baru perdata.</p><!-- /wp:paragraph -->',
+				'excerpt'     => 'Ringkasan baru perdata',
+				'date'        => '2024-07-08 09:10:11',
+				'terms'       => array( 'category' => array( 'perdata-baru' ), 'bidang_hukum' => array( 'perdata' ) ),
+			)
+		),
+		c_item(
+			array(
+				'source_id'   => 7103,
+				'source_type' => 'post',
+				'title'       => 'HUKUM ITE',
+				'slug'        => 'hukum-ite',
+				'content'     => '<!-- wp:paragraph --><p>Isi baru ite.</p><!-- /wp:paragraph -->',
+				'excerpt'     => 'Ringkasan baru ite',
+				'date'        => '2024-07-08 09:10:11',
+				'terms'       => array( 'category' => array( 'ite-baru' ), 'bidang_hukum' => array( 'ite' ) ),
+			)
+		),
+		c_item(
+			array(
+				'source_id'   => 7104,
+				'source_type' => 'post',
+				'title'       => 'HUKUM PERLINDUNGAN KONSUMEN',
+				'slug'        => 'hukum-konsumen',
+				'content'     => '<!-- wp:paragraph --><p>Isi baru konsumen.</p><!-- /wp:paragraph -->',
+				'excerpt'     => 'Ringkasan baru konsumen',
+				'date'        => '2024-07-08 09:10:11',
+				'terms'       => array( 'category' => array( 'konsumen-baru' ), 'bidang_hukum' => array( 'konsumen' ) ),
+			)
+		),
+		c_item(
+			array(
+				'source_id'   => 7105,
+				'source_type' => 'post',
+				'title'       => 'HUKUM KETENAGAKERJAAN',
+				'slug'        => 'hukum-ketenagakerjaan',
+				'content'     => '<!-- wp:paragraph --><p>Isi baru ketenagakerjaan.</p><!-- /wp:paragraph -->',
+				'excerpt'     => 'Ringkasan baru ketenagakerjaan',
+				'date'        => '2024-07-08 09:10:11',
+				'terms'       => array( 'category' => array( 'kerja-baru' ), 'bidang_hukum' => array( 'ketenagakerjaan' ) ),
+			)
+		),
+		c_item( array( 'source_id' => 7201, 'source_type' => 'kasus', 'title' => 'Kasus Baru', 'slug' => 'kasus-baru' ) ),
+		c_item( array( 'source_id' => 7202, 'source_type' => 'post', 'title' => 'Artikel Baru', 'slug' => 'artikel-baru' ) ),
+	);
+	return c_manifest( $items );
+}
+
+// --- Dry-run: lima would-replace, dua would-import, tanpa tulis DB ---
+$old_replace = c_replace_setup();
+$manifest_replace = c_replace_manifest();
+$dry_replace = $tmproot . '/replace-dry.json';
+$r = c_run( array( '--manifest=' . $manifest_replace, '--as-user=admin', '--result=' . $dry_replace ) );
+c_same( 0, $r['code'], 'Dry-run replace exit 0' );
+c_assert( false !== strpos( $r['out'], 'would-replace: 5' ), 'Dry-run melaporkan would-replace: 5' );
+c_assert( false !== strpos( $r['out'], 'would-import: 2' ), 'Dry-run melaporkan would-import: 2' );
+c_assert( false !== strpos( $r['out'], 'skip-conflict-slug: 0' ), 'Tidak ada skip-conflict-slug' );
+c_assert( false !== strpos( $r['out'], 'error: 0' ), 'Tidak ada error' );
+c_assert( false !== strpos( $r['out'], 'REPLACE #49' ), 'Dry-run menandai target replace #49' );
+c_same( 5, count( EH_Test_Store::$posts ), 'Dry-run replace tidak menambah/mengubah post' );
+c_same( 'Hukum Pidana', EH_Test_Store::$posts[47]['post_title'], 'Judul target belum diubah saat dry-run' );
+c_same( '', (string) ( EH_Test_Store::$meta[47]['_eh_migration_source_id'] ?? '' ), 'Belum ada meta migrasi saat dry-run' );
+$rt_dry = json_decode( (string) file_get_contents( $dry_replace ), true );
+$dry_targets = array();
+foreach ( $rt_dry['entries'] as $entry ) {
+	if ( 'would-replace' === $entry['action'] ) {
+		$dry_targets[] = (int) $entry['target_id'];
+	}
+}
+c_same( array( 47, 49, 51, 53, 55 ), $dry_targets, 'Rencana dry-run memuat lima target replace' );
+c_same( true, $rt_dry['entries'][1]['replaced'], 'Entri rencana bertanda replaced' );
+
+// --- Import: ID dipertahankan, hasil Draft, taxonomy & tanggal baru ---
+$import_replace = $tmproot . '/replace-import.json';
+$r = c_run( array( '--import', '--manifest=' . $manifest_replace, '--as-user=admin', '--result=' . $import_replace ) );
+c_same( 0, $r['code'], 'Import replace exit 0' );
+c_assert( false !== strpos( $r['out'], '5 Diganti (Draft, ID dipertahankan)' ), 'Ringkasan import melaporkan lima diganti' );
+c_same( 7, count( EH_Test_Store::$posts ), 'Lima target dipertahankan + dua insert baru' );
+foreach ( $old_replace as $id => $before ) {
+	c_assert( isset( EH_Test_Store::$posts[ $id ] ), 'Target #' . $id . ' masih ada (ID dipertahankan)' );
+	c_same( 'post', EH_Test_Store::$posts[ $id ]['post_type'], 'Target #' . $id . ' tetap post' );
+	c_same( 'draft', EH_Test_Store::$posts[ $id ]['post_status'], 'Target #' . $id . ' tetap Draft' );
+	c_same( '2024-07-08 09:10:11', EH_Test_Store::$posts[ $id ]['post_date'], 'Target #' . $id . ' memakai tanggal sumber' );
+	c_same( 1, EH_Test_Store::$posts[ $id ]['post_author'], 'Target #' . $id . ' author = admin target' );
+	c_same( $before['thumb'], EH_Test_Store::$thumbnail[ $id ], 'Featured image #' . $id . ' tidak diganti' );
+	c_same( 'catatan lama #' . $id, EH_Test_Store::$meta[ $id ]['eh_catatan_lama'], 'Meta lain #' . $id . ' tidak dihapus' );
+}
+c_same( 'HUKUM PERDATA', EH_Test_Store::$posts[49]['post_title'], 'Judul target #49 diganti judul sumber' );
+c_same( 'hukum-perdata-pengantar', EH_Test_Store::$posts[49]['post_name'], 'Slug angka "1" diganti slug terbaca' );
+c_same( 'hukum-ite-pengantar', EH_Test_Store::$posts[51]['post_name'], 'Slug angka "2" diganti slug terbaca' );
+c_same( 'hukum-konsumen-pengantar', EH_Test_Store::$posts[53]['post_name'], 'Slug angka "3" diganti slug terbaca' );
+c_same( 'hukum-ketenagakerjaan-pengantar', EH_Test_Store::$posts[55]['post_name'], 'Slug angka "4" diganti slug terbaca' );
+c_same( 'hukum-pidana', EH_Test_Store::$posts[47]['post_name'], 'Slug #47 tetap hukum-pidana' );
+c_same( '<!-- wp:paragraph --><p>Isi baru perdata.</p><!-- /wp:paragraph -->', EH_Test_Store::$posts[49]['post_content'], 'Isi #49 diganti isi sumber' );
+c_same( 'Ringkasan baru perdata', EH_Test_Store::$posts[49]['post_excerpt'], 'Excerpt #49 diganti' );
+$terms_49 = get_the_terms( 49, 'category' );
+c_same( 1, count( (array) $terms_49 ), 'Taxonomy #49 diganti (bukan ditambah)' );
+c_same( 'perdata-baru', $terms_49[0]->slug, 'Kategori baru #49 terpasang' );
+c_same( 1, count( (array) get_the_terms( 49, 'bidang_hukum' ) ), 'bidang_hukum #49 terpasang' );
+c_same( '7102', (string) EH_Test_Store::$meta[49]['_eh_migration_source_id'], 'Identitas sumber #49 tersimpan' );
+c_assert( ! empty( EH_Test_Store::$meta[49]['_eh_migration_replace_backup'] ), 'Cadangan konten lama #49 tersimpan' );
+c_assert( ! empty( EH_Test_Store::$meta[49]['_eh_migration_target_snapshot'] ), 'Snapshot hasil #49 tersimpan' );
+$backup_49 = json_decode( (string) EH_Test_Store::$meta[49]['_eh_migration_replace_backup'], true );
+c_same( '1', $backup_49['post']['post_title'], 'Cadangan memuat judul lama #49' );
+c_same( '1', $backup_49['post']['post_name'], 'Cadangan memuat slug lama #49' );
+c_same( 'publish', $backup_49['post']['post_status'], 'Cadangan memuat status lama #49' );
+c_same( '2023-02-03 04:05:06', $backup_49['post']['post_date'], 'Cadangan memuat tanggal lama #49' );
+c_same( 2, (int) $backup_49['post']['post_author'], 'Cadangan memuat author lama #49' );
+c_same( 949, (int) $backup_49['featured_image'], 'Cadangan memuat featured image lama #49' );
+c_same( 'catatan lama #49', $backup_49['meta']['eh_catatan_lama'][0], 'Cadangan memuat metadata lama #49' );
+c_same( 1, count( $backup_49['terms']['category'] ), 'Cadangan memuat taxonomy lama #49' );
+$rt_import = json_decode( (string) file_get_contents( $import_replace ), true );
+$replaced_entries = array();
+foreach ( $rt_import['entries'] as $entry ) {
+	if ( 'replaced' === $entry['action'] ) {
+		$replaced_entries[] = (int) $entry['target_id'];
+	}
+}
+c_same( array( 47, 49, 51, 53, 55 ), $replaced_entries, 'Manifest hasil mencatat lima replaced' );
+$inserted_posts = array();
+foreach ( EH_Test_Store::$posts as $id => $post ) {
+	if ( in_array( $post['post_name'], array( 'kasus-baru', 'artikel-baru' ), true ) ) {
+		$inserted_posts[] = $id;
+	}
+}
+c_same( 2, count( $inserted_posts ), 'Dua item di luar mapping tetap diimpor sebagai baru' );
+foreach ( $inserted_posts as $new_id ) {
+	c_same( 'draft', EH_Test_Store::$posts[ $new_id ]['post_status'], 'Item insert-only tetap Draft' );
+}
+
+// --- Idempotensi: backup asli tidak tertimpa saat import diulang ---
+$backup_before_rerun = (string) EH_Test_Store::$meta[49]['_eh_migration_replace_backup'];
+$r = c_run( array( '--import', '--manifest=' . $manifest_replace, '--as-user=admin', '--result=' . $tmproot . '/replace-import-2.json' ) );
+c_same( 0, $r['code'], 'Import replace kedua exit 0' );
+c_same( 7, count( EH_Test_Store::$posts ), 'Import kedua tidak menambah post' );
+$rt_rerun = json_decode( (string) file_get_contents( $tmproot . '/replace-import-2.json' ), true );
+$skipped_rerun = 0;
+foreach ( $rt_rerun['entries'] as $entry ) {
+	if ( 'skip-already-imported' === $entry['action'] ) {
+		$skipped_rerun++;
+	}
+}
+c_same( 7, $skipped_rerun, 'Import kedua: lima replace + dua insert dilewati (idempoten)' );
+c_same( $backup_before_rerun, (string) EH_Test_Store::$meta[49]['_eh_migration_replace_backup'], 'Cadangan konten lama tidak ditimpa hasil migrasi' );
+
+// --- Validasi target salah => replace diblokir, konten tidak disentuh ---
+$old_block = c_replace_setup();
+$manifest_block = c_replace_manifest();
+EH_Test_Store::$posts[47]['post_title'] = 'Hukum Pidana Diedit';
+$r = c_run( array( '--manifest=' . $manifest_block, '--as-user=admin', '--result=' . $tmproot . '/replace-block-dry.json' ) );
+c_same( 0, $r['code'], 'Dry-run dengan target tidak cocok tetap exit 0' );
+c_assert( false !== strpos( $r['out'], 'tidak cocok' ), 'Dry-run melaporkan target tidak cocok' );
+$rt_block_dry = json_decode( (string) file_get_contents( $tmproot . '/replace-block-dry.json' ), true );
+c_same( 'error', $rt_block_dry['entries'][0]['action'], 'Target #47 tidak cocok => error, bukan would-replace' );
+c_same( 4, count( array_keys( array_filter( $rt_block_dry['entries'], function ( $e ) {
+	return 'would-replace' === $e['action'];
+} ) ) ), 'Empat target lain tetap would-replace' );
+
+$r = c_run( array( '--import', '--manifest=' . $manifest_block, '--as-user=admin', '--result=' . $tmproot . '/replace-block-import.json' ) );
+c_same( 1, $r['code'], 'Import dengan satu target tidak cocok exit 1' );
+c_same( 'Hukum Pidana Diedit', EH_Test_Store::$posts[47]['post_title'], 'Target #47 tidak disentuh saat blokir' );
+c_same( 'publish', EH_Test_Store::$posts[47]['post_status'], 'Status #47 tidak disentuh saat blokir' );
+c_same( 'Isi pengujian lama #47', EH_Test_Store::$posts[47]['post_content'], 'Isi #47 tidak disentuh saat blokir' );
+c_same( '', (string) ( EH_Test_Store::$meta[47]['_eh_migration_source_id'] ?? '' ), 'Tidak ada meta migrasi di #47' );
+c_same( 'HUKUM PERDATA', EH_Test_Store::$posts[49]['post_title'], 'Target lain yang valid tetap diganti' );
+c_same( 'draft', EH_Test_Store::$posts[49]['post_status'], 'Target lain tetap Draft' );
+
+// --- Rollback: pulihkan konten pengujian lama (ID tetap), hapus insert baru ---
+$old_restore = c_replace_setup();
+$manifest_restore = c_replace_manifest();
+$result_restore = $tmproot . '/replace-restore.json';
+c_run( array( '--import', '--manifest=' . $manifest_restore, '--as-user=admin', '--result=' . $result_restore ) );
+$r = c_run( array( '--rollback', '--result=' . $result_restore, '--as-user=admin' ) );
+c_same( 0, $r['code'], 'Rollback replace dry-run exit 0' );
+c_assert( false !== strpos( $r['out'], '7 post terverifikasi' ), 'Rollback mengenali lima replace + dua insert' );
+c_assert( false !== strpos( $r['out'], '[post] HUKUM PIDANA (target #47) [dipulihkan]' ), 'Dry-run menandai entri yang akan dipulihkan' );
+c_same( 'HUKUM PERDATA', EH_Test_Store::$posts[49]['post_title'], 'Dry-run rollback belum memulihkan apa pun' );
+
+$r = c_run( array( '--rollback', '--result=' . $result_restore, '--as-user=admin', '--execute' ) );
+c_same( 0, $r['code'], 'Rollback replace execute exit 0' );
+c_assert( false !== strpos( $r['out'], '5 dipulihkan, 2 dihapus, 0 gagal.' ), 'Ringkasan rollback: lima dipulihkan, dua dihapus' );
+foreach ( $old_restore as $id => $before ) {
+	c_assert( isset( EH_Test_Store::$posts[ $id ] ), 'Konten pengujian #' . $id . ' dipulihkan (tidak dihapus)' );
+	c_same( $before['title'], EH_Test_Store::$posts[ $id ]['post_title'], 'Judul lama #' . $id . ' dipulihkan' );
+	c_same( $before['slug'], EH_Test_Store::$posts[ $id ]['post_name'], 'Slug lama #' . $id . ' dipulihkan' );
+	c_same( 'publish', EH_Test_Store::$posts[ $id ]['post_status'], 'Status lama #' . $id . ' dipulihkan' );
+	c_same( '2023-02-03 04:05:06', EH_Test_Store::$posts[ $id ]['post_date'], 'Tanggal lama #' . $id . ' dipulihkan' );
+	c_same( 2, EH_Test_Store::$posts[ $id ]['post_author'], 'Author lama #' . $id . ' dipulihkan' );
+	c_same( $before['content'], EH_Test_Store::$posts[ $id ]['post_content'], 'Isi lama #' . $id . ' dipulihkan' );
+	c_same( $before['excerpt'], EH_Test_Store::$posts[ $id ]['post_excerpt'], 'Excerpt lama #' . $id . ' dipulihkan' );
+	c_same( $before['thumb'], EH_Test_Store::$thumbnail[ $id ], 'Featured image #' . $id . ' utuh' );
+	c_same( 'catatan lama #' . $id, EH_Test_Store::$meta[ $id ]['eh_catatan_lama'], 'Metadata lama #' . $id . ' dipulihkan' );
+	c_same( '', (string) ( EH_Test_Store::$meta[ $id ]['_eh_migration_source_id'] ?? '' ), 'Meta migrasi #' . $id . ' dibersihkan' );
+	c_same( '', (string) ( EH_Test_Store::$meta[ $id ]['_eh_migration_replace_backup'] ?? '' ), 'Cadangan #' . $id . ' dibersihkan' );
+	$terms_old = get_the_terms( $id, 'category' );
+	c_same( 1, count( (array) $terms_old ), 'Taxonomy lama #' . $id . ' dipulihkan' );
+	c_same( $before['kategori'], $terms_old[0]->slug, 'Kategori lama #' . $id . ' dipulihkan' );
+}
+c_same( 5, count( EH_Test_Store::$posts ), 'Hanya lima konten pengujian tersisa (insert baru dihapus)' );
+
+// --- Konten hasil replace sudah diedit pengguna => rollback melewatinya ---
+c_replace_setup();
+$manifest_edit = c_replace_manifest();
+$result_edit = $tmproot . '/replace-edit.json';
+c_run( array( '--import', '--manifest=' . $manifest_edit, '--as-user=admin', '--result=' . $result_edit ) );
+EH_Test_Store::$posts[49]['post_content'] = 'Isi hasil migrasi yang diedit pengguna.';
+$r = c_run( array( '--rollback', '--result=' . $result_edit, '--as-user=admin', '--execute' ) );
+c_same( 0, $r['code'], 'Rollback dengan konten diedit exit 0' );
+c_assert( false !== strpos( $r['out'], 'konten sudah diedit' ), 'Alasan konten diedit dilaporkan' );
+c_assert( false !== strpos( $r['out'], '4 dipulihkan' ), 'Empat target yang belum diedit dipulihkan' );
+c_same( 'HUKUM PERDATA', EH_Test_Store::$posts[49]['post_title'], 'Konten diedit tidak dihapus/dipulihkan paksa' );
+c_same( 'Isi hasil migrasi yang diedit pengguna.', EH_Test_Store::$posts[49]['post_content'], 'Hasil edit pengguna dipertahankan' );
+c_same( 'draft', EH_Test_Store::$posts[49]['post_status'], 'Status hasil edit pengguna dipertahankan' );
+c_assert( ! empty( EH_Test_Store::$meta[49]['_eh_migration_source_id'] ), 'Meta migrasi konten diedit dibiarkan (audit)' );
+c_same( 'Hukum Pidana', EH_Test_Store::$posts[47]['post_title'], 'Target #47 yang utuh dipulihkan' );
+c_same( 'hukum-pidana', EH_Test_Store::$posts[47]['post_name'], 'Slug #47 utuh dipulihkan' );
+
+/* ------------------------------------------------------------------ */
 /* Ringkasan                                                           */
 /* ------------------------------------------------------------------ */
 $t = $GLOBALS['eh_c'];
