@@ -185,14 +185,17 @@ atau phpMyAdmin.
 |---|---|---|---|
 | `47` | `post` · `Hukum Pidana` · `hukum-pidana` | `HUKUM PIDANA` | `hukum-pidana` |
 | `49` | `post` · `1` · `1` | `HUKUM PERDATA` | `hukum-perdata-pengantar` |
-| `51` | `post` · `2` · `2` | `HUKUM ITE` | `hukum-ite-pengantar` |
+| `51` | `post` · `2` · `2` | `HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)` | `hukum-ite-pengantar` |
 | `53` | `post` · `3` · `3` | `HUKUM PERLINDUNGAN KONSUMEN` | `hukum-konsumen-pengantar` |
 | `55` | `post` · `4` · `4` | `HUKUM KETENAGAKERJAAN` | `hukum-ketenagakerjaan-pengantar` |
 
 Cara kerja:
 
-- Item sumber dicocokkan lewat **judul** (tidak peka huruf besar/kecil); satu
-  target hanya boleh diklaim satu item. Item lain — termasuk semua `kasus`,
+- Item sumber dicocokkan lewat **judul** (tidak peka huruf besar/kecil, spasi
+  dirapikan); satu target hanya boleh diklaim satu item. Judul harus sama
+  dengan judul **aktual** di manifest — singkatan tidak dicocokkan. Contoh:
+  item ITE memakai `HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)`, sedangkan
+  `HUKUM ITE` tidak memicu replace. Item lain — termasuk semua `kasus`,
   `media-edukasi`, dan Post di luar lima pemetaan — tetap insert-only.
 - Sebelum menulis, migrator memverifikasi **ID, `post_type`, judul saat ini,
   dan slug saat ini** secara persis. Bila satu saja tidak cocok, entri menjadi
@@ -321,7 +324,7 @@ C:\xampp\php\php.exe tools\migration\tests\run-cli-tests.php
 C:\xampp\php\php.exe tools\migration\tests\run-web-tests.php
 ```
 
-Hasil terakhir (PHP 8.1.28 via PHP-WASM): **167 + 349 + 70 = 586 assertion
+Hasil terakhir (PHP 8.1.28 via PHP-WASM): **183 + 367 + 70 = 620 assertion
 lulus, 0 gagal**, plus 5 uji renderer podcast
 (`php tools/migration/tests/run-renderer-test.php`, membaca fungsi asli tema).
 Pada mesin tanpa PHP:
@@ -335,8 +338,8 @@ Cakupan uji:
 
 | Berkas | Isi |
 |---|---|
-| `tests/run-tests.php` | Parsing JSON (kosong/rusak/array), validasi manifest, kebijakan tipe (agenda `wr4`, page, attachment), field wajib & tanggal, `jenis_media` tunggal/kanonis, ekstraksi YouTube (embed/iframe/youtu.be/shorts/nocookie/dedup), validasi `eh_link_materi` & localhost, PDF blocked, Pidana+ITE, `status_kasus` tidak diisi, metadata kasus tidak dikarang, post/kategori/tag/topik, komentar tidak bocor, identitas & hash idempoten, dua "Hukum Pidana" bukan duplikat, konflik slug, manifest hasil, filter rollback, **pemetaan replace** (lima ID, empat slug terbaca, blokir judul/slug/tipe/target hilang, idempoten, klaim ganda, item di luar mapping tetap insert-only). |
-| `tests/run-cli-tests.php` | End-to-end dengan stub WordPress in-memory: dry-run tidak menulis, wajib admin existing, `--execute` liar ditolak, import Draft + tanggal asli + author + meta + terms, agenda dikecualikan, tanpa attachment, import kedua idempoten, konflik slug tidak menimpa, import bertahap, rollback dry-run vs `--execute`, entri tercemar tidak terhapus, manifest rusak, CPT/taxonomy hilang, manifest di luar root, **rollback vs 9 jenis edit pengguna** (judul, taxonomy, excerpt, slug, status, featured image, Link Materi, detik `post_date`, `post_date_gmt`), snapshot rusak/tidak konsisten/tanpa snapshot, upgrade snapshot v1, **replace lima Post** (dry-run `would-replace: 5`/`would-import: 2`/`skip-conflict-slug: 0`/`error: 0`, ID dipertahankan, Draft, slug terbaca, taxonomy & tanggal diganti, featured image utuh, cadangan asli tidak tertimpa saat import ulang, blokir saat judul target berubah, rollback memulihkan konten lama, rollback melewati hasil edit pengguna). |
+| `tests/run-tests.php` | Parsing JSON (kosong/rusak/array), validasi manifest, kebijakan tipe (agenda `wr4`, page, attachment), field wajib & tanggal, `jenis_media` tunggal/kanonis, ekstraksi YouTube (embed/iframe/youtu.be/shorts/nocookie/dedup), validasi `eh_link_materi` & localhost, PDF blocked, Pidana+ITE, `status_kasus` tidak diisi, metadata kasus tidak dikarang, post/kategori/tag/topik, komentar tidak bocor, identitas & hash idempoten, dua "Hukum Pidana" bukan duplikat, konflik slug, manifest hasil, filter rollback, **pemetaan replace** (lima ID, empat slug terbaca, judul sumber aktual ITE `HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)` vs singkatan `HUKUM ITE`, blokir judul/slug/tipe/target hilang, idempoten, klaim ganda, item di luar mapping tetap insert-only). |
+| `tests/run-cli-tests.php` | End-to-end dengan stub WordPress in-memory: dry-run tidak menulis, wajib admin existing, `--execute` liar ditolak, import Draft + tanggal asli + author + meta + terms, agenda dikecualikan, tanpa attachment, import kedua idempoten, konflik slug tidak menimpa, import bertahap, rollback dry-run vs `--execute`, entri tercemar tidak terhapus, manifest rusak, CPT/taxonomy hilang, manifest di luar root, **rollback vs 9 jenis edit pengguna** (judul, taxonomy, excerpt, slug, status, featured image, Link Materi, detik `post_date`, `post_date_gmt`), snapshot rusak/tidak konsisten/tanpa snapshot, upgrade snapshot v1, **replace lima Post** (dry-run `would-replace: 5`/`would-import: 2`/`skip-conflict-slug: 0`/`error: 0`, ID dipertahankan, Draft, slug terbaca, taxonomy & tanggal diganti, featured image utuh, cadangan asli tidak tertimpa saat import ulang, blokir saat judul target berubah, rollback memulihkan konten lama, rollback melewati hasil edit pengguna, regresi judul singkat ITE tidak menjadi replace dan slug `2` tetap `skip-conflict-slug`, judul target berubah tetap diblokir). |
 | `tests/run-web-tests.php` | Otorisasi (login/admin/nonce → 403), resolusi manifest anti path-traversal, rencana read-only (termasuk lima `would-replace`), audit source `dry-run-web.php` & `migrate.php` (tanpa `wp_insert_post`, ada guard `PHP_SAPI`, ada `manage_options` + nonce). |
 | `tests/run-renderer-test.php` | Mengekstrak & menjalankan fungsi asli `eh_media_video_provider`, `eh_media_audio_provider`, `eh_media_embed_iframe` dari tema untuk membuktikan perilaku podcast YouTube (bukti temuan §9.1). |
 | `tests/wp-stubs.php` | Stub `wp_insert_post`, `get_posts`, meta, term, user admin, plus `wp_slash`/`wp_unslash` agar korupsi backslash terdeteksi. **Bukan** WordPress; jangan dimuat di situs nyata. |

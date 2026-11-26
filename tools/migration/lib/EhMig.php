@@ -87,7 +87,9 @@ function eh_mig_replace_map() {
 			'target_type'  => 'post',
 			'target_title' => '2',
 			'target_slug'  => '2',
-			'source_title' => 'HUKUM ITE',
+			// Judul aktual di manifest sumber (bukan singkatan "HUKUM ITE");
+			// pemetaan sengaja sempit agar tidak mencocokkan judul lain.
+			'source_title' => 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)',
 			'new_slug'     => 'hukum-ite-pengantar',
 		),
 		array(

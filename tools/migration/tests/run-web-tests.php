@@ -132,7 +132,7 @@ $replace_payload = array(
 	'items'   => array(
 		array( 'source_id' => 8101, 'source_type' => 'post', 'title' => 'HUKUM PIDANA', 'slug' => 'hukum-pidana', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
 		array( 'source_id' => 8102, 'source_type' => 'post', 'title' => 'HUKUM PERDATA', 'slug' => 'hukum-perdata', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
-		array( 'source_id' => 8103, 'source_type' => 'post', 'title' => 'HUKUM ITE', 'slug' => 'hukum-ite', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
+		array( 'source_id' => 8103, 'source_type' => 'post', 'title' => 'HUKUM INFORMASI DAN TRANSAKSI ELEKTRONIK (ITE)', 'slug' => '2', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
 		array( 'source_id' => 8104, 'source_type' => 'post', 'title' => 'HUKUM PERLINDUNGAN KONSUMEN', 'slug' => 'hukum-konsumen', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
 		array( 'source_id' => 8105, 'source_type' => 'post', 'title' => 'HUKUM KETENAGAKERJAAN', 'slug' => 'hukum-ketenagakerjaan', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
 		array( 'source_id' => 8106, 'source_type' => 'post', 'title' => 'Artikel Baru', 'slug' => 'artikel-baru', 'content' => 'Isi baru.', 'excerpt' => '', 'date' => '2024-07-08 09:10:11' ),
