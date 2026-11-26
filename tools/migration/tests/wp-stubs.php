@@ -64,14 +64,16 @@ class EH_Test_Store {
  */
 function eh_test_add_post( $data ) {
 	$id = EH_Test_Store::$next_id++;
+	// WordPress menjalankan wp_unslash() di wp_insert_post(); stub menirunya
+	// agar pengujian dapat membuktikan alat mengirim data ber-slash dengan benar.
 	EH_Test_Store::$posts[ $id ] = array(
 		'ID'          => $id,
 		'post_type'   => isset( $data['post_type'] ) ? $data['post_type'] : 'post',
 		'post_status' => isset( $data['post_status'] ) ? $data['post_status'] : 'publish',
-		'post_title'  => isset( $data['post_title'] ) ? $data['post_title'] : '',
+		'post_title'  => wp_unslash( isset( $data['post_title'] ) ? $data['post_title'] : '' ),
 		'post_name'   => isset( $data['post_name'] ) ? $data['post_name'] : '',
-		'post_content' => isset( $data['post_content'] ) ? $data['post_content'] : '',
-		'post_excerpt' => isset( $data['post_excerpt'] ) ? $data['post_excerpt'] : '',
+		'post_content' => wp_unslash( isset( $data['post_content'] ) ? $data['post_content'] : '' ),
+		'post_excerpt' => wp_unslash( isset( $data['post_excerpt'] ) ? $data['post_excerpt'] : '' ),
 		'post_date'   => isset( $data['post_date'] ) ? $data['post_date'] : '2024-01-01 00:00:00',
 		'post_author' => isset( $data['post_author'] ) ? (int) $data['post_author'] : 1,
 	);
@@ -233,6 +235,40 @@ function wp_insert_term( $name, $tax, $args = array() ) {
 function wp_set_object_terms( $id, $terms, $tax ) {
 	EH_Test_Store::$terms[ $id ][ $tax ] = array_map( 'intval', (array) $terms );
 	return true;
+}
+
+/**
+ * Cermin wp_slash(): tambahkan escape sebelum masuk wp_insert_post().
+ *
+ * @param mixed $value Nilai.
+ * @return mixed
+ */
+function wp_slash( $value ) {
+	if ( is_array( $value ) ) {
+		$slashed = array();
+		foreach ( $value as $k => $v ) {
+			$slashed[ $k ] = wp_slash( $v );
+		}
+		return $slashed;
+	}
+	return is_string( $value ) ? addslashes( $value ) : $value;
+}
+
+/**
+ * Cermin wp_unslash().
+ *
+ * @param mixed $value Nilai.
+ * @return mixed
+ */
+function wp_unslash( $value ) {
+	if ( is_array( $value ) ) {
+		$out = array();
+		foreach ( $value as $k => $v ) {
+			$out[ $k ] = wp_unslash( $v );
+		}
+		return $out;
+	}
+	return is_string( $value ) ? stripslashes( $value ) : $value;
 }
 
 /**

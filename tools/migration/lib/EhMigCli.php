@@ -262,7 +262,17 @@ function eh_mig_cli_migrate( $args, $as_user, $wp_load, $import ) {
 		$label  = isset( $plan['source_type'] ) ? $plan['source_type'] : '?';
 		$title  = isset( $plan['title'] ) ? $plan['title'] : '(tanpa judul)';
 		$action = isset( $plan['action'] ) ? $plan['action'] : 'error';
-		echo ' - [' . $label . '] ' . $title . ' => ' . $action . "\n";
+		$flags  = array();
+		if ( ! empty( $plan['normalized']['blocked'] ) ) {
+			$flags[] = 'BLOCKED/Draft';
+		}
+		if ( ! empty( $plan['normalized']['needs_url_mapping'] ) ) {
+			$flags[] = 'PERLU PEMETAAN URL';
+		}
+		if ( ! empty( $plan['normalized']['expected_cta'] ) ) {
+			$flags[] = 'CTA: ' . $plan['normalized']['expected_cta'];
+		}
+		echo ' - [' . $label . '] ' . $title . ' => ' . $action . ( $flags ? ' {' . implode( ', ', $flags ) . '}' : '' ) . "\n";
 		foreach ( (array) ( isset( $plan['warnings'] ) ? $plan['warnings'] : array() ) as $w ) {
 			echo '     ! ' . $w . "\n";
 		}
@@ -352,9 +362,24 @@ function eh_mig_cli_rollback( $args, $as_user, $wp_load ) {
 	$to_delete = eh_mig_filter_rollback( $entries, 'eh_mig_wp_verify_rollback_entry' );
 	$execute   = isset( $args['execute'] );
 
+	// Entri yang dilewati: laporkan alasannya (mis. sudah diedit pengguna).
+	$skipped = array();
+	foreach ( $entries as $entry ) {
+		if ( ! is_array( $entry ) || empty( $entry['target_id'] ) || (int) $entry['target_id'] <= 0 ) {
+			continue;
+		}
+		$check = eh_mig_wp_rollback_check( $entry );
+		if ( empty( $check['ok'] ) ) {
+			$skipped[] = array( 'entry' => $entry, 'reason' => $check['reason'] );
+		}
+	}
+
 	echo 'Rollback (' . ( $execute ? 'EXECUTE' : 'dry-run' ) . '): ' . count( $to_delete ) . " post terverifikasi.\n";
 	foreach ( $to_delete as $entry ) {
 		echo ' - [' . $entry['source_type'] . '] ' . $entry['title'] . ' (target #' . $entry['target_id'] . ")\n";
+	}
+	foreach ( $skipped as $row ) {
+		echo ' . DILEWATI #' . (int) $row['entry']['target_id'] . ' [' . $row['entry']['source_type'] . '] ' . $row['entry']['title'] . ' — ' . $row['reason'] . "\n";
 	}
 	if ( ! $execute ) {
 		echo "Dry-run: belum ada yang dihapus. Tambahkan --execute untuk menghapus.\n";

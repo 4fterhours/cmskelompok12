@@ -46,9 +46,16 @@ C:\xampp\php\php.exe tools\migration\tests\run-tests.php       # logika murni
 C:\xampp\php\php.exe tools\migration\tests\run-cli-tests.php   # alur CLI + stub WP
 ```
 
-Tanpa PHP terpasang: `npm install --no-save php-wasm && node tools/migration/tests/run-node.cjs`.
+```powershell
+C:\xampp\php\php.exe tools\migration\tests\run-web-tests.php       # otorisasi, nonce, anti-traversal, read-only
+C:\xampp\php\php.exe tools\migration\tests\run-renderer-test.php    # bukti perilaku podcast YouTube di tema
+```
 
-Hasil rujukan: 175 assertion lulus, 0 gagal (PHP 8.4 / PHP-WASM), tanpa database.
+Tanpa PHP terpasang: `npm install --no-save php-wasm && node tools/migration/tests/run-node.cjs`
+(set `PHP_VERSION=8.1` untuk menguji dengan PHP 8.1).
+
+Hasil rujukan: **282 assertion lulus, 0 gagal** (121 logika + 102 CLI + 59 web) + 5 uji renderer podcast, pada
+PHP 8.1.28 (PHP-WASM) dan PHP 8.4, tanpa database.
 
 ## Struktur
 
@@ -58,6 +65,7 @@ dry-run-web.php    Dry-run browser (admin + nonce, read-only)
 lib/EhMig.php      Logika murni: validasi, kebijakan, ekstraksi YouTube, hash
 lib/EhMigWp.php    Adapter WordPress: admin, CPT/taxonomy, term, impor Draft
 lib/EhMigCli.php   Alur CLI
+lib/EhMigWeb.php   Otorisasi, resolusi manifest anti-traversal, rencana read-only
 data/              manifest.json (diblokir .htaccess, di-.gitignore)
 tests/             Pengujian + stub WordPress in-memory
 ```

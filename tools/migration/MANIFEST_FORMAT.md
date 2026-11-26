@@ -87,7 +87,11 @@ Key lain diabaikan alat (tidak ditulis ke database).
    sudah diketahui, isi `meta.eh_link_materi` secara eksplisit — nilai eksplisit
    menang.
 3. **Podcast YouTube** akan ditandai `expected_cta: "Tonton Podcast"` pada
-   manifest hasil. Ini catatan tindak lanjut renderer, bukan alasan menolak item.
+   manifest hasil. Ini **hanya penanda untuk reviewer**: renderer PR #15 belum
+   menghasilkan embed/CTA "Tonton Podcast" untuk URL YouTube (hanya Spotify &
+   SoundCloud yang dikenali provider audio; URL YouTube jatuh ke tautan teks
+   "Dengarkan"). Perbaikan tampilan = pekerjaan tema terpisah, bukan alasan
+   menolak item.
 4. **PDF.** Tiga PDF sumber memakai URL `http://localhost/...` lama. Aturan:
    - Jangan mengubahnya menjadi URL publik palsu.
    - Jangan menyertakan file PDF di paket (tidak ada sideload ke Media Library).
@@ -99,6 +103,10 @@ Key lain diabaikan alat (tidak ditulis ke database).
      dilakukan manual di wp-admin.
 5. **Jangan** mengubah isi `content` untuk "membersihkan" URL localhost. Alat
    mencatat peringatan agar ditinjau manual; konten tetap Draft.
+6. Konten yang memuat URL lokal akan ditandai `needs_url_mapping: true` beserta
+   `url_mapping: [{from, suggested_path}]` di manifest hasil. Ini **hanya
+   laporan**: alat tidak menulis ulang konten dan tidak menerbitkan URL lokal
+   sebagai URL publik. Pemetaan final dikerjakan manual setelah review.
 
 ## 6. Aturan khusus Kasus
 

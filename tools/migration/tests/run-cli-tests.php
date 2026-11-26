@@ -375,6 +375,141 @@ foreach ( $imported_ids as $id ) {
 c_same( 6, EH_Test_Store::$deleted, 'Hanya enam hasil import dihapus; konten existing aman' );
 
 /* ------------------------------------------------------------------ */
+/* 8b. Rollback TIDAK menghapus konten yang sudah diedit pengguna      */
+/* ------------------------------------------------------------------ */
+EH_Test_Store::reset();
+$manifest_edit = c_manifest(
+	array(
+		c_item( array( 'source_id' => 601, 'title' => 'Akan Diedit', 'slug' => 'akan-diedit' ) ),
+		c_item( array( 'source_id' => 602, 'title' => 'Tidak Diedit', 'slug' => 'tidak-diedit' ) ),
+	)
+);
+$result_edit = $tmproot . '/import-edit.json';
+$r = c_run( array( '--import', '--manifest=' . $manifest_edit, '--as-user=admin', '--result=' . $result_edit ) );
+c_same( 0, $r['code'], 'Import untuk uji edit exit 0' );
+
+$edited_id   = 0;
+$unedited_id = 0;
+$re_import_result = array();
+foreach ( EH_Test_Store::$posts as $p ) {
+	if ( 'akan-diedit' === $p['post_name'] ) {
+		$edited_id = $p['ID'];
+	}
+	if ( 'tidak-diedit' === $p['post_name'] ) {
+		$unedited_id = $p['ID'];
+	}
+}
+c_assert( $edited_id > 0 && $unedited_id > 0, 'Dua post hasil import ditemukan' );
+c_assert(
+	'' !== (string) get_post_meta( $edited_id, '_eh_migration_target_fingerprint', true ),
+	'Sidik jari konten tersimpan saat import'
+);
+
+// Pengguna membuka post dan mengedit isinya (mis. menambah paragraf).
+EH_Test_Store::$posts[ $edited_id ]['post_content'] .= "\n<!-- wp:paragraph --><p>Tambahan editor.</p><!-- /wp:paragraph -->";
+
+// Import ulang: post yang diedit tetap dikenali (tidak membuat duplikat).
+$r = c_run( array( '--import', '--manifest=' . $manifest_edit, '--as-user=admin', '--result=' . $tmproot . '/import-edit-2.json' ) );
+c_same( 0, $r['code'], 'Import ulang setelah edit exit 0' );
+c_same( 2, count( EH_Test_Store::$posts ), 'Import ulang tidak membuat duplikat' );
+c_assert(
+	false !== strpos( EH_Test_Store::$posts[ $edited_id ]['post_content'], 'Tambahan editor.' ),
+	'Hasil edit pengguna tidak ditimpa oleh import ulang'
+);
+
+// Rollback: hanya yang belum diedit yang dihapus.
+$r = c_run( array( '--rollback', '--result=' . $result_edit, '--as-user=admin' ) );
+c_same( 0, $r['code'], 'Rollback dry-run setelah edit exit 0' );
+c_assert( false !== strpos( $r['out'], 'DILEWATI' ), 'Rollback melaporkan entri yang dilewati' );
+c_assert( false !== strpos( $r['out'], 'sudah diedit setelah import' ), 'Alasan pelewatan: konten diedit' );
+
+$r = c_run( array( '--rollback', '--result=' . $result_edit, '--as-user=admin', '--execute' ) );
+c_same( 0, $r['code'], 'Rollback execute setelah edit exit 0' );
+c_assert( isset( EH_Test_Store::$posts[ $edited_id ] ), 'Post yang diedit pengguna TIDAK dihapus' );
+c_assert( ! isset( EH_Test_Store::$posts[ $unedited_id ] ), 'Post yang tidak diedit dihapus' );
+c_assert( false !== strpos( $r['out'], '1 dihapus' ), 'Ringkasan rollback: 1 dihapus' );
+
+/* ------------------------------------------------------------------ */
+/* 8c. Idempotensi tetap berlaku untuk post yang dipindah ke Trash     */
+/* ------------------------------------------------------------------ */
+EH_Test_Store::reset();
+$manifest_trash = c_manifest( array( c_item( array( 'source_id' => 701, 'title' => 'Masuk Trash', 'slug' => 'masuk-trash' ) ) ) );
+$result_trash = $tmproot . '/import-trash.json';
+$r = c_run( array( '--import', '--manifest=' . $manifest_trash, '--as-user=admin', '--result=' . $result_trash ) );
+c_same( 0, $r['code'], 'Import untuk uji Trash exit 0' );
+
+$trash_id = 0;
+foreach ( EH_Test_Store::$posts as $p ) {
+	if ( 'masuk-trash' === $p['post_name'] ) {
+		$trash_id = $p['ID'];
+	}
+}
+EH_Test_Store::$posts[ $trash_id ]['post_status'] = 'trash';
+
+$r = c_run( array( '--import', '--manifest=' . $manifest_trash, '--as-user=admin', '--result=' . $tmproot . '/import-trash-2.json' ) );
+c_same( 0, $r['code'], 'Import ulang setelah Trash exit 0' );
+c_same( 1, count( EH_Test_Store::$posts ), 'Post di Trash tetap dikenali (tanpa duplikat)' );
+$rt_trash = json_decode( (string) file_get_contents( $tmproot . '/import-trash-2.json' ), true );
+c_same( 'skip-already-imported', $rt_trash['entries'][0]['action'], 'Post di Trash => skip-already-imported' );
+
+/* ------------------------------------------------------------------ */
+/* 8d. Isi Gutenberg dengan backslash/JSON tidak korup saat import      */
+/* ------------------------------------------------------------------ */
+EH_Test_Store::reset();
+$json_content = '<!-- wp:paragraph {"metadata":{"name":"A\\"B\\\\C"}} --><p>Kutipan "dan" backslash \\ tetap.</p><!-- /wp:paragraph -->';
+$manifest_json = c_manifest( array( c_item( array( 'source_id' => 801, 'title' => 'JSON Blok', 'slug' => 'json-blok', 'content' => $json_content ) ) ) );
+$r = c_run( array( '--import', '--manifest=' . $manifest_json, '--as-user=admin', '--result=' . $tmproot . '/import-json.json' ) );
+c_same( 0, $r['code'], 'Import konten ber-backslash exit 0' );
+$json_id = 0;
+foreach ( EH_Test_Store::$posts as $p ) {
+	if ( 'json-blok' === $p['post_name'] ) {
+		$json_id = $p['ID'];
+	}
+}
+c_same( $json_content, EH_Test_Store::$posts[ $json_id ]['post_content'], 'Isi Gutenberg identik setelah import (tanpa korupsi slash)' );
+
+/* ------------------------------------------------------------------ */
+/* 8e. Manifest & result di LUAR document root (wajib didukung)         */
+/* ------------------------------------------------------------------ */
+EH_Test_Store::reset();
+$outside_dir = $tmproot . '/private-migration';
+mkdir( $outside_dir, 0777, true );
+$outside_manifest = $outside_dir . '/manifest.json';
+file_put_contents(
+	$outside_manifest,
+	json_encode(
+		array(
+			'version' => 1,
+			'items'   => array( c_item( array( 'source_id' => 901, 'title' => 'Dari Luar Root', 'slug' => 'dari-luar-root' ) ) ),
+		),
+		JSON_UNESCAPED_SLASHES
+	)
+);
+$outside_result = $outside_dir . '/result.json';
+$r = c_run( array( '--import', '--manifest=' . $outside_manifest, '--as-user=admin', '--result=' . $outside_result ) );
+c_same( 0, $r['code'], 'Manifest di luar document root dapat dibaca' );
+c_assert( is_file( $outside_result ), 'Manifest hasil dapat ditulis di luar document root' );
+c_assert( false === strpos( (string) file_get_contents( $outside_result ), '/wp-content/uploads' ), 'Result tidak menyentuh uploads' );
+$found_outside = false;
+foreach ( EH_Test_Store::$posts as $p ) {
+	if ( 'dari-luar-root' === $p['post_name'] ) {
+		$found_outside = true;
+	}
+}
+c_assert( $found_outside, 'Item dari manifest luar root berhasil diimpor (Draft)' );
+
+// Rollback juga harus bekerja dengan result di luar root.
+$r = c_run( array( '--rollback', '--result=' . $outside_result, '--as-user=admin', '--execute' ) );
+c_same( 0, $r['code'], 'Rollback dari result luar root exit 0' );
+c_same( 0, count( EH_Test_Store::$posts ), 'Post hasil import luar root dihapus oleh rollback' );
+
+/* ------------------------------------------------------------------ */
+/* 8f. Jalur manifest tidak memakai HTTP (hanya path filesystem)        */
+/* ------------------------------------------------------------------ */
+$r = c_run( array( '--manifest=http://localhost/cms/manifest.json', '--as-user=admin' ) );
+c_same( 1, $r['code'], 'Manifest berupa URL HTTP ditolak (bukan is_file)' );
+
+/* ------------------------------------------------------------------ */
 /* 9. Manifest rusak / tidak ada ditolak rapi                          */
 /* ------------------------------------------------------------------ */
 $r = c_run( array( '--import', '--manifest=' . $tmproot . '/tidak-ada.json', '--as-user=admin' ) );

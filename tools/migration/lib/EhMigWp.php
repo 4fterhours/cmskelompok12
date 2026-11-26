@@ -111,6 +111,18 @@ function eh_mig_wp_check_cpt_taxonomy() {
 }
 
 /**
+ * Status post yang diperiksa saat deteksi duplikasi/idempotensi.
+ *
+ * Termasuk `trash`: post hasil import yang dipindah ke Trash tetap dianggap
+ * sudah ada sehingga import ulang tidak membuat duplikat.
+ *
+ * @return string[]
+ */
+function eh_mig_wp_all_statuses() {
+	return array( 'publish', 'future', 'draft', 'pending', 'private', 'trash', 'auto-draft', 'inherit' );
+}
+
+/**
  * Ambil daftar konten target untuk deteksi duplikasi.
  *
  * @param string[] $types Tipe yang dibaca.
@@ -125,7 +137,7 @@ function eh_mig_wp_list_existing( $types = array() ) {
 		$posts = get_posts(
 			array(
 				'post_type'      => $type,
-				'post_status'    => 'any',
+				'post_status'    => eh_mig_wp_all_statuses(),
 				'posts_per_page' => -1,
 				'orderby'        => 'ID',
 				'order'          => 'ASC',
@@ -193,7 +205,7 @@ function eh_mig_wp_import_item( $normalized, $author_id ) {
 	$found = get_posts(
 		array(
 			'post_type'      => $type,
-			'post_status'    => 'any',
+			'post_status'    => eh_mig_wp_all_statuses(),
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
 			'meta_query'     => array(
@@ -215,7 +227,7 @@ function eh_mig_wp_import_item( $normalized, $author_id ) {
 	$by_slug = get_posts(
 		array(
 			'post_type'      => $type,
-			'post_status'    => 'any',
+			'post_status'    => eh_mig_wp_all_statuses(),
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
 			'name'           => $normalized['slug'],
@@ -237,6 +249,11 @@ function eh_mig_wp_import_item( $normalized, $author_id ) {
 		'post_date_gmt' => get_gmt_from_date( $date ),
 		'post_author'  => (int) $author_id,
 	);
+	// wp_insert_post() menjalankan wp_unslash(); tanpa wp_slash() isi Gutenberg
+	// yang mengandung `\\` atau `\"` (JSON atribut blok) akan rusak.
+	if ( function_exists( 'wp_slash' ) ) {
+		$postarr = wp_slash( $postarr );
+	}
 	$post_id = wp_insert_post( $postarr, true );
 	if ( is_wp_error( $post_id ) ) {
 		return array( 'ok' => false, 'target_id' => 0, 'error' => $post_id->get_error_message() );
@@ -285,30 +302,63 @@ function eh_mig_wp_import_item( $normalized, $author_id ) {
 	update_post_meta( $post_id, '_eh_migration_source_id', (string) $normalized['source_id'] );
 	update_post_meta( $post_id, '_eh_migration_source_type', $type );
 	update_post_meta( $post_id, '_eh_migration_source_hash', (string) $normalized['hash'] );
+	// Sidik jari konten saat import: rollback menolak menghapus post yang
+	// judul/isi-nya sudah diubah pengguna.
+	update_post_meta( $post_id, '_eh_migration_target_fingerprint', eh_mig_post_fingerprint( $normalized['title'], $normalized['content'] ) );
 
 	return array( 'ok' => true, 'target_id' => $post_id, 'error' => '' );
 }
 
 /**
- * Verifikasi entri rollback: post ada dan meta identitas cocok.
+ * Periksa kelayakan rollback satu entri (tanpa menghapus).
+ *
+ * Kriteria aman dihapus:
+ *  1. target_id > 0 dan post masih ada;
+ *  2. meta _eh_migration_source_id/_type cocok dengan entri manifest;
+ *  3. sidik jari konten saat import (_eh_migration_target_fingerprint) masih
+ *     sama dengan judul+isi saat ini — bila pengguna sudah mengedit, entri
+ *     TIDAK dihapus;
+ *  4. tidak punya turunan/relasi lain (parent) — dijaga di sisi pemanggil.
+ *
+ * @param array $entry Entri result manifest.
+ * @return array {ok:bool, reason:string}
+ */
+function eh_mig_wp_rollback_check( $entry ) {
+	$target_id = isset( $entry['target_id'] ) ? (int) $entry['target_id'] : 0;
+	if ( $target_id <= 0 ) {
+		return array( 'ok' => false, 'reason' => 'target_id tidak valid' );
+	}
+	$post = get_post( $target_id );
+	if ( ! $post ) {
+		return array( 'ok' => false, 'reason' => 'post tidak ditemukan' );
+	}
+	$sid      = (string) get_post_meta( $target_id, '_eh_migration_source_id', true );
+	$stype    = (string) get_post_meta( $target_id, '_eh_migration_source_type', true );
+	$exp_id   = isset( $entry['source_id'] ) ? (string) $entry['source_id'] : '';
+	$exp_type = isset( $entry['source_type'] ) ? (string) $entry['source_type'] : '';
+	if ( $sid !== $exp_id || $stype !== $exp_type ) {
+		return array( 'ok' => false, 'reason' => 'identitas sumber tidak cocok' );
+	}
+	$fingerprint = (string) get_post_meta( $target_id, '_eh_migration_target_fingerprint', true );
+	if ( '' === $fingerprint ) {
+		return array( 'ok' => false, 'reason' => 'sidik jari import tidak tersedia' );
+	}
+	$current = eh_mig_post_fingerprint( (string) $post->post_title, (string) $post->post_content );
+	if ( ! hash_equals( $fingerprint, $current ) ) {
+		return array( 'ok' => false, 'reason' => 'konten sudah diedit setelah import' );
+	}
+	return array( 'ok' => true, 'reason' => '' );
+}
+
+/**
+ * Verifikasi entri rollback: post ada, identitas cocok, dan belum diedit.
  *
  * @param array $entry Entri result manifest.
  * @return bool
  */
 function eh_mig_wp_verify_rollback_entry( $entry ) {
-	$target_id = isset( $entry['target_id'] ) ? (int) $entry['target_id'] : 0;
-	if ( $target_id <= 0 ) {
-		return false;
-	}
-	$post = get_post( $target_id );
-	if ( ! $post ) {
-		return false;
-	}
-	$sid   = get_post_meta( $target_id, '_eh_migration_source_id', true );
-	$stype = get_post_meta( $target_id, '_eh_migration_source_type', true );
-	$exp_id   = isset( $entry['source_id'] ) ? (string) $entry['source_id'] : '';
-	$exp_type = isset( $entry['source_type'] ) ? (string) $entry['source_type'] : '';
-	return (string) $sid === $exp_id && (string) $stype === $exp_type;
+	$check = eh_mig_wp_rollback_check( $entry );
+	return ! empty( $check['ok'] );
 }
 
 /**

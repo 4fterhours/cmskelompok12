@@ -2,16 +2,16 @@
 /**
  * Dry-run migrasi via browser (admin-only, nonce, read-only).
  *
- * Akses: http://localhost/cms/tools/migration/dry-run-web.php?manifest=manifest.json
- * File manifest dibaca dari tools/migration/data/ (tidak dapat diakses publik
- * karena .htaccess Deny all). Halaman ini TIDAK PERNAH menulis database;
- * impor hanya melalui migrate.php di CLI.
+ * Akses: /tools/migration/dry-run-web.php?manifest=manifest.json&_wpnonce=...
+ * Manifest dibaca dari tools/migration/data/ (diblokir .htaccess). Halaman ini
+ * TIDAK PERNAH menulis database; impor hanya melalui migrate.php di CLI.
  *
  * @package Edukasi_Hukum_Migration
  */
 
 require_once __DIR__ . '/lib/EhMig.php';
 require_once __DIR__ . '/lib/EhMigWp.php';
+require_once __DIR__ . '/lib/EhMigWeb.php';
 
 if ( ! eh_mig_wp_load() ) {
 	http_response_code( 500 );
@@ -19,48 +19,47 @@ if ( ! eh_mig_wp_load() ) {
 	exit;
 }
 
-if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
-	http_response_code( 403 );
-	echo '<p>Akses ditolak. Masuk sebagai administrator terlebih dahulu.</p>';
-	exit;
-}
-
 $manifest_name = isset( $_GET['manifest'] ) ? sanitize_file_name( (string) wp_unslash( $_GET['manifest'] ) ) : 'manifest.json';
-if ( '' === $manifest_name || '.' === $manifest_name[0] ) {
+if ( '' === $manifest_name || '.' === substr( $manifest_name, 0, 1 ) ) {
 	$manifest_name = 'manifest.json';
 }
-$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
-if ( ! wp_verify_nonce( $nonce, 'eh_mig_dryrun' ) ) {
-	http_response_code( 403 );
-	echo '<p>Nonce tidak valid. Buka halaman ini dari wp-admin atau tambahkan parameter _wpnonce yang valid.</p>';
-	$self_url = home_url( '/tools/migration/dry-run-web.php' );
-	$link     = wp_nonce_url( add_query_arg( 'manifest', rawurlencode( $manifest_name ), $self_url ), 'eh_mig_dryrun' );
-	echo '<p><a href="' . esc_url( $link ) . '">Minta tautan dry-run ber-nonce</a></p>';
+$nonce      = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( (string) wp_unslash( $_GET['_wpnonce'] ) ) : '';
+$auth       = eh_mig_web_authorize(
+	is_user_logged_in(),
+	current_user_can( 'manage_options' ),
+	wp_verify_nonce( $nonce, 'eh_mig_dryrun' )
+);
+
+if ( ! $auth['ok'] ) {
+	http_response_code( $auth['status'] );
+	echo '<p>' . esc_html( $auth['message'] ) . '</p>';
+	if ( is_user_logged_in() && current_user_can( 'manage_options' ) && '' === $nonce ) {
+		$self_url = home_url( '/tools/migration/dry-run-web.php' );
+		$link     = wp_nonce_url( add_query_arg( 'manifest', rawurlencode( $manifest_name ), $self_url ), 'eh_mig_dryrun' );
+		echo '<p><a href="' . esc_url( $link ) . '">Minta tautan dry-run ber-nonce</a></p>';
+	}
 	exit;
 }
 
 $data_dir = __DIR__ . '/data/';
-$manifest_path = $data_dir . $manifest_name;
-if ( ! is_file( $manifest_path ) ) {
-	http_response_code( 404 );
+$resolved = eh_mig_web_resolve_manifest( $manifest_name, $data_dir );
+if ( ! $resolved['ok'] ) {
+	http_response_code( $resolved['status'] );
 	echo '<p>Manifest tidak ditemukan: ' . esc_html( $manifest_name ) . '</p>';
 	echo '<p>Letakkan file JSON di <code>tools/migration/data/</code> lalu muat ulang.</p>';
 	exit;
 }
 
 $check = eh_mig_wp_check_cpt_taxonomy();
-$raw = file_get_contents( $manifest_path );
-$parsed = eh_mig_parse_manifest_json( (string) $raw );
-if ( ! $parsed['ok'] ) {
-	http_response_code( 400 );
-	echo '<p>Manifest tidak valid: ' . esc_html( $parsed['error'] ) . '</p>';
+$plan  = eh_mig_web_plan( (string) file_get_contents( $resolved['path'] ), eh_mig_wp_list_existing(), $manifest_name );
+if ( ! $plan['ok'] ) {
+	http_response_code( $plan['status'] );
+	echo '<p>Manifest tidak valid: ' . esc_html( $plan['error'] ) . '</p>';
 	exit;
 }
-$validated = eh_mig_validate_manifest( $parsed['data'] );
-$plans = eh_mig_detect_duplicates( $validated['items'], eh_mig_wp_list_existing() );
-$result = eh_mig_build_result( $plans, 'dry-run', array( 'manifest' => $manifest_name ) );
+
 $result_path = $data_dir . 'result-' . gmdate( 'Ymd-His' ) . '.json';
-file_put_contents( $result_path, json_encode( $result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );
+file_put_contents( $result_path, json_encode( $plan['result'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );
 
 header( 'Content-Type: text/html; charset=UTF-8' );
 echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Dry-run Migrasi</title></head><body>';
@@ -69,15 +68,26 @@ echo '<p>Manifest: <code>' . esc_html( $manifest_name ) . '</code> · Rencana: <
 if ( ! $check['ok'] ) {
 	echo '<p><strong>CPT/taxonomy belum lengkap:</strong> ' . esc_html( implode( ', ', $check['missing'] ) ) . '</p>';
 }
-echo '<table border="1" cellpadding="4" cellspacing="0"><tr><th>Tipe</th><th>Judul</th><th>Slug</th><th>Aksi</th><th>Catatan</th></tr>';
-foreach ( $plans as $plan ) {
-	echo '<tr><td>' . esc_html( isset( $plan['source_type'] ) ? $plan['source_type'] : '' ) . '</td>';
-	echo '<td>' . esc_html( isset( $plan['title'] ) ? $plan['title'] : '' ) . '</td>';
-	echo '<td>' . esc_html( isset( $plan['slug'] ) ? $plan['slug'] : '' ) . '</td>';
-	echo '<td>' . esc_html( isset( $plan['action'] ) ? $plan['action'] : '' ) . '</td>';
+echo '<table border="1" cellpadding="4" cellspacing="0"><tr><th>Tipe</th><th>Judul</th><th>Slug</th><th>Aksi</th><th>Status</th><th>Catatan</th></tr>';
+foreach ( $plan['plans'] as $item ) {
+	$flags = array();
+	if ( ! empty( $item['normalized']['blocked'] ) ) {
+		$flags[] = 'BLOCKED/Draft';
+	}
+	if ( ! empty( $item['normalized']['needs_url_mapping'] ) ) {
+		$flags[] = 'Perlu pemetaan URL';
+	}
+	if ( ! empty( $item['normalized']['expected_cta'] ) ) {
+		$flags[] = 'CTA: ' . $item['normalized']['expected_cta'];
+	}
+	echo '<tr><td>' . esc_html( isset( $item['source_type'] ) ? $item['source_type'] : '' ) . '</td>';
+	echo '<td>' . esc_html( isset( $item['title'] ) ? $item['title'] : '' ) . '</td>';
+	echo '<td>' . esc_html( isset( $item['slug'] ) ? $item['slug'] : '' ) . '</td>';
+	echo '<td>' . esc_html( isset( $item['action'] ) ? $item['action'] : '' ) . '</td>';
+	echo '<td>' . esc_html( implode( ', ', $flags ) ) . '</td>';
 	$notes = array_merge(
-		(array) ( isset( $plan['warnings'] ) ? $plan['warnings'] : array() ),
-		(array) ( isset( $plan['errors'] ) ? $plan['errors'] : array() )
+		(array) ( isset( $item['warnings'] ) ? $item['warnings'] : array() ),
+		(array) ( isset( $item['errors'] ) ? $item['errors'] : array() )
 	);
 	echo '<td>' . esc_html( implode( ' | ', $notes ) ) . '</td></tr>';
 }

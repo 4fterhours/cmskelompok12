@@ -251,10 +251,75 @@ function eh_mig_canonical_youtube( $url ) {
  * @return bool
  */
 function eh_mig_contains_localhost( $content ) {
+	return ! empty( eh_mig_find_local_urls( $content ) );
+}
+
+/**
+ * Kumpulkan URL lokal (loopback) di konten agar dapat dipetakan/ditinjau.
+ *
+ * Mendeteksi host localhost/127.0.0.1/::1, termasuk subdirektori lama seperti
+ * `http://localhost/edukasihukum/...`. URL yang tidak dapat diakses dari situs
+ * target tidak pernah dipakai sebagai URL publik.
+ *
+ * @param string $content post_content.
+ * @return string[] Daftar URL unik (urut kemunculan).
+ */
+function eh_mig_find_local_urls( $content ) {
 	if ( ! is_string( $content ) || '' === trim( $content ) ) {
-		return false;
+		return array();
 	}
-	return 1 === preg_match( '#https?://(?:localhost|127\.0\.0\.1)(?:[:/\"\'\s<>]|$)#i', $content );
+	$found = array();
+	if ( preg_match_all( '#https?://(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?[^\s"\'<>)\]]*#i', $content, $m ) ) {
+		foreach ( $m[0] as $url ) {
+			$url = rtrim( $url, '.,;' );
+			if ( '' !== $url && ! in_array( $url, $found, true ) ) {
+				$found[] = $url;
+			}
+		}
+	}
+	return $found;
+}
+
+/**
+ * Ubah URL lokal menjadi path relatif situs (pemetaan yang dapat diperiksa).
+ *
+ * `http://localhost/edukasihukum/wp-content/uploads/a.pdf` -> `/wp-content/...`
+ * Path hasil tidak pernah dijadikan URL absolut publik oleh alat ini; nilainya
+ * hanya untuk pelaporan agar pengguna dapat memetakan sendiri.
+ *
+ * @param string $url URL lokal.
+ * @return string Path relatif (selalu diawali "/") atau string kosong.
+ */
+function eh_mig_suggest_mapped_path( $url ) {
+	$parts = parse_url( (string) $url );
+	if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+		return '';
+	}
+	$path = isset( $parts['path'] ) ? (string) $parts['path'] : '';
+	if ( '' === $path ) {
+		return '';
+	}
+	$segments = array_values( array_filter( explode( '/', $path ), 'strlen' ) );
+	if ( empty( $segments ) ) {
+		return '/';
+	}
+	// Buang segmen pertama bila itu nama folder instalasi lama (bukan wp-content).
+	if ( 'wp-content' !== $segments[0] && count( $segments ) > 1 ) {
+		array_shift( $segments );
+	}
+	return '/' . implode( '/', $segments );
+}
+
+/**
+ * Sidik jari konten (judul + isi) untuk mendeteksi konten yang diubah
+ * pengguna setelah import. Dipakai rollback agar tidak menghapus hasil edit.
+ *
+ * @param string $title Judul post.
+ * @param string $content Isi post.
+ * @return string SHA-256 hex.
+ */
+function eh_mig_post_fingerprint( $title, $content ) {
+	return hash( 'sha256', (string) $title . "\n" . (string) $content );
 }
 
 /**
@@ -570,22 +635,26 @@ function eh_mig_validate_item( $raw ) {
 			$blocked = true;
 			$warnings[] = 'PDF tanpa URL eksternal valid — tetap Draft, tidak memakai localhost, tidak sideload.';
 		}
-		// Blok file localhost di konten.
-		if ( eh_mig_contains_localhost( $content ) ) {
-			$warnings[] = 'Konten mengandung URL localhost lama — perlu ditinjau manual (tidak ditulis ulang otomatis).';
-		}
-	} elseif ( 'kasus' === $source_type ) {
-		if ( eh_mig_contains_localhost( $content ) ) {
-			$warnings[] = 'Konten mengandung URL localhost lama — perlu ditinjau manual.';
-		}
 	} elseif ( 'post' === $source_type ) {
-		if ( eh_mig_contains_localhost( $content ) ) {
-			$warnings[] = 'Konten mengandung URL localhost lama — perlu ditinjau manual.';
-		}
 		// Jangan mengubah tipe hanya karena kategori "artikel".
 		if ( in_array( 'artikel', $norm_terms['category'], true ) ) {
 			$warnings[] = 'Kategori "artikel" tidak mengubah tipe — tetap post.';
 		}
+	}
+
+	// URL lokal (localhost/127.0.0.1) di konten: tidak dapat diakses dari target.
+	// Tidak ditulis ulang otomatis dan tidak dijadikan URL publik; item ditandai
+	// needs_url_mapping agar wajib ditinjau sebelum publish.
+	$local_urls  = eh_mig_find_local_urls( $content );
+	$url_mapping = array();
+	if ( ! empty( $local_urls ) ) {
+		foreach ( $local_urls as $local_url ) {
+			$url_mapping[] = array(
+				'from'         => $local_url,
+				'suggested_path' => eh_mig_suggest_mapped_path( $local_url ),
+			);
+		}
+		$warnings[] = 'Konten mengandung ' . count( $local_urls ) . ' URL lokal (localhost/127.0.0.1) yang tidak dapat diakses dari situs target — ditandai needs_url_mapping, wajib dipetakan manual sebelum publish.';
 	}
 
 	if ( ! empty( $errors ) ) {
@@ -614,6 +683,8 @@ function eh_mig_validate_item( $raw ) {
 		'jenis'       => $jenis,
 		'expected_cta' => $expected_cta,
 		'blocked'     => $blocked,
+		'needs_url_mapping' => ! empty( $url_mapping ),
+		'url_mapping' => $url_mapping,
 	);
 	$normalized['identity'] = eh_mig_source_identity( $normalized );
 	$normalized['hash']     = eh_mig_source_hash( $normalized );
@@ -802,6 +873,10 @@ function eh_mig_build_result( $plans, $mode, $extra = array() ) {
 			$entry['hash']     = $plan['normalized']['hash'];
 			$entry['jenis']    = $plan['normalized']['jenis'];
 			$entry['blocked']  = ! empty( $plan['normalized']['blocked'] );
+			$entry['needs_url_mapping'] = ! empty( $plan['normalized']['needs_url_mapping'] );
+			if ( ! empty( $plan['normalized']['url_mapping'] ) ) {
+				$entry['url_mapping'] = $plan['normalized']['url_mapping'];
+			}
 			if ( ! empty( $plan['normalized']['expected_cta'] ) ) {
 				$entry['expected_cta'] = $plan['normalized']['expected_cta'];
 			}

@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const SCRIPTS = ['tests/run-tests.php', 'tests/run-cli-tests.php'];
+const SCRIPTS = ['tests/run-tests.php', 'tests/run-cli-tests.php', 'tests/run-web-tests.php', 'tests/run-renderer-test.php'];
 
 /**
  * Cari file .php/.json yang dibutuhkan uji (kecuali entry point web).
@@ -46,6 +46,15 @@ function collectFiles() {
 	walk('lib');
 	walk('tests');
 	walk('data');
+	// Entry point yang diaudit oleh run-web-tests.php.
+	for (const rel of ['dry-run-web.php', 'migrate.php']) {
+		out.push(rel);
+	}
+	// Uji renderer membaca fungsi asli tema; salin bila repo lengkap.
+	const themeFile = path.resolve(ROOT, '../../wp-content/themes/edukasi-hukum/includes/dynamic-content.php');
+	if (fs.existsSync(themeFile)) {
+		out.push({ external: themeFile, remote: 'wp-content/themes/edukasi-hukum/includes/dynamic-content.php' });
+	}
 	return out;
 }
 
@@ -88,9 +97,13 @@ async function runScript(PhpNode, files, script) {
 	await php.run('<?php echo "";');
 	await ensureDir(php, '/migration/x');
 	for (const rel of files) {
-		const remote = '/migration/' + rel;
+		const isExternal = typeof rel === 'object';
+		const remote = isExternal
+			? '/migration/../' + rel.remote
+			: '/migration/' + rel;
+		const local = isExternal ? rel.external : path.join(ROOT, rel);
 		await ensureDir(php, remote);
-		await php.writeFile(remote, fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+		await php.writeFile(remote, fs.readFileSync(local, 'utf8'));
 	}
 
 	let threw = false;
@@ -114,6 +127,7 @@ async function main() {
 		console.error('Atau jalankan pengujian dengan PHP XAMPP:');
 		console.error('  php tools/migration/tests/run-tests.php');
 		console.error('  php tools/migration/tests/run-cli-tests.php');
+		console.error('  php tools/migration/tests/run-web-tests.php');
 		process.exit(2);
 	}
 

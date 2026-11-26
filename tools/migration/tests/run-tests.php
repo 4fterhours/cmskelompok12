@@ -457,6 +457,75 @@ t_same( false, eh_mig_is_valid_date( '2023-02-29 00:00:00' ), 'Tanggal non-kabis
 t_same( false, eh_mig_is_valid_date( 'kemarin' ), 'Tanggal teks ditolak' );
 
 /* ------------------------------------------------------------------ */
+/* 14. URL lokal: deteksi, pemetaan, needs_url_mapping                 */
+/* ------------------------------------------------------------------ */
+$local_content = '<!-- wp:file {"href":"http://localhost/edukasihukum/wp-content/uploads/2024/01/x.pdf"} -->'
+	. '<div class="wp-block-file"><a href="http://localhost/edukasihukum/wp-content/uploads/2024/01/x.pdf">Unduh</a></div>'
+	. '<!-- /wp:file --><p>Lihat http://127.0.0.1:8080/cms/wp-content/uploads/y.png</p>';
+
+t_same( true, eh_mig_contains_localhost( $local_content ), 'Konten dengan localhost/edukasihukum terdeteksi' );
+t_same( false, eh_mig_contains_localhost( 'https://example.org/a.pdf' ), 'Konten tanpa URL lokal tidak ditandai' );
+
+$found = eh_mig_find_local_urls( $local_content );
+t_same( 2, count( $found ), 'Dua URL lokal ditemukan' );
+t_same( 'http://localhost/edukasihukum/wp-content/uploads/2024/01/x.pdf', $found[0], 'URL localhost lengkap terdeteksi' );
+t_same( 'http://127.0.0.1:8080/cms/wp-content/uploads/y.png', $found[1], 'URL 127.0.0.1 ber-port terdeteksi' );
+
+t_same(
+	'/wp-content/uploads/2024/01/x.pdf',
+	eh_mig_suggest_mapped_path( 'http://localhost/edukasihukum/wp-content/uploads/2024/01/x.pdf' ),
+	'Path pemetaan membuang folder instalasi lama'
+);
+t_same(
+	'/wp-content/uploads/y.png',
+	eh_mig_suggest_mapped_path( 'http://127.0.0.1:8080/cms/wp-content/uploads/y.png' ),
+	'Path pemetaan membuang subdirektori /cms'
+);
+t_same( '/wp-content/a.pdf', eh_mig_suggest_mapped_path( 'http://localhost/wp-content/a.pdf' ), 'Path tanpa subdirektori tetap utuh' );
+t_same( '', eh_mig_suggest_mapped_path( 'bukan-url' ), 'URL tanpa path tidak menghasilkan pemetaan' );
+
+// Deteksi harus menandai item + menyimpan usulan pemetaan (bukan menulis ulang konten).
+$plan = eh_mig_validate_item( t_item( array( 'content' => $local_content ) ) );
+t_same( true, $plan['normalized']['needs_url_mapping'], 'Item dengan URL lokal => needs_url_mapping true' );
+t_same( $local_content, $plan['normalized']['content'], 'Konten TIDAK ditulis ulang otomatis' );
+t_same( 2, count( $plan['normalized']['url_mapping'] ), 'Dua usulan pemetaan dicatat' );
+t_same( '/wp-content/uploads/2024/01/x.pdf', $plan['normalized']['url_mapping'][0]['suggested_path'], 'Usulan pemetaan pertama' );
+
+$plan_clean = eh_mig_validate_item( t_item() );
+t_same( false, $plan_clean['normalized']['needs_url_mapping'], 'Item tanpa URL lokal => needs_url_mapping false' );
+
+// Manifest hasil memuat status & pemetaan (agar reviewer melihatnya di dry-run).
+$out_local = eh_mig_build_result( array( eh_mig_validate_item( t_item( array( 'content' => $local_content ) ) ) ), 'dry-run' );
+t_same( true, $out_local['entries'][0]['needs_url_mapping'], 'Manifest hasil menandai needs_url_mapping' );
+t_same( 2, count( $out_local['entries'][0]['url_mapping'] ), 'Manifest hasil memuat url_mapping' );
+
+// PDF + URL lokal: tetap blocked (tidak dapat diakses di target).
+$pdf_local = t_item(
+	array(
+		'source_type' => 'media-edukasi',
+		'title'       => 'PDF Lokal',
+		'slug'        => 'pdf-lokal',
+		'terms'       => array( 'jenis_media' => array( 'pdf' ) ),
+		'content'     => $local_content,
+	)
+);
+$plan_pdf_local = eh_mig_validate_item( $pdf_local );
+t_same( true, $plan_pdf_local['normalized']['blocked'], 'PDF dengan URL lokal tetap blocked' );
+t_same( true, $plan_pdf_local['normalized']['needs_url_mapping'], 'PDF dengan URL lokal perlu pemetaan' );
+t_same( '', $plan_pdf_local['normalized']['meta']['eh_link_materi'], 'PDF tidak memakai URL localhost sebagai Link Materi' );
+
+/* ------------------------------------------------------------------ */
+/* 15. Sidik jari konten (dasar proteksi rollback)                     */
+/* ------------------------------------------------------------------ */
+t_same(
+	eh_mig_post_fingerprint( 'Judul', 'Isi' ),
+	eh_mig_post_fingerprint( 'Judul', 'Isi' ),
+	'Sidik jari stabil untuk konten sama'
+);
+t_same( false, eh_mig_post_fingerprint( 'Judul', 'Isi' ) === eh_mig_post_fingerprint( 'Judul', 'Isi baru' ), 'Sidik jari berubah saat isi berubah' );
+t_same( false, eh_mig_post_fingerprint( 'Judul', 'Isi' ) === eh_mig_post_fingerprint( 'Judul 2', 'Isi' ), 'Sidik jari berubah saat judul berubah' );
+
+/* ------------------------------------------------------------------ */
 /* Ringkasan                                                           */
 /* ------------------------------------------------------------------ */
 $t = $GLOBALS['eh_t'];

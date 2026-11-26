@@ -56,10 +56,19 @@ tools/migration/
 
 1. Minta ChatGPT menyiapkan `manifest.json` sesuai
    `tools/migration/MANIFEST_FORMAT.md`.
-2. Simpan ke `C:\Xampp\htdocs\cms\tools\migration\data\manifest.json`.
-   Jangan simpan di `wp-content/uploads/` dan jangan commit ke Git — direktori
-   `data/` sudah diblokir `.htaccess` dan `.gitignore`-nya hanya melacak
-   `sample-manifest.json`.
+2. Simpan **di luar document root** (disarankan) — CLI tidak memerlukan letak
+   tertentu:
+
+   ```powershell
+   mkdir $env:USERPROFILE\migrasi -Force
+   # salin manifest.json ke $env:USERPROFILE\migrasi\manifest.json
+   ```
+
+   Letak di dalam situs juga bisa (`tools\migration\data\`) — direktori itu
+   sudah diblokir `.htaccess` dan `.gitignore`-nya hanya melacak
+   `sample-manifest.json`. Jangan simpan di `wp-content/uploads/`, jangan
+   commit manifest nyata ke Git, dan jangan memakai URL `http(s)://` sebagai
+   `--manifest` (ditolak).
 3. Cek cepat jumlah item: `6 + 11 + 16 = 33`, tanpa `agenda` dan tanpa komentar.
 
 ## 4. Dry-run (wajib dilakukan pertama)
@@ -69,9 +78,9 @@ Buka PowerShell di root WordPress:
 ```powershell
 cd C:\Xampp\htdocs\cms
 C:\xampp\php\php.exe tools\migration\migrate.php `
-  --manifest=tools\migration\data\manifest.json `
+  --manifest=$env:USERPROFILE\migrasi\manifest.json `
   --as-user=admin `
-  --result=tools\migration\data\dry-run-01.json
+  --result=$env:USERPROFILE\migrasi\dry-run-01.json
 ```
 
 Keluaran yang diharapkan:
@@ -85,8 +94,10 @@ Mode: dry-run | Item: 33
      ! eh_link_materi diisi dari blok YouTube di konten.
  - [media-edukasi] ... (podcast) => would-import
      ! Podcast YouTube: renderer saat ini menampilkan CTA "Dengarkan" ...
- - [media-edukasi] ... (pdf)  => would-import
+ - [media-edukasi] ... (podcast) => would-import {CTA: Tonton Podcast}
+ - [media-edukasi] ... (pdf)  => would-import {BLOCKED/Draft, PERLU PEMETAAN URL}
      ! PDF tanpa URL eksternal valid — tetap Draft, tidak memakai localhost, tidak sideload.
+     ! Konten mengandung 1 URL lokal (localhost/127.0.0.1) ... ditandai needs_url_mapping.
 Dry-run selesai. Rencana ditulis ke: ...\dry-run-01.json
 Tidak ada data yang ditulis ke database.
 ```
@@ -97,7 +108,12 @@ Yang perlu diperiksa pada `dry-run-01.json`:
   `skip-conflict-slug` berarti sudah ada di target (aman, tidak menimpa);
   `error` harus diperbaiki di manifest.
 - `blocked: true` hanya untuk PDF tanpa URL eksternal (tetap Draft).
-- `expected_cta: "Tonton Podcast"` untuk podcast YouTube.
+- `needs_url_mapping: true` + `url_mapping[]` untuk konten yang memuat URL
+  `localhost/...` (mis. `http://localhost/edukasihukum/wp-content/uploads/...`).
+  Konten **tidak** ditulis ulang otomatis dan URL lokal tidak pernah dipakai
+  sebagai URL publik; `suggested_path` hanya usulan untuk dipetakan manual.
+- `expected_cta: "Tonton Podcast"` untuk podcast YouTube **hanya catatan**;
+  tampilan tetap mengikuti renderer saat ini (lihat bagian 9).
 - `eh_link_materi` tidak boleh berisi `localhost`.
 - Dua "Hukum Pidana" muncul sebagai dua entri berbeda.
 
@@ -123,20 +139,19 @@ Berguna bila tidak ingin memakai terminal, dan tetap read-only:
 Urutan yang disarankan — satu tipe per langkah, dicek di wp-admin setelahnya:
 
 ```powershell
+$m = "$env:USERPROFILE\migrasi\manifest.json"
+
 # 1) Kasus (11)
 C:\xampp\php\php.exe tools\migration\migrate.php --import `
-  --manifest=tools\migration\data\manifest.json --as-user=admin `
-  --only=kasus --result=tools\migration\data\import-kasus.json
+  --manifest=$m --as-user=admin --only=kasus --result=import-kasus.json
 
 # 2) Media Edukasi (6)
 C:\xampp\php\php.exe tools\migration\migrate.php --import `
-  --manifest=tools\migration\data\manifest.json --as-user=admin `
-  --only=media-edukasi --result=tools\migration\data\import-media.json
+  --manifest=$m --as-user=admin --only=media-edukasi --result=import-media.json
 
 # 3) Post (16)
 C:\xampp\php\php.exe tools\migration\migrate.php --import `
-  --manifest=tools\migration\data\manifest.json --as-user=admin `
-  --only=post --result=tools\migration\data\import-post.json
+  --manifest=$m --as-user=admin --only=post --result=import-post.json
 ```
 
 Pembatasan tambahan: `--limit=N` dan `--offset=N` (mis. uji 1 item lebih dulu),
@@ -170,9 +185,23 @@ C:\xampp\php\php.exe tools\migration\migrate.php --rollback `
   --result=tools\migration\data\import-kasus.json --as-user=admin --execute
 ```
 
-Verifikasi per post: `get_post()` ada **dan** meta `_eh_migration_source_id` +
-`_eh_migration_source_type` sama dengan entri manifest. Entri yang gagal
-verifikasi dilaporkan dan dilewati.
+Verifikasi per post (semua harus terpenuhi):
+
+1. `get_post()` ada;
+2. meta `_eh_migration_source_id` + `_eh_migration_source_type` sama dengan
+   entri manifest;
+3. sidik jari `_eh_migration_target_fingerprint` (judul+isi saat import) masih
+   sama dengan judul+isi saat ini.
+
+Entri yang gagal verifikasi **tidak dihapus** dan dilaporkan, mis.:
+
+```
+Rollback (EXECUTE): 1 post terverifikasi.
+ - [kasus] Kasus B (target #501)
+ . DILEWATI #500 [kasus] Kasus A — konten sudah diedit setelah import
+```
+
+Jadi konten hasil import yang sudah Anda edit di wp-admin aman dari rollback.
 
 ## 7. Pengujian
 
@@ -182,10 +211,13 @@ Tanpa database dan tanpa WordPress:
 # Di mesin dengan PHP (XAMPP)
 C:\xampp\php\php.exe tools\migration\tests\run-tests.php
 C:\xampp\php\php.exe tools\migration\tests\run-cli-tests.php
+C:\xampp\php\php.exe tools\migration\tests\run-web-tests.php
 ```
 
-Hasil terakhir pada sesi ini (PHP 8.4 via PHP-WASM): **99 + 76 = 175 assertion
-lulus, 0 gagal**. Pada mesin tanpa PHP:
+Hasil terakhir (PHP 8.1.28 via PHP-WASM): **121 + 102 + 59 = 282 assertion
+lulus, 0 gagal**, plus 5 uji renderer podcast
+(`php tools/migration/tests/run-renderer-test.php`, membaca fungsi asli tema).
+Pada mesin tanpa PHP:
 
 ```bash
 npm install --no-save php-wasm
@@ -198,7 +230,9 @@ Cakupan uji:
 |---|---|
 | `tests/run-tests.php` | Parsing JSON (kosong/rusak/array), validasi manifest, kebijakan tipe (agenda `wr4`, page, attachment), field wajib & tanggal, `jenis_media` tunggal/kanonis, ekstraksi YouTube (embed/iframe/youtu.be/shorts/nocookie/dedup), validasi `eh_link_materi` & localhost, PDF blocked, Pidana+ITE, `status_kasus` tidak diisi, metadata kasus tidak dikarang, post/kategori/tag/topik, komentar tidak bocor, identitas & hash idempoten, dua "Hukum Pidana" bukan duplikat, konflik slug, manifest hasil, filter rollback. |
 | `tests/run-cli-tests.php` | End-to-end dengan stub WordPress in-memory: dry-run tidak menulis, wajib admin existing, `--execute` liar ditolak, import Draft + tanggal asli + author + meta + terms, agenda dikecualikan, tanpa attachment, import kedua idempoten, konflik slug tidak menimpa, import bertahap `--only/--limit/--offset`, rollback dry-run vs `--execute`, entri tercemar tidak terhapus, manifest rusak, CPT/taxonomy hilang. |
-| `tests/wp-stubs.php` | Stub `wp_insert_post`, `get_posts`, meta, term, user admin. **Bukan** WordPress; jangan dimuat di situs nyata. |
+| `tests/run-web-tests.php` | Otorisasi (login/admin/nonce → 403), resolusi manifest anti path-traversal, rencana read-only, audit source `dry-run-web.php` & `migrate.php` (tanpa `wp_insert_post`, ada guard `PHP_SAPI`, ada `manage_options` + nonce). |
+| `tests/run-renderer-test.php` | Mengekstrak & menjalankan fungsi asli `eh_media_video_provider`, `eh_media_audio_provider`, `eh_media_embed_iframe` dari tema untuk membuktikan perilaku podcast YouTube (bukti temuan §9.1). |
+| `tests/wp-stubs.php` | Stub `wp_insert_post`, `get_posts`, meta, term, user admin, plus `wp_slash`/`wp_unslash` agar korupsi backslash terdeteksi. **Bukan** WordPress; jangan dimuat di situs nyata. |
 
 ## 8. Keamanan & kebijakan data
 
@@ -210,17 +244,31 @@ Cakupan uji:
 | Manifest tidak publik | `tools/migration/data/.htaccess` (`Require all denied`), `index.php` kosong, `.gitignore` hanya melacak contoh. |
 | Tanpa data sensitif | Manifest hasil tidak memuat komentar/email; pesan galat hanya judul & tipe. |
 | Dry-run tidak import | Mode ditentukan `--import`; tanpa itu tidak ada `wp_insert_post`. |
-| Tanpa localhost publik | `eh_mig_is_valid_link_materi()` menolak host tanpa titik & loopback. |
+| Tanpa localhost publik | `eh_mig_is_valid_link_materi()` menolak host tanpa titik & loopback; URL lokal di konten hanya dilaporkan (`needs_url_mapping`), tidak pernah diterbitkan. |
+| Manifest di luar webroot | `--manifest` menerima path filesystem mana pun (URL HTTP ditolak); halaman web hanya membaca `data/` dengan resolusi anti-traversal. |
 | Tanpa sideload PDF | Tidak ada `media_handle_sideload`/`wp_insert_attachment` di alat. |
 | Tanpa user baru | Hanya `get_user_by` + `wp_set_current_user`. |
 | Tanpa hapus/ubah existing | Insert-only; rollback terverifikasi by ID hasil impor. |
 
 ## 9. Batasan yang diketahui
 
-1. **Podcast YouTube**: renderer `dynamic-content.php` saat ini hanya membuat
-   embed untuk Spotify/SoundCloud; URL YouTube jatuh ke tautan "Dengarkan".
-   Alat menandai `expected_cta: "Tonton Podcast"` pada manifest hasil. Perbaikan
-   label/embed adalah pekerjaan tema terpisah, **bukan** bagian migrasi ini.
+1. **Podcast YouTube — perlu integrasi terpisah (belum ada di PR #15).**
+   Terverifikasi dari kode `dynamic-content.php`:
+   - `eh_media_source_shortcode()` cabang `podcast` memanggil
+     `eh_media_audio_provider()` yang **hanya** mengenali Spotify dan
+     SoundCloud (`podcast` tidak pernah memanggil `eh_media_video_provider`).
+   - `eh_media_embed_iframe()` hanya mengizinkan host
+     `www.youtube.com`, `player.vimeo.com`, `open.spotify.com`,
+     `w.soundcloud.com` — jadi embed YouTube tidak akan dihasilkan untuk
+     podcast.
+   - Hasilnya: podcast dengan URL YouTube menampilkan tautan teks
+     **"Dengarkan"**, bukan embed atau "Tonton Podcast".
+
+   `expected_cta: "Tonton Podcast"` di manifest hasil **hanya penanda untuk
+   reviewer** dan **tidak mengubah tampilan apa pun**. Label/embed podcast
+   YouTube harus ditangani sebagai perubahan tema terpisah (mis.
+   `eh_media_audio_provider()` mengenali YouTube atau cabang `podcast`
+   memakai provider video) dengan pengujian tema sendiri.
 2. **PDF tanpa URL eksternal**: tetap Draft dengan `eh_link_materi` kosong
    (sesuai kebijakan). Template single media akan menampilkan notice; isi konten
    tetap utuh untuk ditinjau manual.
@@ -228,9 +276,12 @@ Cakupan uji:
    hanya diberi peringatan. Perbaikan manual di wp-admin setelah review.
 4. **Taxonomy `topik`** hierarkis tetapi alat membuat term datar (tanpa induk).
    Bila ChatGPT menyertakan hierarki, sesuaikan manual setelah import.
+5. **Konten yang dipindah ke Trash** tetap dihitung "sudah diimpor" (tidak
+   membuat duplikat). Untuk rollback, post berstatus Trash tetap harus lolos
+   verifikasi sidik jari.
 5. **Term baru** dibuat otomatis dengan label kanonis (`ITE`, `PDF`, dst.) bila
    belum ada; term existing tidak pernah di-rename.
-6. Alat mengasumsikan satu situs (bukan multisite) dan prefix `wp_` default.
+7. Alat mengasumsikan satu situs (bukan multisite) dan prefix `wp_` default.
 
 ## 10. Checklist Go/No-Go sebelum import
 
@@ -241,6 +292,8 @@ Cakupan uji:
 - [ ] Kasus penyadapan: `pidana` + `ite`.
 - [ ] Semua `media-edukasi` punya tepat satu `jenis_media`.
 - [ ] Tidak ada `eh_link_materi` berisi `localhost`.
+- [ ] Daftar `needs_url_mapping` sudah direview dan diputuskan (perbaiki manual
+      setelah import; jangan publish sebelum URL benar).
 - [ ] Backup database terbaru tersedia di luar webroot.
 - [ ] Import dijalankan bertahap per tipe, dicek di wp-admin setiap langkah.
 - [ ] Manifest hasil tiap langkah disimpan (dibutuhkan rollback).
