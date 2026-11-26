@@ -30,6 +30,16 @@
   `manifest.json` dari ChatGPT sesuai `MANIFEST_FORMAT.md`; perbaikan CTA
   "Tonton Podcast"/embed YouTube di `dynamic-content.php` adalah pekerjaan tema
   terpisah (bukan migrasi).
+- **Final review (commit `d76d8dd`):** rollback kini tidak menghapus post yang
+  sudah diedit pengguna (`_eh_migration_target_fingerprint` + `hash_equals`);
+  URL lokal (`localhost/edukasihukum`) ditandai `needs_url_mapping` +
+  `url_mapping` tanpa menulis ulang konten; `wp_slash()` mencegah korupsi
+  backslash Gutenberg; status `trash` ikut diperiksa saat deteksi duplikasi;
+  halaman web dipecah ke `lib/EhMigWeb.php` dengan resolusi anti-traversal.
+  Uji bertambah menjadi 287 assertion (121 logika + 102 CLI + 59 web + 5
+  renderer), lulus pada PHP 8.1.28 & 8.4. Podcast YouTube **belum** ber-CTA
+  "Tonton Podcast": dibuktikan `tests/run-renderer-test.php` memakai fungsi
+  asli tema (audio provider hanya Spotify/SoundCloud) — perlu PR tema terpisah.
 
 ## Sesi 2026-11-23 — Audit & Implementasi CMS Dynamic Content (branch sesi, belum di-merge)
 
