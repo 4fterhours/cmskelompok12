@@ -190,18 +190,51 @@ Verifikasi per post (semua harus terpenuhi):
 1. `get_post()` ada;
 2. meta `_eh_migration_source_id` + `_eh_migration_source_type` sama dengan
    entri manifest;
-3. sidik jari `_eh_migration_target_fingerprint` (judul+isi saat import) masih
-   sama dengan judul+isi saat ini.
+3. **snapshot** `_eh_migration_target_snapshot` (disimpan saat import) identik
+   dengan snapshot kondisi aktual, dan sidik jari
+   `_eh_migration_target_fingerprint` konsisten dengan snapshot itu.
 
-Entri yang gagal verifikasi **tidak dihapus** dan dilaporkan, mis.:
+Snapshot mencakup **seluruh field yang ditulis migrator**:
+
+| Field | Keterangan |
+|---|---|
+| `post_title` | judul |
+| `post_content` | isi Gutenberg |
+| `post_excerpt` | excerpt |
+| `post_name` | slug |
+| `post_status` | status publikasi (Draft saat import) |
+| `post_date` | tanggal (dibandingkan per menit; nilai asli tetap disimpan) |
+| `post_author` | penulis (admin existing) |
+| `post_type` | tipe konten |
+| `terms` | taxonomy yang diimpor (`jenis_media` / `bidang_hukum` / `category`, `post_tag`, `topik`) — urutan & duplikat diabaikan |
+| `meta` | metadata yang diimpor (`eh_link_materi`, `eh_instansi`, `eh_tahun`, `eh_nomor_perkara`) |
+| `featured_image` | attachment ID; migrator tidak menyetelnya (0), jadi featured image yang ditambahkan pengguna terdeteksi sebagai perubahan |
+
+Metadata identitas migrasi (`_eh_migration_source_id`, `_eh_migration_source_type`,
+`_eh_migration_source_hash`) dan sidik jari itu sendiri **tidak** ikut
+dibandingkan.
+
+Bila satu field saja berubah, entri **tidak dihapus** dan alasannya dilaporkan,
+mis.:
 
 ```
 Rollback (EXECUTE): 1 post terverifikasi.
- - [kasus] Kasus B (target #501)
- . DILEWATI #500 [kasus] Kasus A — konten sudah diedit setelah import
+ - [kasus] Utuh (target #500)
+ . DILEWATI #501 [kasus] Judul — konten sudah diedit setelah import (judul)
+ . DILEWATI #502 [kasus] Tax — konten sudah diedit setelah import (taxonomy)
+ . DILEWATI #503 [kasus] Excerpt — konten sudah diedit setelah import (excerpt)
+ . DILEWATI #504 [kasus] Status — konten sudah diedit setelah import (status publikasi)
+ . DILEWATI #505 [kasus] Slug — konten sudah diedit setelah import (slug)
+ . DILEWATI #506 [kasus] Featured — konten sudah diedit setelah import (featured image)
+ . DILEWATI #507 [media-edukasi] Link — konten sudah diedit setelah import (metadata (mis. Link Materi))
 ```
 
-Jadi konten hasil import yang sudah Anda edit di wp-admin aman dari rollback.
+Post tanpa snapshot (mis. hasil import versi alat sebelumnya), snapshot rusak,
+atau sidik jari yang tidak konsisten dengan snapshot juga **tidak** dihapus.
+
+Jadi konten hasil import yang sudah Anda edit di wp-admin — termasuk mengganti
+taxonomy, excerpt, Link Materi, featured image, slug, atau status — aman dari
+rollback.
 
 ## 7. Pengujian
 
@@ -214,7 +247,7 @@ C:\xampp\php\php.exe tools\migration\tests\run-cli-tests.php
 C:\xampp\php\php.exe tools\migration\tests\run-web-tests.php
 ```
 
-Hasil terakhir (PHP 8.1.28 via PHP-WASM): **121 + 102 + 59 = 282 assertion
+Hasil terakhir (PHP 8.1.28 via PHP-WASM): **121 + 162 + 59 = 342 assertion
 lulus, 0 gagal**, plus 5 uji renderer podcast
 (`php tools/migration/tests/run-renderer-test.php`, membaca fungsi asli tema).
 Pada mesin tanpa PHP:
@@ -229,7 +262,7 @@ Cakupan uji:
 | Berkas | Isi |
 |---|---|
 | `tests/run-tests.php` | Parsing JSON (kosong/rusak/array), validasi manifest, kebijakan tipe (agenda `wr4`, page, attachment), field wajib & tanggal, `jenis_media` tunggal/kanonis, ekstraksi YouTube (embed/iframe/youtu.be/shorts/nocookie/dedup), validasi `eh_link_materi` & localhost, PDF blocked, Pidana+ITE, `status_kasus` tidak diisi, metadata kasus tidak dikarang, post/kategori/tag/topik, komentar tidak bocor, identitas & hash idempoten, dua "Hukum Pidana" bukan duplikat, konflik slug, manifest hasil, filter rollback. |
-| `tests/run-cli-tests.php` | End-to-end dengan stub WordPress in-memory: dry-run tidak menulis, wajib admin existing, `--execute` liar ditolak, import Draft + tanggal asli + author + meta + terms, agenda dikecualikan, tanpa attachment, import kedua idempoten, konflik slug tidak menimpa, import bertahap `--only/--limit/--offset`, rollback dry-run vs `--execute`, entri tercemar tidak terhapus, manifest rusak, CPT/taxonomy hilang. |
+| `tests/run-cli-tests.php` | End-to-end dengan stub WordPress in-memory: dry-run tidak menulis, wajib admin existing, `--execute` liar ditolak, import Draft + tanggal asli + author + meta + terms, agenda dikecualikan, tanpa attachment, import kedua idempoten, konflik slug tidak menimpa, import bertahap, rollback dry-run vs `--execute`, entri tercemar tidak terhapus, manifest rusak, CPT/taxonomy hilang, manifest di luar root, **rollback vs 7 jenis edit pengguna** (judul, taxonomy, excerpt, slug, status, featured image, Link Materi), snapshot rusak/tidak konsisten/tanpa snapshot. |
 | `tests/run-web-tests.php` | Otorisasi (login/admin/nonce → 403), resolusi manifest anti path-traversal, rencana read-only, audit source `dry-run-web.php` & `migrate.php` (tanpa `wp_insert_post`, ada guard `PHP_SAPI`, ada `manage_options` + nonce). |
 | `tests/run-renderer-test.php` | Mengekstrak & menjalankan fungsi asli `eh_media_video_provider`, `eh_media_audio_provider`, `eh_media_embed_iframe` dari tema untuk membuktikan perilaku podcast YouTube (bukti temuan §9.1). |
 | `tests/wp-stubs.php` | Stub `wp_insert_post`, `get_posts`, meta, term, user admin, plus `wp_slash`/`wp_unslash` agar korupsi backslash terdeteksi. **Bukan** WordPress; jangan dimuat di situs nyata. |
@@ -248,7 +281,7 @@ Cakupan uji:
 | Manifest di luar webroot | `--manifest` menerima path filesystem mana pun (URL HTTP ditolak); halaman web hanya membaca `data/` dengan resolusi anti-traversal. |
 | Tanpa sideload PDF | Tidak ada `media_handle_sideload`/`wp_insert_attachment` di alat. |
 | Tanpa user baru | Hanya `get_user_by` + `wp_set_current_user`. |
-| Tanpa hapus/ubah existing | Insert-only; rollback terverifikasi by ID hasil impor. |
+| Tanpa hapus/ubah existing | Insert-only; rollback terverifikasi by ID hasil impor **dan** snapshot seluruh field migrasi (judul, isi, excerpt, slug, status, tanggal, author, taxonomy, meta, featured image). |
 
 ## 9. Batasan yang diketahui
 

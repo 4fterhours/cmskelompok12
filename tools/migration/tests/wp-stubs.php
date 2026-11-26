@@ -38,6 +38,8 @@ class EH_Test_Store {
 	public static $taxonomies = array( 'category', 'post_tag', 'bidang_hukum', 'jenis_media', 'status_kasus', 'topik' );
 	/** @var int */
 	public static $deleted = 0;
+	/** @var array<int,int> post_id => attachment_id */
+	public static $thumbnail = array();
 
 	/**
 	 * Reset seluruh state.
@@ -53,6 +55,7 @@ class EH_Test_Store {
 		self::$next_term   = 500;
 		self::$current_user = 0;
 		self::$deleted     = 0;
+		self::$thumbnail   = array();
 	}
 }
 
@@ -207,10 +210,13 @@ function update_post_meta( $id, $key, $value ) {
  * @return array|false
  */
 function term_exists( $slug, $tax ) {
+	// Kosongkan dulu agar nilai balik selalu array utuh (PHP 8.1 tidak lagi
+	// mendukung konversi array->int seperti PHP 7).
+	$out = array();
 	if ( isset( EH_Test_Store::$term_index[ $tax ][ $slug ] ) ) {
-		return array( 'term_id' => EH_Test_Store::$term_index[ $tax ][ $slug ] );
+		$out = array( 'term_id' => EH_Test_Store::$term_index[ $tax ][ $slug ] );
 	}
-	return false;
+	return $out;
 }
 
 /**
@@ -235,6 +241,55 @@ function wp_insert_term( $name, $tax, $args = array() ) {
 function wp_set_object_terms( $id, $terms, $tax ) {
 	EH_Test_Store::$terms[ $id ][ $tax ] = array_map( 'intval', (array) $terms );
 	return true;
+}
+
+/**
+ * Kembalikan term sebagai objek dengan properti slug (mirip WordPress).
+ *
+ * @param int $id Post ID.
+ * @param string $tax Taxonomy.
+ * @return array|false
+ */
+function get_the_terms( $id, $tax ) {
+	if ( empty( EH_Test_Store::$terms[ $id ][ $tax ] ) ) {
+		return false;
+	}
+	$out = array();
+	foreach ( EH_Test_Store::$terms[ $id ][ $tax ] as $term_id ) {
+		$slug = 'term-' . $term_id;
+		foreach ( EH_Test_Store::$term_index as $tax_name => $slugs ) {
+			if ( $tax_name !== $tax ) {
+				continue;
+			}
+			foreach ( $slugs as $s => $tid ) {
+				if ( (int) $tid === (int) $term_id ) {
+					$slug = (string) $s;
+				}
+			}
+		}
+		$out[] = (object) array( 'term_id' => (int) $term_id, 'slug' => $slug, 'name' => $slug );
+	}
+	return $out;
+}
+
+/**
+ * Featured image (thumbnail) per post.
+ *
+ * @param int $id Post ID.
+ * @return int Attachment ID (0 = tanpa).
+ */
+function get_post_thumbnail_id( $id = 0 ) {
+	return isset( EH_Test_Store::$thumbnail[ $id ] ) ? (int) EH_Test_Store::$thumbnail[ $id ] : 0;
+}
+
+/**
+ * Status post.
+ *
+ * @param int $id Post ID.
+ * @return string|false
+ */
+function get_post_status( $id = 0 ) {
+	return isset( EH_Test_Store::$posts[ $id ] ) ? (string) EH_Test_Store::$posts[ $id ]['post_status'] : false;
 }
 
 /**

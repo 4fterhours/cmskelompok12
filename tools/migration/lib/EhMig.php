@@ -311,8 +311,202 @@ function eh_mig_suggest_mapped_path( $url ) {
 }
 
 /**
- * Sidik jari konten (judul + isi) untuk mendeteksi konten yang diubah
- * pengguna setelah import. Dipakai rollback agar tidak menghapus hasil edit.
+ * Daftar field post yang dibandingkan saat rollback.
+ *
+ * Hanya field yang ditulis migrator (lihat eh_mig_wp_import_item()). Kunci
+ * `featured_image` selalu ada meski migrator tidak menyetelnya, agar featured
+ * image yang ditambahkan pengguna setelah import terdeteksi sebagai perubahan.
+ * Metadata identitas migrasi & sidik jari sendiri TIDAK termasuk.
+ *
+ * @return string[]
+ */
+function eh_mig_snapshot_fields() {
+	return array(
+		'post_type',
+		'post_status',
+		'post_title',
+		'post_name',
+		'post_content',
+		'post_excerpt',
+		'post_date',
+		'post_author',
+		'terms',
+		'meta',
+		'featured_image',
+	);
+}
+
+/**
+ * Taxonomy yang ditulis migrator, per tipe konten.
+ *
+ * @param string $type Tipe post.
+ * @return string[]
+ */
+function eh_mig_snapshot_taxonomies( $type ) {
+	if ( 'media-edukasi' === $type ) {
+		return array( 'jenis_media' );
+	}
+	if ( 'kasus' === $type ) {
+		return array( 'bidang_hukum' );
+	}
+	if ( 'post' === $type ) {
+		return array( 'category', 'post_tag', 'topik', 'bidang_hukum' );
+	}
+	return array();
+}
+
+/**
+ * Key meta yang ditulis migrator untuk tipe tertentu.
+ *
+ * @param string $type Tipe post.
+ * @return string[]
+ */
+function eh_mig_snapshot_meta_keys( $type ) {
+	if ( 'media-edukasi' === $type ) {
+		return array( 'eh_link_materi' );
+	}
+	if ( 'kasus' === $type ) {
+		return array( 'eh_instansi', 'eh_tahun', 'eh_nomor_perkara' );
+	}
+	return array();
+}
+
+/**
+ * Normalisasi nilai snapshot menjadi bentuk stabil (string/list/map).
+ *
+ * @param mixed $value Nilai.
+ * @return mixed
+ */
+function eh_mig_snapshot_normalize( $value ) {
+	if ( is_bool( $value ) ) {
+		return $value ? '1' : '0';
+	}
+	if ( is_int( $value ) || is_float( $value ) ) {
+		return (string) $value;
+	}
+	if ( is_array( $value ) ) {
+		$is_list = array_keys( $value ) === range( 0, count( $value ) - 1 );
+		if ( $is_list ) {
+			$out = array();
+			foreach ( $value as $v ) {
+				$out[] = eh_mig_snapshot_normalize( $v );
+			}
+			// Urutan tidak bermakna untuk term/meta multi-nilai.
+			sort( $out, SORT_STRING );
+			return array_values( array_unique( $out, SORT_STRING ) );
+		}
+		$out = array();
+		foreach ( $value as $k => $v ) {
+			$out[ (string) $k ] = eh_mig_snapshot_normalize( $v );
+		}
+		ksort( $out );
+		return $out;
+	}
+	return (string) $value;
+}
+
+/**
+ * Susun snapshot field migrasi (untuk import maupun rollback).
+ *
+ * Snapshot TIDAK memuat meta identitas migrasi (`_eh_migration_*`) maupun
+ * sidik jari, sehingga perbandingan hanya melihat perubahan yang dibuat
+ * pengguna pada field yang dikelola migrator.
+ *
+ * @param array $data {
+ *     @type string $post_type
+ *     @type string $post_status
+ *     @type string $post_title
+ *     @type string $post_name
+ *     @type string $post_content
+ *     @type string $post_excerpt
+ *     @type string $post_date
+ *     @type int    $post_author
+ *     @type array  $terms          tax => slug[]
+ *     @type array  $meta           meta_key => value
+ *     @type int    $featured_image attachment ID (0 = tanpa)
+ * }
+ * @return array Snapshot ternormalisasi.
+ */
+function eh_mig_snapshot_build( $data ) {
+	$type   = isset( $data['post_type'] ) ? (string) $data['post_type'] : '';
+	$terms  = isset( $data['terms'] ) && is_array( $data['terms'] ) ? $data['terms'] : array();
+	$meta   = isset( $data['meta'] ) && is_array( $data['meta'] ) ? $data['meta'] : array();
+
+	$term_snapshot = array();
+	foreach ( eh_mig_snapshot_taxonomies( $type ) as $tax ) {
+		$slugs = isset( $terms[ $tax ] ) && is_array( $terms[ $tax ] ) ? $terms[ $tax ] : array();
+		$clean = array();
+		foreach ( $slugs as $slug ) {
+			$slug = eh_mig_normalize_slug( (string) $slug );
+			if ( '' !== $slug ) {
+				$clean[] = $slug;
+			}
+		}
+		$clean = array_values( array_unique( $clean, SORT_STRING ) );
+		sort( $clean, SORT_STRING );
+		$term_snapshot[ $tax ] = $clean;
+	}
+
+	$meta_snapshot = array();
+	foreach ( eh_mig_snapshot_meta_keys( $type ) as $key ) {
+		$value = isset( $meta[ $key ] ) ? $meta[ $key ] : '';
+		$meta_snapshot[ $key ] = (string) ( is_scalar( $value ) ? $value : '' );
+	}
+
+	$post_date = isset( $data['post_date'] ) ? (string) $data['post_date'] : '';
+
+	return array(
+		'post_type'      => $type,
+		'post_status'    => isset( $data['post_status'] ) ? (string) $data['post_status'] : '',
+		'post_title'     => isset( $data['post_title'] ) ? (string) $data['post_title'] : '',
+		'post_name'      => eh_mig_normalize_slug( isset( $data['post_name'] ) ? (string) $data['post_name'] : '' ),
+		'post_content'   => isset( $data['post_content'] ) ? (string) $data['post_content'] : '',
+		'post_excerpt'   => isset( $data['post_excerpt'] ) ? (string) $data['post_excerpt'] : '',
+		// Tanggal dinormalisasi ke menit (detik bisa dibulatkan DB) tanpa
+		// mengubah tanggal asli yang disimpan pada post_date.
+		'post_date'      => strlen( $post_date ) > 16 ? substr( $post_date, 0, 16 ) : $post_date,
+		'post_author'    => isset( $data['post_author'] ) ? (string) (int) $data['post_author'] : '0',
+		'terms'          => $term_snapshot,
+		'meta'           => $meta_snapshot,
+		'featured_image' => isset( $data['featured_image'] ) ? (string) (int) $data['featured_image'] : '0',
+	);
+}
+
+/**
+ * Hash snapshot (SHA-256 hex) dari data post apa pun.
+ *
+ * @param array $data Data sebagaimana eh_mig_snapshot_build().
+ * @return string
+ */
+function eh_mig_snapshot_hash( $data ) {
+	return hash( 'sha256', eh_mig_json_stable( eh_mig_snapshot_build( $data ) ) );
+}
+
+/**
+ * Bandingkan snapshot tersimpan (saat import) dengan kondisi aktual.
+ *
+ * @param array $expected Snapshot saat import.
+ * @param array $actual Snapshot aktual.
+ * @return string[] Daftar field yang berubah (kosong = identik).
+ */
+function eh_mig_snapshot_diff( $expected, $actual ) {
+	$expected = eh_mig_snapshot_normalize( $expected );
+	$actual   = eh_mig_snapshot_normalize( $actual );
+	$changed  = array();
+	$fields   = array_unique( array_merge( array_keys( $expected ), array_keys( $actual ) ) );
+	foreach ( $fields as $field ) {
+		$e = isset( $expected[ $field ] ) ? $expected[ $field ] : null;
+		$a = isset( $actual[ $field ] ) ? $actual[ $field ] : null;
+		if ( eh_mig_json_stable( $e ) !== eh_mig_json_stable( $a ) ) {
+			$changed[] = (string) $field;
+		}
+	}
+	return $changed;
+}
+
+/**
+ * Sidik jari lama (judul + isi) — dipertahankan hanya untuk kompatibilitas
+ * manifest hasil versi sebelumnya. Rollback memakai eh_mig_snapshot_hash().
  *
  * @param string $title Judul post.
  * @param string $content Isi post.

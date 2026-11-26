@@ -179,7 +179,15 @@ function eh_mig_wp_ensure_term( $taxonomy, $slug ) {
 	}
 	$existing = term_exists( $slug, $taxonomy );
 	if ( $existing ) {
-		return array( 'ok' => true, 'term_id' => (int) $existing, 'created' => false, 'error' => '' );
+		// term_exists() mengembalikan array ['term_id'=>..] (atau int pada
+		// beberapa implementasi). Cast langsung array ke int akan menghasilkan 1,
+		// sehingga term yang sudah ada bisa salah dipetakan — tangani keduanya.
+		$term_id = is_array( $existing )
+			? (int) ( isset( $existing['term_id'] ) ? $existing['term_id'] : 0 )
+			: (int) $existing;
+		if ( $term_id > 0 ) {
+			return array( 'ok' => true, 'term_id' => $term_id, 'created' => false, 'error' => '' );
+		}
 	}
 	$name = eh_mig_term_label( $taxonomy, $slug );
 	$res  = wp_insert_term( $name, $taxonomy, array( 'slug' => $slug ) );
@@ -302,11 +310,108 @@ function eh_mig_wp_import_item( $normalized, $author_id ) {
 	update_post_meta( $post_id, '_eh_migration_source_id', (string) $normalized['source_id'] );
 	update_post_meta( $post_id, '_eh_migration_source_type', $type );
 	update_post_meta( $post_id, '_eh_migration_source_hash', (string) $normalized['hash'] );
-	// Sidik jari konten saat import: rollback menolak menghapus post yang
-	// judul/isi-nya sudah diubah pengguna.
-	update_post_meta( $post_id, '_eh_migration_target_fingerprint', eh_mig_post_fingerprint( $normalized['title'], $normalized['content'] ) );
+	// Snapshot field migrasi saat import (judul, isi, excerpt, slug, status,
+	// tanggal, author, taxonomy, meta, featured image). Rollback membandingkan
+	// snapshot ini dengan kondisi aktual: bila satu field saja berubah, post
+	// tidak dihapus.
+	$snapshot = eh_mig_snapshot_build(
+		array(
+			'post_type'      => $type,
+			'post_status'    => (string) get_post_status( $post_id ),
+			'post_title'     => (string) $normalized['title'],
+			'post_name'      => (string) $normalized['slug'],
+			'post_content'   => (string) $normalized['content'],
+			'post_excerpt'   => (string) $normalized['excerpt'],
+			'post_date'      => $date,
+			'post_author'    => (int) $author_id,
+			'terms'          => $terms,
+			'meta'           => $meta,
+			'featured_image' => (int) get_post_thumbnail_id( $post_id ),
+		)
+	);
+	update_post_meta( $post_id, '_eh_migration_target_snapshot', eh_mig_json_stable( $snapshot ) );
+	update_post_meta( $post_id, '_eh_migration_target_fingerprint', eh_mig_snapshot_hash( $snapshot ) );
 
 	return array( 'ok' => true, 'target_id' => $post_id, 'error' => '' );
+}
+
+/**
+ * Ambil snapshot kondisi aktual sebuah post dari database.
+ *
+ * Membaca semua field yang ditulis migrator: post fields, taxonomy yang
+ * diimpor, meta yang diimpor, dan featured image. Meta identitas migrasi
+ * tidak pernah ikut dibaca.
+ *
+ * @param int $post_id Post ID.
+ * @return array|null Snapshot, atau null bila post tidak ada.
+ */
+function eh_mig_wp_current_snapshot( $post_id ) {
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return null;
+	}
+	$type = (string) $post->post_type;
+
+	$terms = array();
+	foreach ( eh_mig_snapshot_taxonomies( $type ) as $tax ) {
+		$list = get_the_terms( $post_id, $tax );
+		$slugs = array();
+		if ( is_array( $list ) ) {
+			foreach ( $list as $term ) {
+				if ( is_object( $term ) && isset( $term->slug ) ) {
+					$slugs[] = (string) $term->slug;
+				} elseif ( is_string( $term ) ) {
+					$slugs[] = $term;
+				}
+			}
+		}
+		$terms[ $tax ] = $slugs;
+	}
+
+	$meta = array();
+	foreach ( eh_mig_snapshot_meta_keys( $type ) as $key ) {
+		$value = get_post_meta( $post_id, $key, true );
+		$meta[ $key ] = is_scalar( $value ) ? (string) $value : '';
+	}
+
+	return eh_mig_snapshot_build(
+		array(
+			'post_type'      => $type,
+			'post_status'    => (string) $post->post_status,
+			'post_title'     => (string) $post->post_title,
+			'post_name'      => (string) $post->post_name,
+			'post_content'   => (string) $post->post_content,
+			'post_excerpt'   => (string) $post->post_excerpt,
+			'post_date'      => (string) $post->post_date,
+			'post_author'    => (int) $post->post_author,
+			'terms'          => $terms,
+			'meta'           => $meta,
+			'featured_image' => (int) get_post_thumbnail_id( $post_id ),
+		)
+	);
+}
+
+/**
+ * Label manusiawi untuk field snapshot yang berubah.
+ *
+ * @param string $field Nama field snapshot.
+ * @return string
+ */
+function eh_mig_snapshot_field_label( $field ) {
+	$map = array(
+		'post_type'      => 'tipe konten',
+		'post_status'    => 'status publikasi',
+		'post_title'     => 'judul',
+		'post_name'      => 'slug',
+		'post_content'   => 'isi konten',
+		'post_excerpt'   => 'excerpt',
+		'post_date'      => 'tanggal',
+		'post_author'    => 'author',
+		'terms'          => 'taxonomy',
+		'meta'           => 'metadata (mis. Link Materi)',
+		'featured_image' => 'featured image',
+	);
+	return isset( $map[ $field ] ) ? $map[ $field ] : $field;
 }
 
 /**
@@ -339,15 +444,42 @@ function eh_mig_wp_rollback_check( $entry ) {
 	if ( $sid !== $exp_id || $stype !== $exp_type ) {
 		return array( 'ok' => false, 'reason' => 'identitas sumber tidak cocok' );
 	}
+	// Snapshot lengkap saat import (disimpan sebagai JSON) + sidik jarinya.
+	$stored_json = (string) get_post_meta( $target_id, '_eh_migration_target_snapshot', true );
 	$fingerprint = (string) get_post_meta( $target_id, '_eh_migration_target_fingerprint', true );
-	if ( '' === $fingerprint ) {
-		return array( 'ok' => false, 'reason' => 'sidik jari import tidak tersedia' );
+	if ( '' === $stored_json || '' === $fingerprint ) {
+		return array(
+			'ok'     => false,
+			'reason' => 'snapshot import tidak tersedia (post ini bukan hasil import versi ini)',
+			'changed' => array(),
+		);
 	}
-	$current = eh_mig_post_fingerprint( (string) $post->post_title, (string) $post->post_content );
-	if ( ! hash_equals( $fingerprint, $current ) ) {
-		return array( 'ok' => false, 'reason' => 'konten sudah diedit setelah import' );
+	$expected = json_decode( $stored_json, true );
+	if ( ! is_array( $expected ) ) {
+		return array( 'ok' => false, 'reason' => 'snapshot import rusak', 'changed' => array() );
 	}
-	return array( 'ok' => true, 'reason' => '' );
+	// Pastikan sidik jari tersimpan memang turunan dari snapshot tersimpan
+	// (mendeteksi snapshot yang diubah manual di database).
+	if ( ! hash_equals( $fingerprint, hash( 'sha256', eh_mig_json_stable( $expected ) ) ) ) {
+		return array( 'ok' => false, 'reason' => 'snapshot import tidak konsisten', 'changed' => array() );
+	}
+	$current = eh_mig_wp_current_snapshot( $target_id );
+	if ( null === $current ) {
+		return array( 'ok' => false, 'reason' => 'snapshot aktual tidak dapat dibaca', 'changed' => array() );
+	}
+	$changed = eh_mig_snapshot_diff( $expected, $current );
+	if ( ! empty( $changed ) ) {
+		$labels = array();
+		foreach ( $changed as $field ) {
+			$labels[] = eh_mig_snapshot_field_label( $field );
+		}
+		return array(
+			'ok'      => false,
+			'reason'  => 'konten sudah diedit setelah import (' . implode( ', ', $labels ) . ')',
+			'changed' => $changed,
+		);
+	}
+	return array( 'ok' => true, 'reason' => '', 'changed' => array() );
 }
 
 /**

@@ -510,6 +510,252 @@ $r = c_run( array( '--manifest=http://localhost/cms/manifest.json', '--as-user=a
 c_same( 1, $r['code'], 'Manifest berupa URL HTTP ditolak (bukan is_file)' );
 
 /* ------------------------------------------------------------------ */
+/* 8g. Snapshot rollback: setiap field yang diubah pengguna => dilewati */
+/* ------------------------------------------------------------------ */
+EH_Test_Store::reset();
+
+$snapshot_items = array(
+	c_item( array( 'source_id' => 1101, 'title' => 'Utuh', 'slug' => 'utuh', 'excerpt' => 'Ringkasan' ) ),
+	c_item( array( 'source_id' => 1102, 'title' => 'Judul Berubah', 'slug' => 'judul-berubah', 'excerpt' => 'Ringkasan' ) ),
+	c_item( array( 'source_id' => 1103, 'title' => 'Taxonomy Berubah', 'slug' => 'taxonomy-berubah', 'excerpt' => 'Ringkasan' ) ),
+	c_item( array( 'source_id' => 1104, 'title' => 'Excerpt Berubah', 'slug' => 'excerpt-berubah', 'excerpt' => 'Ringkasan' ) ),
+	c_item( array( 'source_id' => 1105, 'title' => 'Slug Berubah', 'slug' => 'slug-berubah', 'excerpt' => 'Ringkasan' ) ),
+	c_item( array( 'source_id' => 1106, 'title' => 'Status Berubah', 'slug' => 'status-berubah', 'excerpt' => 'Ringkasan' ) ),
+	c_item( array( 'source_id' => 1107, 'title' => 'Featured Berubah', 'slug' => 'featured-berubah', 'excerpt' => 'Ringkasan' ) ),
+	c_item(
+		array(
+			'source_id'   => 1108,
+			'source_type' => 'media-edukasi',
+			'title'       => 'Link Materi Berubah',
+			'slug'        => 'link-materi-berubah',
+			'terms'       => array( 'jenis_media' => array( 'video' ) ),
+			'content'     => '<!-- wp:embed {"url":"https://youtu.be/dQw4w9WgXcQ"} --><figure>https://youtu.be/dQw4w9WgXcQ</figure><!-- /wp:embed -->',
+		)
+	),
+);
+$manifest_snapshot = c_manifest( $snapshot_items );
+$result_snapshot = $tmproot . '/import-snapshot.json';
+$r = c_run( array( '--import', '--manifest=' . $manifest_snapshot, '--as-user=admin', '--result=' . $result_snapshot ) );
+c_same( 0, $r['code'], 'Import 8 item untuk uji snapshot exit 0' );
+c_same( 8, count( EH_Test_Store::$posts ), 'Delapan post hasil import' );
+
+$ids = array();
+foreach ( EH_Test_Store::$posts as $p ) {
+	$ids[ $p['post_name'] ] = $p['ID'];
+}
+
+// Snapshot tersimpan memuat seluruh field yang dikelola migrator.
+$snapshot_utuh = json_decode( (string) get_post_meta( $ids['utuh'], '_eh_migration_target_snapshot', true ), true );
+c_same( true, is_array( $snapshot_utuh ), 'Snapshot tersimpan berupa JSON' );
+foreach ( eh_mig_snapshot_fields() as $field ) {
+	c_assert( array_key_exists( $field, $snapshot_utuh ), 'Snapshot memuat field: ' . $field );
+}
+c_assert( ! array_key_exists( '_eh_migration_source_id', $snapshot_utuh ), 'Snapshot tidak memuat metadata identitas migrasi' );
+c_assert( ! array_key_exists( '_eh_migration_target_fingerprint', $snapshot_utuh ), 'Snapshot tidak memuat fingerprint itu sendiri' );
+c_same( 'draft', $snapshot_utuh['post_status'], 'Snapshot mencatat status Draft saat import' );
+c_same( '0', $snapshot_utuh['featured_image'], 'Snapshot mencatat featured image kosong' );
+c_same( array( 'pidana' ), $snapshot_utuh['terms']['bidang_hukum'], 'Snapshot mencatat taxonomy yang diimpor' );
+
+/* --- Simulasi perubahan oleh pengguna (satu field per post) --- */
+// 1. judul
+EH_Test_Store::$posts[ $ids['judul-berubah'] ]['post_title'] = 'Judul Diedit Pengguna';
+// 2. taxonomy
+EH_Test_Store::$terms[ $ids['taxonomy-berubah'] ]['bidang_hukum'][] = 999;
+// 3. excerpt
+EH_Test_Store::$posts[ $ids['excerpt-berubah'] ]['post_excerpt'] = 'Ringkasan yang diedit.';
+// 4. slug
+EH_Test_Store::$posts[ $ids['slug-berubah'] ]['post_name'] = 'slug-baru-dari-pengguna';
+// 5. status
+EH_Test_Store::$posts[ $ids['status-berubah'] ]['post_status'] = 'publish';
+// 6. featured image
+EH_Test_Store::$thumbnail[ $ids['featured-berubah'] ] = 4242;
+// 7. Link Materi
+EH_Test_Store::$meta[ $ids['link-materi-berubah'] ]['eh_link_materi'] = 'https://example.org/materi-baru';
+
+// "utuh" sengaja tidak diubah.
+
+/* --- Rollback dry-run: laporkan alasan per item --- */
+$r = c_run( array( '--rollback', '--result=' . $result_snapshot, '--as-user=admin' ) );
+c_same( 0, $r['code'], 'Rollback dry-run exit 0' );
+c_assert( false !== strpos( $r['out'], 'Rollback (dry-run): 1 post terverifikasi.' ), 'Hanya satu post terverifikasi (yang utuh)' );
+c_assert( false !== strpos( $r['out'], 'judul' ), 'Alasan: judul berubah' );
+c_assert( false !== strpos( $r['out'], 'taxonomy' ), 'Alasan: taxonomy berubah' );
+c_assert( false !== strpos( $r['out'], 'excerpt' ), 'Alasan: excerpt berubah' );
+c_assert( false !== strpos( $r['out'], 'slug' ), 'Alasan: slug berubah' );
+c_assert( false !== strpos( $r['out'], 'status publikasi' ), 'Alasan: status berubah' );
+c_assert( false !== strpos( $r['out'], 'featured image' ), 'Alasan: featured image berubah' );
+c_assert( false !== strpos( $r['out'], 'Link Materi' ), 'Alasan: Link Materi berubah' );
+
+/* --- Rollback execute: hanya yang utuh yang dihapus --- */
+$r = c_run( array( '--rollback', '--result=' . $result_snapshot, '--as-user=admin', '--execute' ) );
+c_same( 0, $r['code'], 'Rollback execute exit 0' );
+c_assert( false !== strpos( $r['out'], '1 dihapus' ), 'Tepat satu post dihapus' );
+c_assert( ! isset( EH_Test_Store::$posts[ $ids['utuh'] ] ), 'Konten tanpa perubahan dihapus' );
+
+foreach ( array( 'judul-berubah', 'taxonomy-berubah', 'excerpt-berubah', 'slug-berubah', 'status-berubah', 'featured-berubah', 'link-materi-berubah' ) as $slug_edit ) {
+	c_assert( isset( EH_Test_Store::$posts[ $ids[ $slug_edit ] ] ), 'Konten yang diedit tetap ada: ' . $slug_edit );
+}
+
+// Perubahan pengguna tetap utuh.
+c_same( 'Judul Diedit Pengguna', EH_Test_Store::$posts[ $ids['judul-berubah'] ]['post_title'], 'Judul hasil edit tidak diubah rollback' );
+c_same( 'publish', EH_Test_Store::$posts[ $ids['status-berubah'] ]['post_status'], 'Status hasil edit tidak diubah rollback' );
+c_same( 'https://example.org/materi-baru', EH_Test_Store::$meta[ $ids['link-materi-berubah'] ]['eh_link_materi'], 'Link Materi hasil edit tidak diubah rollback' );
+c_same( 4242, EH_Test_Store::$thumbnail[ $ids['featured-berubah'] ], 'Featured image hasil edit tidak diubah rollback' );
+
+/* ------------------------------------------------------------------ */
+/* 8h. Snapshot: perbandingan field (unit)                             */
+/* ------------------------------------------------------------------ */
+$base_snapshot = eh_mig_snapshot_build(
+	array(
+		'post_type'    => 'kasus',
+		'post_status'  => 'draft',
+		'post_title'   => 'Kasus',
+		'post_name'    => 'kasus',
+		'post_content' => 'Isi',
+		'post_excerpt' => 'Ringkas',
+		'post_date'    => '2024-05-06 07:08:09',
+		'post_author'  => 1,
+		'terms'        => array( 'bidang_hukum' => array( 'ite', 'pidana' ) ),
+		'meta'         => array( 'eh_tahun' => '2023' ),
+		'featured_image' => 0,
+	)
+);
+c_same( array(), eh_mig_snapshot_diff( $base_snapshot, $base_snapshot ), 'Snapshot identik => tanpa perbedaan' );
+
+$same_reordered = eh_mig_snapshot_build(
+	array(
+		'post_type'    => 'kasus',
+		'post_status'  => 'draft',
+		'post_title'   => 'Kasus',
+		'post_name'    => 'kasus',
+		'post_content' => 'Isi',
+		'post_excerpt' => 'Ringkas',
+		'post_date'    => '2024-05-06 07:08:09',
+		'post_author'  => 1,
+		// Urutan term dibalik + duplikat: bukan perubahan semantik.
+		'terms'        => array( 'bidang_hukum' => array( 'pidana', 'ite', 'pidana' ) ),
+		'meta'         => array( 'eh_tahun' => '2023' ),
+		'featured_image' => 0,
+	)
+);
+c_same( array(), eh_mig_snapshot_diff( $base_snapshot, $same_reordered ), 'Urutan/duplikat term bukan perubahan' );
+
+// Snapshot dibangun ulang lewat builder (bukan diedit langsung) agar
+// normalisasi tanggal benar-benar diuji.
+$date_seconds = eh_mig_snapshot_build(
+	array(
+		'post_type'      => 'kasus',
+		'post_status'    => 'draft',
+		'post_title'     => 'Kasus',
+		'post_name'      => 'kasus',
+		'post_content'   => 'Isi',
+		'post_excerpt'   => 'Ringkas',
+		'post_date'      => '2024-05-06 07:08:00',
+		'post_author'    => 1,
+		'terms'          => array( 'bidang_hukum' => array( 'ite', 'pidana' ) ),
+		'meta'           => array( 'eh_tahun' => '2023' ),
+		'featured_image' => 0,
+	)
+);
+c_same( array(), eh_mig_snapshot_diff( $base_snapshot, $date_seconds ), 'Detik pada tanggal diabaikan (dibandingkan per menit)' );
+
+// Perubahan tanggal (hari berbeda) harus terdeteksi.
+$date_changed = eh_mig_snapshot_build(
+	array(
+		'post_type'    => 'kasus',
+		'post_status'  => 'draft',
+		'post_title'   => 'Kasus',
+		'post_name'    => 'kasus',
+		'post_content' => 'Isi',
+		'post_excerpt' => 'Ringkas',
+		'post_date'    => '2024-05-07 07:08:09',
+		'post_author'  => 1,
+		'terms'        => array( 'bidang_hukum' => array( 'ite', 'pidana' ) ),
+		'meta'         => array( 'eh_tahun' => '2023' ),
+		'featured_image' => 0,
+	)
+);
+c_same( array( 'post_date' ), eh_mig_snapshot_diff( $base_snapshot, $date_changed ), 'Perubahan tanggal terdeteksi' );
+
+$changed_title = $base_snapshot;
+$changed_title['post_title'] = 'Kasus Baru';
+c_same( array( 'post_title' ), eh_mig_snapshot_diff( $base_snapshot, $changed_title ), 'Perubahan judul terdeteksi' );
+
+$changed_tax = $base_snapshot;
+$changed_tax['terms']['bidang_hukum'] = array( 'pidana' );
+c_same( array( 'terms' ), eh_mig_snapshot_diff( $base_snapshot, $changed_tax ), 'Perubahan taxonomy terdeteksi' );
+
+$changed_meta = $base_snapshot;
+$changed_meta['meta']['eh_tahun'] = '2024';
+c_same( array( 'meta' ), eh_mig_snapshot_diff( $base_snapshot, $changed_meta ), 'Perubahan metadata terdeteksi' );
+
+$changed_image = $base_snapshot;
+$changed_image['featured_image'] = '99';
+c_same( array( 'featured_image' ), eh_mig_snapshot_diff( $base_snapshot, $changed_image ), 'Perubahan featured image terdeteksi' );
+
+c_same(
+	true,
+	in_array( 'post_status', eh_mig_snapshot_diff( $base_snapshot, array_merge( $base_snapshot, array( 'post_status' => 'publish' ) ) ), true ),
+	'Perubahan status terdeteksi'
+);
+c_same(
+	true,
+	in_array( 'post_author', eh_mig_snapshot_diff( $base_snapshot, array_merge( $base_snapshot, array( 'post_author' => '5' ) ) ), true ),
+	'Perubahan author terdeteksi'
+);
+
+/* ------------------------------------------------------------------ */
+/* 8i. Snapshot rusak / asing => rollback menolak menghapus            */
+/* ------------------------------------------------------------------ */
+EH_Test_Store::reset();
+$manifest_broken = c_manifest( array( c_item( array( 'source_id' => 1201, 'title' => 'Snapshot Rusak', 'slug' => 'snapshot-rusak' ) ) ) );
+$result_broken = $tmproot . '/import-broken.json';
+c_run( array( '--import', '--manifest=' . $manifest_broken, '--as-user=admin', '--result=' . $result_broken ) );
+$broken_id = 0;
+foreach ( EH_Test_Store::$posts as $p ) {
+	if ( 'snapshot-rusak' === $p['post_name'] ) {
+		$broken_id = $p['ID'];
+	}
+}
+EH_Test_Store::$meta[ $broken_id ]['_eh_migration_target_snapshot'] = 'bukan-json';
+$r = c_run( array( '--rollback', '--result=' . $result_broken, '--as-user=admin', '--execute' ) );
+c_same( 0, $r['code'], 'Rollback dengan snapshot rusak tidak gagal fatal' );
+c_assert( isset( EH_Test_Store::$posts[ $broken_id ] ), 'Snapshot rusak => post tidak dihapus' );
+c_assert( false !== strpos( $r['out'], 'snapshot import rusak' ), 'Alasan: snapshot rusak dilaporkan' );
+
+// Fingerprint diubah manual (tidak konsisten dengan snapshot) => tolak.
+EH_Test_Store::$meta[ $broken_id ]['_eh_migration_target_snapshot'] = eh_mig_json_stable( eh_mig_snapshot_build( array( 'post_type' => 'kasus', 'post_title' => 'Snapshot Rusak' ) ) );
+EH_Test_Store::$meta[ $broken_id ]['_eh_migration_target_fingerprint'] = str_repeat( 'a', 64 );
+$r = c_run( array( '--rollback', '--result=' . $result_broken, '--as-user=admin', '--execute' ) );
+c_assert( isset( EH_Test_Store::$posts[ $broken_id ] ), 'Fingerprint tidak konsisten => post tidak dihapus' );
+c_assert( false !== strpos( $r['out'], 'snapshot import tidak konsisten' ), 'Alasan: snapshot tidak konsisten' );
+
+/* ------------------------------------------------------------------ */
+/* 8j. Post tanpa snapshot (hasil import versi lama) => tidak dihapus  */
+/* ------------------------------------------------------------------ */
+EH_Test_Store::reset();
+$legacy_id = eh_test_add_post( array( 'post_type' => 'kasus', 'post_status' => 'draft', 'post_title' => 'Legacy', 'post_name' => 'legacy' ) );
+update_post_meta( $legacy_id, '_eh_migration_source_id', '1999' );
+update_post_meta( $legacy_id, '_eh_migration_source_type', 'kasus' );
+$legacy_result = $tmproot . '/legacy.json';
+file_put_contents(
+	$legacy_result,
+	json_encode(
+		array(
+			'version' => 1,
+			'mode'    => 'import',
+			'entries' => array(
+				array( 'source_id' => 1999, 'source_type' => 'kasus', 'title' => 'Legacy', 'target_id' => $legacy_id, 'action' => 'imported' ),
+			),
+		)
+	)
+);
+$r = c_run( array( '--rollback', '--result=' . $legacy_result, '--as-user=admin', '--execute' ) );
+c_same( 0, $r['code'], 'Rollback legacy exit 0' );
+c_assert( isset( EH_Test_Store::$posts[ $legacy_id ] ), 'Post tanpa snapshot tidak dihapus' );
+c_assert( false !== strpos( $r['out'], 'snapshot import tidak tersedia' ), 'Alasan: snapshot tidak tersedia' );
+
+/* ------------------------------------------------------------------ */
 /* 9. Manifest rusak / tidak ada ditolak rapi                          */
 /* ------------------------------------------------------------------ */
 $r = c_run( array( '--import', '--manifest=' . $tmproot . '/tidak-ada.json', '--as-user=admin' ) );
