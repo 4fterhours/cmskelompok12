@@ -1,0 +1,471 @@
+<?php
+/**
+ * Pengujian alat migrasi — tanpa WordPress, tanpa akses database.
+ *
+ * Jalankan:
+ *   C:\xampp\php\php.exe tools\migration\tests\run-tests.php
+ *   (atau) node tools/migration/tests/run-node.cjs
+ *
+ * Cakupan: parsing manifest, validasi kebijakan, ekstraksi YouTube,
+ * deteksi duplikasi, idempotensi (identitas/hash), filter rollback,
+ * dan manifest hasil. Tidak ada import/DB yang disentuh.
+ *
+ * @package Edukasi_Hukum_Migration
+ */
+
+require_once dirname( __DIR__ ) . '/lib/EhMig.php';
+
+$GLOBALS['eh_t'] = array( 'pass' => 0, 'fail' => 0, 'failures' => array() );
+
+/**
+ * Assert sederhana.
+ *
+ * @param bool $cond Kondisi.
+ * @param string $label Nama uji.
+ * @param string $detail Detail saat gagal.
+ * @return void
+ */
+function t_assert( $cond, $label, $detail = '' ) {
+	if ( $cond ) {
+		$GLOBALS['eh_t']['pass']++;
+		return;
+	}
+	$GLOBALS['eh_t']['fail']++;
+	$GLOBALS['eh_t']['failures'][] = $label . ( '' !== $detail ? ' — ' . $detail : '' );
+}
+
+/**
+ * Assert sama persis.
+ *
+ * @param mixed $expected Harapan.
+ * @param mixed $actual Aktual.
+ * @param string $label Nama uji.
+ * @return void
+ */
+function t_same( $expected, $actual, $label ) {
+	t_assert(
+		$expected === $actual,
+		$label,
+		'expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true )
+	);
+}
+
+/**
+ * Item manifest dasar.
+ *
+ * @param array $over Override.
+ * @return array
+ */
+function t_item( $over = array() ) {
+	$base = array(
+		'source_id'   => 10,
+		'source_type' => 'kasus',
+		'title'       => 'Judul Uji',
+		'slug'        => 'judul-uji',
+		'content'     => '<!-- wp:paragraph --><p>Isi.</p><!-- /wp:paragraph -->',
+		'excerpt'     => '',
+		'date'        => '2024-01-01 09:00:00',
+		'terms'       => array( 'bidang_hukum' => array( 'pidana' ) ),
+		'meta'        => array(),
+	);
+	return array_merge( $base, $over );
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Parsing manifest                                                 */
+/* ------------------------------------------------------------------ */
+$p = eh_mig_parse_manifest_json( '' );
+t_same( false, $p['ok'], 'JSON kosong ditolak' );
+
+$p = eh_mig_parse_manifest_json( '{"items": [' );
+t_same( false, $p['ok'], 'JSON rusak ditolak' );
+
+$p = eh_mig_parse_manifest_json( '[1,2]' );
+t_same( true, $p['ok'], 'JSON array valid ter-parse' );
+
+$p = eh_mig_parse_manifest_json( '{"items":[]}' );
+t_same( true, $p['ok'], 'JSON objek valid ter-parse' );
+
+$p = eh_mig_parse_manifest_json( 'null' );
+t_same( false, $p['ok'], 'JSON null ditolak' );
+
+$v = eh_mig_validate_manifest( array( 'foo' => 1 ) );
+t_same( false, $v['ok'], 'Manifest tanpa items ditolak' );
+
+$v = eh_mig_validate_manifest( array( 'items' => array( t_item() ) ) );
+t_same( true, $v['ok'], 'Manifest dengan satu item valid' );
+t_same( 'would-import', $v['items'][0]['action'], 'Item valid => would-import' );
+
+$sample_path = dirname( __DIR__ ) . '/data/sample-manifest.json';
+$sample = eh_mig_parse_manifest_json( (string) file_get_contents( $sample_path ) );
+t_same( true, $sample['ok'], 'sample-manifest.json valid' );
+$sv = eh_mig_validate_manifest( $sample['data'] );
+$actions = array();
+foreach ( $sv['items'] as $it ) {
+	$actions[] = $it['action'];
+}
+t_same( array( 'would-import', 'would-import', 'would-import', 'would-import', 'would-import', 'would-import', 'would-import' ), $actions, 'Semua item sample => would-import' );
+
+/* ------------------------------------------------------------------ */
+/* 2. Kebijakan tipe & pengecualian agenda                             */
+/* ------------------------------------------------------------------ */
+$plan = eh_mig_validate_item( t_item( array( 'source_type' => 'agenda', 'title' => 'wr4', 'slug' => 'wr4' ) ) );
+t_same( 'skip-agenda', $plan['action'], 'Agenda wr4 dikecualikan' );
+
+$plan = eh_mig_validate_item( t_item( array( 'source_type' => 'agenda', 'title' => 'Agenda Lain', 'slug' => 'agenda-lain' ) ) );
+t_same( 'skip-type', $plan['action'], 'Agenda lain tidak didukung' );
+
+$plan = eh_mig_validate_item( t_item( array( 'source_type' => 'page' ) ) );
+t_same( 'skip-type', $plan['action'], 'Tipe page ditolak' );
+
+$plan = eh_mig_validate_item( t_item( array( 'source_type' => 'eh_pertanyaan' ) ) );
+t_same( 'skip-type', $plan['action'], 'eh_pertanyaan ditolak' );
+
+$plan = eh_mig_validate_item( t_item( array( 'source_type' => 'attachment' ) ) );
+t_same( 'skip-type', $plan['action'], 'attachment ditolak (tanpa sideload)' );
+
+/* ------------------------------------------------------------------ */
+/* 3. Validasi field wajib                                             */
+/* ------------------------------------------------------------------ */
+$plan = eh_mig_validate_item( t_item( array( 'source_id' => '' ) ) );
+t_same( 'error', $plan['action'], 'source_id kosong => error' );
+
+$plan = eh_mig_validate_item( t_item( array( 'title' => '   ' ) ) );
+t_same( 'error', $plan['action'], 'title kosong => error' );
+
+$plan = eh_mig_validate_item( t_item( array( 'slug' => '!!!' ) ) );
+t_same( 'error', $plan['action'], 'slug tidak menghasilkan slug valid => error' );
+
+$plan = eh_mig_validate_item( t_item( array( 'date' => '2024-13-45 99:99:99' ) ) );
+t_same( 'error', $plan['action'], 'Tanggal tidak valid => error' );
+
+$plan = eh_mig_validate_item( t_item( array( 'date' => '2024-01-01' ) ) );
+t_same( 'error', $plan['action'], 'Tanggal tanpa jam => error (format Y-m-d H:i:s)' );
+
+$plan = eh_mig_validate_item( t_item() );
+t_same( '2024-01-01 09:00:00', $plan['normalized']['date'], 'Tanggal asli dipertahankan apa adanya' );
+
+/* ------------------------------------------------------------------ */
+/* 4. Media Edukasi: jenis media & LINK MATERI                          */
+/* ------------------------------------------------------------------ */
+$media = t_item(
+	array(
+		'source_type' => 'media-edukasi',
+		'title'       => 'Video Uji',
+		'slug'        => 'video-uji',
+		'terms'       => array( 'jenis_media' => array( 'video' ) ),
+		'content'     => '',
+	)
+);
+$no_jenis = $media;
+$no_jenis['terms'] = array();
+$plan = eh_mig_validate_item( $no_jenis );
+t_same( 'error', $plan['action'], 'media-edukasi tanpa jenis_media => error' );
+
+$plan = eh_mig_validate_item( $media );
+t_same( 'would-import', $plan['action'], 'media-edukasi dengan satu jenis_media valid' );
+
+$m2 = $media;
+$m2['terms'] = array( 'jenis_media' => array( 'video', 'podcast' ) );
+$plan = eh_mig_validate_item( $m2 );
+t_same( 'error', $plan['action'], 'jenis_media lebih dari satu => error' );
+
+$m3 = $media;
+$m3['terms'] = array( 'jenis_media' => array( 'majalah' ) );
+$plan = eh_mig_validate_item( $m3 );
+t_same( 'error', $plan['action'], 'jenis_media non-kanonis => error' );
+
+// Ekstraksi YouTube dari blok embed.
+$yt_content = "<!-- wp:embed {\"url\":\"https://youtu.be/dQw4w9WgXcQ\",\"type\":\"video\"} -->\n<figure>https://youtu.be/dQw4w9WgXcQ</figure>\n<!-- /wp:embed -->";
+t_same( array( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' ), eh_mig_extract_youtube_urls( $yt_content ), 'YouTube dari blok embed youtu.be' );
+t_same( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', eh_mig_canonical_youtube( 'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0' ), 'URL embed kanonis' );
+t_same( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', eh_mig_canonical_youtube( 'https://youtube-nocookie.com/shorts/dQw4w9WgXcQ' ), 'URL shorts nocookie kanonis' );
+t_same( '', eh_mig_canonical_youtube( 'https://vimeo.com/123456' ), 'Vimeo bukan YouTube' );
+t_same( '', eh_mig_canonical_youtube( 'https://www.youtube.com/watch?v=pendek' ), 'ID YouTube tidak valid ditolak' );
+t_same( array(), eh_mig_extract_youtube_urls( '' ), 'Konten kosong tanpa YouTube' );
+t_same(
+	array( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' ),
+	eh_mig_extract_youtube_urls( $yt_content . "\n" . $yt_content ),
+	'URL YouTube duplikat di-dedup'
+);
+
+$vid = $media;
+$vid['content'] = $yt_content;
+$plan = eh_mig_validate_item( $vid );
+t_same( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', $plan['normalized']['meta']['eh_link_materi'], 'Video: eh_link_materi diekstrak dari blok' );
+t_same( '', $plan['normalized']['expected_cta'], 'Video: tanpa CTA khusus' );
+
+$vid_link = $vid;
+$vid_link['meta'] = array( 'eh_link_materi' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' );
+$plan = eh_mig_validate_item( $vid_link );
+t_same( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', $plan['normalized']['meta']['eh_link_materi'], 'Link eksplisit dipertahankan' );
+
+$pod = $media;
+$pod['title'] = 'Podcast Uji';
+$pod['slug'] = 'podcast-uji';
+$pod['terms'] = array( 'jenis_media' => array( 'podcast' ) );
+$pod['content'] = $yt_content;
+$plan = eh_mig_validate_item( $pod );
+t_same( 'Tonton Podcast', $plan['normalized']['expected_cta'], 'Podcast YouTube: CTA "Tonton Podcast" ditandai' );
+t_same( 'would-import', $plan['action'], 'Podcast YouTube tetap dapat diimpor' );
+
+$pdf = $media;
+$pdf['title'] = 'PDF Uji';
+$pdf['slug'] = 'pdf-uji';
+$pdf['terms'] = array( 'jenis_media' => array( 'pdf' ) );
+$pdf['content'] = '<!-- wp:file {"href":"http://localhost/edukasihukum/wp-content/uploads/x.pdf"} --><div class="wp-block-file"><a href="http://localhost/edukasihukum/wp-content/uploads/x.pdf">Unduh</a></div><!-- /wp:file -->';
+$plan = eh_mig_validate_item( $pdf );
+t_same( true, $plan['normalized']['blocked'], 'PDF tanpa URL eksternal => blocked (tetap Draft)' );
+t_same( '', $plan['normalized']['meta']['eh_link_materi'], 'PDF localhost tidak dijadikan Link Materi' );
+t_same( 'would-import', $plan['action'], 'PDF blocked tetap tercatat, bukan error' );
+$has_localhost_warning = false;
+foreach ( $plan['warnings'] as $w ) {
+	if ( false !== strpos( $w, 'localhost' ) ) {
+		$has_localhost_warning = true;
+	}
+}
+t_same( true, $has_localhost_warning, 'PDF: peringatan localhost muncul' );
+
+$pdf_ext = $pdf;
+$pdf_ext['meta'] = array( 'eh_link_materi' => 'https://example.org/materi.pdf' );
+$plan = eh_mig_validate_item( $pdf_ext );
+t_same( false, $plan['normalized']['blocked'], 'PDF dengan URL eksternal valid tidak diblokir' );
+t_same( 'https://example.org/materi.pdf', $plan['normalized']['meta']['eh_link_materi'], 'PDF URL eksternal disimpan' );
+
+$m_local = $media;
+$m_local['terms'] = array( 'jenis_media' => array( 'video' ) );
+$m_local['content'] = '';
+$m_local['meta'] = array( 'eh_link_materi' => 'http://localhost/cms/video.mp4' );
+$plan = eh_mig_validate_item( $m_local );
+t_same( '', $plan['normalized']['meta']['eh_link_materi'], 'Link materi localhost ditolak' );
+
+/* ------------------------------------------------------------------ */
+/* 5. Validasi Link Materi (cermin plugin)                             */
+/* ------------------------------------------------------------------ */
+t_same( true, eh_mig_is_valid_link_materi( '' ), 'Link kosong valid (opsional)' );
+t_same( true, eh_mig_is_valid_link_materi( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' ), 'Link https valid' );
+t_same( false, eh_mig_is_valid_link_materi( 'ftp://example.org/a' ), 'Skema ftp ditolak' );
+t_same( false, eh_mig_is_valid_link_materi( '/relatif/path.pdf' ), 'URL relatif ditolak' );
+t_same( false, eh_mig_is_valid_link_materi( 'http://localhost/x.pdf' ), 'localhost ditolak' );
+t_same( false, eh_mig_is_valid_link_materi( 'http://127.0.0.1/x.pdf' ), '127.0.0.1 ditolak' );
+t_same( false, eh_mig_is_valid_link_materi( 'http://intranet/x.pdf' ), 'Host tanpa titik ditolak' );
+t_same( true, eh_mig_is_localhost_url( 'http://localhost:8080/x' ), 'Deteksi localhost ber-port' );
+t_same( false, eh_mig_is_localhost_url( 'https://example.org/x' ), 'Host normal bukan localhost' );
+
+/* ------------------------------------------------------------------ */
+/* 6. Kasus: bidang_hukum & status_kasus                               */
+/* ------------------------------------------------------------------ */
+$kasus = t_item(
+	array(
+		'source_type' => 'kasus',
+		'title'       => 'Dugaan penyadapan',
+		'slug'        => 'dugaan-penyadapan',
+		'terms'       => array( 'bidang_hukum' => array( 'pidana', 'ite' ) ),
+	)
+);
+$plan = eh_mig_validate_item( $kasus );
+t_same( array( 'pidana', 'ite' ), $plan['normalized']['terms']['bidang_hukum'], 'Kasus penyadapan: Pidana + ITE dipertahankan' );
+
+$kasus_status = $kasus;
+$kasus_status['terms'] = array( 'bidang_hukum' => array( 'pidana' ), 'status_kasus' => array( 'putusan' ) );
+$plan = eh_mig_validate_item( $kasus_status );
+t_same( array(), $plan['normalized']['terms']['status_kasus'], 'status_kasus tidak diisi otomatis' );
+
+$kasus_meta = $kasus;
+$kasus_meta['meta'] = array( 'eh_instansi' => '', 'eh_tahun' => '   ', 'eh_nomor_perkara' => '' );
+$plan = eh_mig_validate_item( $kasus_meta );
+t_same( array(), $plan['normalized']['meta'], 'Metadata kasus kosong tidak dikarang' );
+
+$kasus_meta2 = $kasus;
+$kasus_meta2['meta'] = array( 'eh_instansi' => 'Pengadilan Negeri X', 'eh_tahun' => '2023', 'eh_nomor_perkara' => '123/Pid/2023' );
+$plan = eh_mig_validate_item( $kasus_meta2 );
+t_same( 'Pengadilan Negeri X', $plan['normalized']['meta']['eh_instansi'], 'Metadata eksplisit diteruskan' );
+t_same( '2023', $plan['normalized']['meta']['eh_tahun'], 'Tahun eksplisit diteruskan' );
+
+/* ------------------------------------------------------------------ */
+/* 7. Posts: kategori, tag, topik                                      */
+/* ------------------------------------------------------------------ */
+$post = t_item(
+	array(
+		'source_type' => 'post',
+		'title'       => 'Artikel Uji',
+		'slug'        => 'artikel-uji',
+		'terms'       => array(
+			'category' => array( 'Artikel' ),
+			'post_tag' => array( 'Pidana', 'Pengantar' ),
+			'topik'    => array( 'Pengantar' ),
+		),
+	)
+);
+$plan = eh_mig_validate_item( $post );
+t_same( 'post', $plan['normalized']['source_type'], 'Posts tetap post (kategori artikel tidak mengubah tipe)' );
+t_same( array( 'artikel' ), $plan['normalized']['terms']['category'], 'Kategori bawaan dipertahankan (slug lowercase)' );
+t_same( array( 'pidana', 'pengantar' ), $plan['normalized']['terms']['post_tag'], 'Tag dipertahankan' );
+t_same( array( 'pengantar' ), $plan['normalized']['terms']['topik'], 'Tag relevan dipetakan ke topik' );
+
+/* ------------------------------------------------------------------ */
+/* 8. Komentar & data sensitif                                         */
+/* ------------------------------------------------------------------ */
+$with_comments = t_item( array( 'comments' => array( array( 'author' => 'a@b.c' ) ) ) );
+$plan = eh_mig_validate_item( $with_comments );
+t_same( 'would-import', $plan['action'], 'Field comments tidak menggagalkan item' );
+$found = false;
+foreach ( $plan['warnings'] as $w ) {
+	if ( false !== strpos( $w, 'komentar' ) ) {
+		$found = true;
+	}
+}
+t_same( true, $found, 'Komentar diabaikan dengan peringatan' );
+$result = eh_mig_build_result( array( $plan ), 'dry-run' );
+$json = json_encode( $result );
+t_same( false, false !== strpos( $json, 'a@b.c' ), 'Email komentar tidak bocor ke manifest hasil' );
+
+/* ------------------------------------------------------------------ */
+/* 9. Idempotensi (identitas & hash)                                   */
+/* ------------------------------------------------------------------ */
+$item = t_item();
+$a = eh_mig_validate_item( $item );
+$b = eh_mig_validate_item( $item );
+t_same( $a['normalized']['identity'], $b['normalized']['identity'], 'Identitas stabil untuk input sama' );
+t_same( 'kasus:10', $a['normalized']['identity'], 'Identitas = tipe:source_id' );
+t_same( $a['normalized']['hash'], $b['normalized']['hash'], 'Hash stabil untuk input sama' );
+
+$c = eh_mig_validate_item( t_item( array( 'content' => '<!-- wp:paragraph --><p>Berubah.</p><!-- /wp:paragraph -->' ) ) );
+t_same( false, $a['normalized']['hash'] === $c['normalized']['hash'], 'Hash berubah saat konten berubah' );
+t_same( $a['normalized']['identity'], $c['normalized']['identity'], 'Identitas tetap meski konten berubah' );
+
+// Duplikat identitas di dalam manifest.
+$dup = eh_mig_validate_manifest( array( 'items' => array( t_item(), t_item() ) ) );
+t_same( 'error', $dup['items'][1]['action'], 'source_id ganda di manifest => error item kedua' );
+t_same( 'would-import', $dup['items'][0]['action'], 'Item pertama tetap valid' );
+
+// Dua "Hukum Pidana" dengan slug berbeda bukan duplikat.
+$two = eh_mig_validate_manifest(
+	array(
+		'items' => array(
+			t_item( array( 'source_id' => 201, 'title' => 'Hukum Pidana', 'slug' => 'hukum-pidana-pengantar' ) ),
+			t_item( array( 'source_id' => 202, 'title' => 'Hukum Pidana', 'slug' => 'hukum-pidana-lanjutan' ) ),
+		),
+	)
+);
+t_same( 'would-import', $two['items'][0]['action'], 'Hukum Pidana #1 valid' );
+t_same( 'would-import', $two['items'][1]['action'], 'Hukum Pidana #2 valid (judul sama, slug beda)' );
+
+// Duplikat slug di manifest.
+$dup_slug = eh_mig_validate_manifest(
+	array(
+		'items' => array(
+			t_item( array( 'source_id' => 1, 'slug' => 'sama' ) ),
+			t_item( array( 'source_id' => 2, 'slug' => 'sama' ) ),
+		),
+	)
+);
+t_same( 'error', $dup_slug['items'][1]['action'], 'Slug ganda di manifest => error' );
+
+/* ------------------------------------------------------------------ */
+/* 10. Deteksi duplikasi vs konten target                              */
+/* ------------------------------------------------------------------ */
+$plans = eh_mig_validate_manifest(
+	array(
+		'items' => array(
+			t_item( array( 'source_id' => 1, 'title' => 'Baru', 'slug' => 'baru' ) ),
+			t_item( array( 'source_id' => 2, 'title' => 'Sudah', 'slug' => 'sudah' ) ),
+			t_item( array( 'source_id' => 3, 'title' => 'Bentrok', 'slug' => 'bentrok' ) ),
+		),
+	)
+)['items'];
+
+$existing = array(
+	array( 'id' => 50, 'type' => 'kasus', 'slug' => 'sudah', 'title' => 'Sudah', 'identity' => 'kasus:2' ),
+	array( 'id' => 51, 'type' => 'kasus', 'slug' => 'bentrok', 'title' => 'Konten Lain', 'identity' => 'kasus:999' ),
+);
+$res = eh_mig_detect_duplicates( $plans, $existing );
+t_same( 'would-import', $res[0]['action'], 'Slug baru => would-import' );
+t_same( 'skip-already-imported', $res[1]['action'], 'Identitas sudah ada => skip idempoten' );
+t_same( 50, $res[1]['existing_id'], 'ID existing dilaporkan' );
+t_same( 'skip-conflict-slug', $res[2]['action'], 'Slug dipakai konten lain => skip (tidak menimpa)' );
+t_same( 51, $res[2]['existing_id'], 'ID bentrok dilaporkan' );
+
+// Judul sama, slug beda => tetap impor + warning.
+$plans2 = eh_mig_validate_manifest(
+	array( 'items' => array( t_item( array( 'source_id' => 7, 'title' => 'Hukum Pidana', 'slug' => 'hukum-pidana-lanjutan' ) ) ) )
+)['items'];
+$res2 = eh_mig_detect_duplicates(
+	$plans2,
+	array( array( 'id' => 60, 'type' => 'kasus', 'slug' => 'hukum-pidana-pengantar', 'title' => 'Hukum Pidana', 'identity' => 'kasus:6' ) )
+);
+t_same( 'would-import', $res2[0]['action'], 'Judul sama slug beda => tetap diimpor' );
+$warn_title = false;
+foreach ( $res2[0]['warnings'] as $w ) {
+	if ( false !== strpos( $w, 'Judul sama' ) ) {
+		$warn_title = true;
+	}
+}
+t_same( true, $warn_title, 'Judul sama diberi peringatan (bukan duplikat)' );
+
+/* ------------------------------------------------------------------ */
+/* 11. Manifest hasil                                                  */
+/* ------------------------------------------------------------------ */
+$plans3 = eh_mig_validate_manifest( array( 'items' => array( t_item() ) ) )['items'];
+$plans3[0]['target_id'] = 123;
+$out = eh_mig_build_result( $plans3, 'dry-run', array( 'manifest' => 'manifest.json' ) );
+t_same( 1, $out['version'], 'Manifest hasil punya version' );
+t_same( 'dry-run', $out['mode'], 'Mode tercatat' );
+t_same( 'manifest.json', $out['manifest'], 'Nama manifest tercatat' );
+t_same( 1, count( $out['entries'] ), 'Satu entri hasil' );
+t_same( 'kasus:10', $out['entries'][0]['identity'], 'Entri memuat identitas sumber' );
+t_same( 123, $out['entries'][0]['target_id'], 'Entri memuat target_id' );
+
+$out2 = eh_mig_build_result( eh_mig_validate_manifest( array( 'items' => array( t_item() ) ) )['items'], 'import' );
+t_same( 0, $out2['entries'][0]['target_id'], 'Dry-run tanpa target_id (0)' );
+
+/* ------------------------------------------------------------------ */
+/* 12. Rollback: hanya ID hasil impor yang terverifikasi               */
+/* ------------------------------------------------------------------ */
+$entries = array(
+	array( 'source_id' => 1, 'source_type' => 'kasus', 'target_id' => 10 ),
+	array( 'source_id' => 2, 'source_type' => 'kasus', 'target_id' => 0 ),
+	array( 'source_id' => 3, 'source_type' => 'post', 'target_id' => 30 ),
+	array( 'source_id' => 4, 'source_type' => 'post', 'target_id' => 40 ),
+	'rusak',
+);
+$safe = eh_mig_filter_rollback(
+	$entries,
+	function ( $e ) {
+		return 40 !== (int) $e['target_id']; // Simulasi verifikasi meta gagal.
+	}
+);
+t_same( 2, count( $safe ), 'Hanya ID valid & terverifikasi yang di-rollback' );
+t_same( 10, $safe[0]['target_id'], 'Entri terverifikasi pertama' );
+t_same( 30, $safe[1]['target_id'], 'Entri terverifikasi kedua' );
+
+$none = eh_mig_filter_rollback( $entries, function ( $e ) {
+	return false;
+} );
+t_same( 0, count( $none ), 'Verifikasi gagal semua => tidak ada yang dihapus' );
+
+$no_callable = eh_mig_filter_rollback( $entries, null );
+t_same( 0, count( $no_callable ), 'Tanpa verifikasi => tidak ada yang dihapus' );
+
+/* ------------------------------------------------------------------ */
+/* 13. Normalisasi slug & tanggal                                      */
+/* ------------------------------------------------------------------ */
+t_same( 'hukum-pidana', eh_mig_normalize_slug( 'Hukum Pidana' ), 'Normalisasi slug spasi' );
+t_same( 'a-b', eh_mig_normalize_slug( '  --a___b-- ' ), 'Normalisasi slug pemisah ganda' );
+t_same( true, eh_mig_is_valid_date( '2024-02-29 23:59:59' ), 'Tanggal kabisat valid' );
+t_same( false, eh_mig_is_valid_date( '2023-02-29 00:00:00' ), 'Tanggal non-kabisat ditolak' );
+t_same( false, eh_mig_is_valid_date( 'kemarin' ), 'Tanggal teks ditolak' );
+
+/* ------------------------------------------------------------------ */
+/* Ringkasan                                                           */
+/* ------------------------------------------------------------------ */
+$t = $GLOBALS['eh_t'];
+echo "Test migrasi: " . $t['pass'] . " lulus, " . $t['fail'] . " gagal.\n";
+if ( $t['fail'] > 0 ) {
+	foreach ( $t['failures'] as $f ) {
+		echo " GAGAL: " . $f . "\n";
+	}
+	exit( 1 );
+}
+echo "Semua pengujian lolos (tanpa database, tanpa import).\n";
+exit( 0 );

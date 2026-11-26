@@ -1,0 +1,253 @@
+# Panduan Migrasi Konten WPress (Fase 1)
+
+> Alat sekali-pakai untuk memindahkan **6 Media Edukasi + 11 Kasus + 16 Post**
+> dari situs sumber ke situs target, tanpa restore `.wpress`, tanpa mengganti
+> database, dan tanpa menyentuh konten yang sudah ada.
+>
+> Status: **alat siap, belum ada data yang diimpor.** Semua perintah di bawah
+> ini pada tahap ini hanya untuk **dry-run**.
+
+## 1. Ringkasan
+
+| Aspek | Keputusan |
+|---|---|
+| Sumber data | Paket JSON dari ChatGPT (lihat `tools/migration/MANIFEST_FORMAT.md`). Tidak perlu upload `.wpress`. |
+| Lokasi alat | `C:\Xampp\htdocs\cms\tools\migration\` (root WP = root repo) |
+| Mode default | **Dry-run** — tidak menulis database |
+| Import | Selalu **Draft**, author = admin existing, tanggal asli |
+| WP-CLI | Tidak diperlukan; cukup PHP bawaan XAMPP |
+| Yang tidak diimpor | Agenda (`wr4`), komentar, attachment/PDF, user baru |
+| Rollback | Hanya ID hasil impor yang identitasnya terverifikasi |
+
+Isi direktori:
+
+```
+tools/migration/
+├── migrate.php            # CLI: dry-run (default), --import, --rollback
+├── dry-run-web.php        # Dry-run via browser (admin + nonce, read-only)
+├── lib/EhMig.php          # Logika murni: parsing, validasi, duplikasi, hash
+├── lib/EhMigWp.php        # Adapter WordPress (admin, CPT, term, impor Draft)
+├── lib/EhMigCli.php       # Alur CLI + bantuan
+├── data/                  # manifest.json masuk di sini (diblokir dari web)
+│   ├── sample-manifest.json
+│   ├── .htaccess
+│   └── .gitignore
+├── tests/                 # 175 assertion, tanpa database
+├── MANIFEST_FORMAT.md     # Format paket data untuk ChatGPT
+└── README.md              # Referensi cepat
+```
+
+## 2. Prasyarat di XAMPP
+
+1. WordPress target berjalan: `http://localhost/cms` (sesuai `AGENTS.md`).
+2. Plugin `edukasi-hukum-core` **aktif** dan tema `edukasi-hukum` terpasang —
+   alat berhenti bila CPT/taxonomy belum ada.
+3. Minimal satu akun **administrator** existing (mis. `admin`). Alat tidak
+   membuat akun baru.
+4. Backup database sebelum *import* sungguhan (dry-run tidak perlu, karena
+   tidak menulis apa pun).
+5. PHP CLI XAMPP tersedia: `C:\xampp\php\php.exe -v`.
+
+> Catatan: alat ini tidak dijalankan pada sesi ini karena sandbox tidak memiliki
+> PHP/WordPress. Pengujian otomatis dijalankan dengan PHP-WASM + stub WordPress
+> in-memory (lihat bagian 7).
+
+## 3. Menyiapkan paket data
+
+1. Minta ChatGPT menyiapkan `manifest.json` sesuai
+   `tools/migration/MANIFEST_FORMAT.md`.
+2. Simpan ke `C:\Xampp\htdocs\cms\tools\migration\data\manifest.json`.
+   Jangan simpan di `wp-content/uploads/` dan jangan commit ke Git — direktori
+   `data/` sudah diblokir `.htaccess` dan `.gitignore`-nya hanya melacak
+   `sample-manifest.json`.
+3. Cek cepat jumlah item: `6 + 11 + 16 = 33`, tanpa `agenda` dan tanpa komentar.
+
+## 4. Dry-run (wajib dilakukan pertama)
+
+Buka PowerShell di root WordPress:
+
+```powershell
+cd C:\Xampp\htdocs\cms
+C:\xampp\php\php.exe tools\migration\migrate.php `
+  --manifest=tools\migration\data\manifest.json `
+  --as-user=admin `
+  --result=tools\migration\data\dry-run-01.json
+```
+
+Keluaran yang diharapkan:
+
+```
+Mode: dry-run | Item: 33
+  would-import: 31
+  skip-conflict-slug: 1
+  error: 1
+ - [media-edukasi] ... => would-import
+     ! eh_link_materi diisi dari blok YouTube di konten.
+ - [media-edukasi] ... (podcast) => would-import
+     ! Podcast YouTube: renderer saat ini menampilkan CTA "Dengarkan" ...
+ - [media-edukasi] ... (pdf)  => would-import
+     ! PDF tanpa URL eksternal valid — tetap Draft, tidak memakai localhost, tidak sideload.
+Dry-run selesai. Rencana ditulis ke: ...\dry-run-01.json
+Tidak ada data yang ditulis ke database.
+```
+
+Yang perlu diperiksa pada `dry-run-01.json`:
+
+- `entries[].action` — `would-import` boleh; `skip-already-imported` /
+  `skip-conflict-slug` berarti sudah ada di target (aman, tidak menimpa);
+  `error` harus diperbaiki di manifest.
+- `blocked: true` hanya untuk PDF tanpa URL eksternal (tetap Draft).
+- `expected_cta: "Tonton Podcast"` untuk podcast YouTube.
+- `eh_link_materi` tidak boleh berisi `localhost`.
+- Dua "Hukum Pidana" muncul sebagai dua entri berbeda.
+
+### Alternatif: dry-run dari browser
+
+Berguna bila tidak ingin memakai terminal, dan tetap read-only:
+
+1. Login wp-admin sebagai administrator.
+2. Buka tautan ber-nonce:
+   `http://localhost/cms/tools/migration/dry-run-web.php?manifest=manifest.json&_wpnonce=<nonce>`
+   (buka halaman tanpa nonce untuk mendapat tautan "Minta tautan dry-run
+   ber-nonce").
+3. Halaman menampilkan tabel rencana dan menulis `data/result-*.json`.
+   Tidak ada tombol impor — impor hanya lewat CLI.
+
+> Catatan `.htaccess`: Apache XAMPP memblokir `migrate.php` dan `lib/*.php` dari
+> web; hanya `dry-run-web.php` yang dapat diakses, itupun wajib login admin +
+> nonce. Bila Apache tidak memakai `.htaccess` (mis. server lain), tambahkan
+> aturan setara sebelum menaruh alat di server publik.
+
+## 5. Import bertahap (belum dijalankan pada tahap ini)
+
+Urutan yang disarankan — satu tipe per langkah, dicek di wp-admin setelahnya:
+
+```powershell
+# 1) Kasus (11)
+C:\xampp\php\php.exe tools\migration\migrate.php --import `
+  --manifest=tools\migration\data\manifest.json --as-user=admin `
+  --only=kasus --result=tools\migration\data\import-kasus.json
+
+# 2) Media Edukasi (6)
+C:\xampp\php\php.exe tools\migration\migrate.php --import `
+  --manifest=tools\migration\data\manifest.json --as-user=admin `
+  --only=media-edukasi --result=tools\migration\data\import-media.json
+
+# 3) Post (16)
+C:\xampp\php\php.exe tools\migration\migrate.php --import `
+  --manifest=tools\migration\data\manifest.json --as-user=admin `
+  --only=post --result=tools\migration\data\import-post.json
+```
+
+Pembatasan tambahan: `--limit=N` dan `--offset=N` (mis. uji 1 item lebih dulu),
+`--source-id=201` untuk satu item.
+
+Jaminan saat import:
+
+- `post_status` selalu `draft`; tidak ada publish otomatis.
+- Post dibuat baru (`wp_insert_post`), tidak pernah `wp_update_post`.
+- Bila `source_id` sudah ada → dilewati (idempoten).
+- Bila slug sudah dipakai konten lain → dilewati (`skip-conflict-slug`),
+  konten existing **tidak** ditimpa.
+- Tanggal `post_date` = tanggal sumber; `post_author` = admin `--as-user`.
+- `status_kasus` tidak diisi; `eh_instansi`/`eh_tahun`/`eh_nomor_perkara` hanya
+  bila eksplisit di manifest.
+- Setiap post hasil import menyimpan `_eh_migration_source_id`,
+  `_eh_migration_source_type`, `_eh_migration_source_hash`.
+
+## 6. Rollback
+
+Rollback hanya menghapus post yang **dibuat oleh impor** dan identitasnya
+cocok. Post existing tidak pernah menjadi kandidat.
+
+```powershell
+# Lihat kandidat (default dry-run, tidak menghapus)
+C:\xampp\php\php.exe tools\migration\migrate.php --rollback `
+  --result=tools\migration\data\import-kasus.json --as-user=admin
+
+# Hapus permanen (hanya kandidat terverifikasi)
+C:\xampp\php\php.exe tools\migration\migrate.php --rollback `
+  --result=tools\migration\data\import-kasus.json --as-user=admin --execute
+```
+
+Verifikasi per post: `get_post()` ada **dan** meta `_eh_migration_source_id` +
+`_eh_migration_source_type` sama dengan entri manifest. Entri yang gagal
+verifikasi dilaporkan dan dilewati.
+
+## 7. Pengujian
+
+Tanpa database dan tanpa WordPress:
+
+```powershell
+# Di mesin dengan PHP (XAMPP)
+C:\xampp\php\php.exe tools\migration\tests\run-tests.php
+C:\xampp\php\php.exe tools\migration\tests\run-cli-tests.php
+```
+
+Hasil terakhir pada sesi ini (PHP 8.4 via PHP-WASM): **99 + 76 = 175 assertion
+lulus, 0 gagal**. Pada mesin tanpa PHP:
+
+```bash
+npm install --no-save php-wasm
+node tools/migration/tests/run-node.cjs
+```
+
+Cakupan uji:
+
+| Berkas | Isi |
+|---|---|
+| `tests/run-tests.php` | Parsing JSON (kosong/rusak/array), validasi manifest, kebijakan tipe (agenda `wr4`, page, attachment), field wajib & tanggal, `jenis_media` tunggal/kanonis, ekstraksi YouTube (embed/iframe/youtu.be/shorts/nocookie/dedup), validasi `eh_link_materi` & localhost, PDF blocked, Pidana+ITE, `status_kasus` tidak diisi, metadata kasus tidak dikarang, post/kategori/tag/topik, komentar tidak bocor, identitas & hash idempoten, dua "Hukum Pidana" bukan duplikat, konflik slug, manifest hasil, filter rollback. |
+| `tests/run-cli-tests.php` | End-to-end dengan stub WordPress in-memory: dry-run tidak menulis, wajib admin existing, `--execute` liar ditolak, import Draft + tanggal asli + author + meta + terms, agenda dikecualikan, tanpa attachment, import kedua idempoten, konflik slug tidak menimpa, import bertahap `--only/--limit/--offset`, rollback dry-run vs `--execute`, entri tercemar tidak terhapus, manifest rusak, CPT/taxonomy hilang. |
+| `tests/wp-stubs.php` | Stub `wp_insert_post`, `get_posts`, meta, term, user admin. **Bukan** WordPress; jangan dimuat di situs nyata. |
+
+## 8. Keamanan & kebijakan data
+
+| Kontrol | Implementasi |
+|---|---|
+| Akses admin | `--as-user` wajib user `administrator` existing (`manage_options`); web: `is_user_logged_in()` + `current_user_can('manage_options')`. |
+| Nonce | `dry-run-web.php` mensyaratkan `_wpnonce` aksi `eh_mig_dryrun`. |
+| Validasi input | `sanitize_file_name`/`sanitize_text_field`/`wp_unslash` untuk input web; validasi tipe, slug, tanggal, URL di `lib/EhMig.php`. |
+| Manifest tidak publik | `tools/migration/data/.htaccess` (`Require all denied`), `index.php` kosong, `.gitignore` hanya melacak contoh. |
+| Tanpa data sensitif | Manifest hasil tidak memuat komentar/email; pesan galat hanya judul & tipe. |
+| Dry-run tidak import | Mode ditentukan `--import`; tanpa itu tidak ada `wp_insert_post`. |
+| Tanpa localhost publik | `eh_mig_is_valid_link_materi()` menolak host tanpa titik & loopback. |
+| Tanpa sideload PDF | Tidak ada `media_handle_sideload`/`wp_insert_attachment` di alat. |
+| Tanpa user baru | Hanya `get_user_by` + `wp_set_current_user`. |
+| Tanpa hapus/ubah existing | Insert-only; rollback terverifikasi by ID hasil impor. |
+
+## 9. Batasan yang diketahui
+
+1. **Podcast YouTube**: renderer `dynamic-content.php` saat ini hanya membuat
+   embed untuk Spotify/SoundCloud; URL YouTube jatuh ke tautan "Dengarkan".
+   Alat menandai `expected_cta: "Tonton Podcast"` pada manifest hasil. Perbaikan
+   label/embed adalah pekerjaan tema terpisah, **bukan** bagian migrasi ini.
+2. **PDF tanpa URL eksternal**: tetap Draft dengan `eh_link_materi` kosong
+   (sesuai kebijakan). Template single media akan menampilkan notice; isi konten
+   tetap utuh untuk ditinjau manual.
+3. **Konten localhost di dalam `content`**: tidak ditulis ulang otomatis,
+   hanya diberi peringatan. Perbaikan manual di wp-admin setelah review.
+4. **Taxonomy `topik`** hierarkis tetapi alat membuat term datar (tanpa induk).
+   Bila ChatGPT menyertakan hierarki, sesuaikan manual setelah import.
+5. **Term baru** dibuat otomatis dengan label kanonis (`ITE`, `PDF`, dst.) bila
+   belum ada; term existing tidak pernah di-rename.
+6. Alat mengasumsikan satu situs (bukan multisite) dan prefix `wp_` default.
+
+## 10. Checklist Go/No-Go sebelum import
+
+- [ ] `php tools\migration\tests\run-tests.php` → 0 gagal.
+- [ ] `php tools\migration\tests\run-cli-tests.php` → 0 gagal.
+- [ ] Dry-run: 33 item, tanpa `agenda`, `error` = 0.
+- [ ] Dua "Hukum Pidana" terlihat sebagai dua entri.
+- [ ] Kasus penyadapan: `pidana` + `ite`.
+- [ ] Semua `media-edukasi` punya tepat satu `jenis_media`.
+- [ ] Tidak ada `eh_link_materi` berisi `localhost`.
+- [ ] Backup database terbaru tersedia di luar webroot.
+- [ ] Import dijalankan bertahap per tipe, dicek di wp-admin setiap langkah.
+- [ ] Manifest hasil tiap langkah disimpan (dibutuhkan rollback).
+
+## 11. Rujukan
+
+- `tools/migration/README.md` — referensi cepat CLI.
+- `tools/migration/MANIFEST_FORMAT.md` — format paket data untuk ChatGPT.
+- `docs/CONTENT_MODEL.md` — model konten target (CPT, taxonomy, meta).
+- `docs/AUDIT_DYNAMIC_CONTENT.md` — perilaku renderer & shortcode.

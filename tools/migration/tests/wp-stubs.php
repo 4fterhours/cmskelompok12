@@ -1,0 +1,287 @@
+<?php
+/**
+ * Stub WordPress minimal untuk pengujian end-to-end alat migrasi.
+ *
+ * BUKAN WordPress dan tidak boleh dimuat di situs nyata. Tujuannya hanya
+ * memverifikasi alur migrate.php (dry-run → import → idempotensi →
+ * rollback, termasuk penolakan) tanpa database.
+ *
+ * @package Edukasi_Hukum_Migration
+ */
+
+/**
+ * Penyimpanan in-memory pengganti database.
+ */
+class EH_Test_Store {
+	/** @var array<int,array> */
+	public static $posts = array();
+	/** @var array<int,array<string,mixed>> */
+	public static $meta = array();
+	/** @var array<int,array<string,int[]>> */
+	public static $terms = array();
+	/** @var array<string,array<string,int>> taxonomy => slug => term_id */
+	public static $term_index = array();
+	/** @var int */
+	public static $next_id = 1000;
+	/** @var int */
+	public static $next_term = 500;
+	/** @var int */
+	public static $current_user = 0;
+	/** @var array<int,array{roles:string[]}> */
+	public static $users = array(
+		1 => array( 'login' => 'admin', 'roles' => array( 'administrator' ) ),
+		2 => array( 'login' => 'editor', 'roles' => array( 'editor' ) ),
+	);
+	/** @var string[] */
+	public static $post_types = array( 'post', 'page', 'media-edukasi', 'kasus', 'agenda', 'usulan-kasus', 'attachment' );
+	/** @var string[] */
+	public static $taxonomies = array( 'category', 'post_tag', 'bidang_hukum', 'jenis_media', 'status_kasus', 'topik' );
+	/** @var int */
+	public static $deleted = 0;
+
+	/**
+	 * Reset seluruh state.
+	 *
+	 * @return void
+	 */
+	public static function reset() {
+		self::$posts       = array();
+		self::$meta        = array();
+		self::$terms       = array();
+		self::$term_index  = array();
+		self::$next_id     = 1000;
+		self::$next_term   = 500;
+		self::$current_user = 0;
+		self::$deleted     = 0;
+	}
+}
+
+/**
+ * Tambah konten existing (simulasi isi situs target).
+ *
+ * @param array $data Data post.
+ * @return int ID.
+ */
+function eh_test_add_post( $data ) {
+	$id = EH_Test_Store::$next_id++;
+	EH_Test_Store::$posts[ $id ] = array(
+		'ID'          => $id,
+		'post_type'   => isset( $data['post_type'] ) ? $data['post_type'] : 'post',
+		'post_status' => isset( $data['post_status'] ) ? $data['post_status'] : 'publish',
+		'post_title'  => isset( $data['post_title'] ) ? $data['post_title'] : '',
+		'post_name'   => isset( $data['post_name'] ) ? $data['post_name'] : '',
+		'post_content' => isset( $data['post_content'] ) ? $data['post_content'] : '',
+		'post_excerpt' => isset( $data['post_excerpt'] ) ? $data['post_excerpt'] : '',
+		'post_date'   => isset( $data['post_date'] ) ? $data['post_date'] : '2024-01-01 00:00:00',
+		'post_author' => isset( $data['post_author'] ) ? (int) $data['post_author'] : 1,
+	);
+	EH_Test_Store::$meta[ $id ] = array();
+	EH_Test_Store::$terms[ $id ] = array();
+	return $id;
+}
+
+/* ------------------------- Fungsi inti WordPress ------------------------- */
+
+/**
+ * @param string $type Tipe post.
+ * @return bool
+ */
+function post_type_exists( $type ) {
+	return in_array( $type, EH_Test_Store::$post_types, true );
+}
+
+/**
+ * @param string $tax Taxonomy.
+ * @return bool
+ */
+function taxonomy_exists( $tax ) {
+	return in_array( $tax, EH_Test_Store::$taxonomies, true );
+}
+
+/**
+ * @param string $login Login.
+ * @return object|false
+ */
+function get_user_by( $field, $value ) {
+	foreach ( EH_Test_Store::$users as $id => $u ) {
+		if ( 'login' === $field && $u['login'] === $value ) {
+			return (object) array( 'ID' => $id, 'roles' => (array) $u['roles'] );
+		}
+	}
+	return false;
+}
+
+/**
+ * @param int $id User ID.
+ * @return void
+ */
+function wp_set_current_user( $id ) {
+	EH_Test_Store::$current_user = (int) $id;
+}
+
+/**
+ * @param string $cap Capability.
+ * @return bool
+ */
+function current_user_can( $cap ) {
+	$id = EH_Test_Store::$current_user;
+	if ( ! isset( EH_Test_Store::$users[ $id ] ) ) {
+		return false;
+	}
+	return 'manage_options' === $cap && in_array( 'administrator', EH_Test_Store::$users[ $id ]['roles'], true );
+}
+
+/**
+ * Simulasi get_posts dengan subset argumen yang dipakai alat migrasi.
+ *
+ * @param array $args Argumen.
+ * @return array
+ */
+function get_posts( $args = array() ) {
+	$type   = isset( $args['post_type'] ) ? $args['post_type'] : 'post';
+	$types  = is_array( $type ) ? $type : array( $type );
+	$fields = isset( $args['fields'] ) ? $args['fields'] : '';
+	$name   = isset( $args['name'] ) ? $args['name'] : '';
+	$mq     = isset( $args['meta_query'] ) ? $args['meta_query'] : array();
+	$out    = array();
+	foreach ( EH_Test_Store::$posts as $id => $post ) {
+		if ( ! in_array( $post['post_type'], $types, true ) ) {
+			continue;
+		}
+		if ( '' !== $name && $post['post_name'] !== $name ) {
+			continue;
+		}
+		$match = true;
+		foreach ( $mq as $clause ) {
+			if ( ! isset( $clause['key'] ) ) {
+				continue;
+			}
+			$val = isset( EH_Test_Store::$meta[ $id ][ $clause['key'] ] ) ? EH_Test_Store::$meta[ $id ][ $clause['key'] ] : null;
+			if ( (string) $val !== (string) $clause['value'] ) {
+				$match = false;
+			}
+		}
+		if ( ! $match ) {
+			continue;
+		}
+		$out[] = 'ids' === $fields ? $id : (object) $post;
+	}
+	return $out;
+}
+
+/**
+ * @param int $id Post ID.
+ * @return object|null
+ */
+function get_post( $id ) {
+	return isset( EH_Test_Store::$posts[ $id ] ) ? (object) EH_Test_Store::$posts[ $id ] : null;
+}
+
+/**
+ * @param int $id Post ID.
+ * @param string $key Meta key.
+ * @param bool $single Single.
+ * @return mixed
+ */
+function get_post_meta( $id, $key, $single = false ) {
+	$v = isset( EH_Test_Store::$meta[ $id ][ $key ] ) ? EH_Test_Store::$meta[ $id ][ $key ] : '';
+	return $single ? $v : array( $v );
+}
+
+/**
+ * @param int $id Post ID.
+ * @param string $key Meta key.
+ * @param mixed $value Value.
+ * @return bool
+ */
+function update_post_meta( $id, $key, $value ) {
+	EH_Test_Store::$meta[ $id ][ $key ] = $value;
+	return true;
+}
+
+/**
+ * @param string $slug Slug.
+ * @param string $tax Taxonomy.
+ * @return array|false
+ */
+function term_exists( $slug, $tax ) {
+	if ( isset( EH_Test_Store::$term_index[ $tax ][ $slug ] ) ) {
+		return array( 'term_id' => EH_Test_Store::$term_index[ $tax ][ $slug ] );
+	}
+	return false;
+}
+
+/**
+ * @param string $name Nama.
+ * @param string $tax Taxonomy.
+ * @param array $args Args.
+ * @return array
+ */
+function wp_insert_term( $name, $tax, $args = array() ) {
+	$slug = isset( $args['slug'] ) ? $args['slug'] : $name;
+	$id   = EH_Test_Store::$next_term++;
+	EH_Test_Store::$term_index[ $tax ][ $slug ] = $id;
+	return array( 'term_id' => $id );
+}
+
+/**
+ * @param int $id Post ID.
+ * @param int[] $terms Term IDs.
+ * @param string $tax Taxonomy.
+ * @return bool
+ */
+function wp_set_object_terms( $id, $terms, $tax ) {
+	EH_Test_Store::$terms[ $id ][ $tax ] = array_map( 'intval', (array) $terms );
+	return true;
+}
+
+/**
+ * @param string $date Tanggal lokal.
+ * @return string
+ */
+function get_gmt_from_date( $date ) {
+	$ts = strtotime( $date . ' UTC' );
+	return gmdate( 'Y-m-d H:i:s', $ts );
+}
+
+/**
+ * @param array $postarr Data post.
+ * @param bool $wp_error Tidak dipakai.
+ * @return int
+ */
+function wp_insert_post( $postarr, $wp_error = false ) {
+	return eh_test_add_post( $postarr );
+}
+
+/**
+ * @param int $id Post ID.
+ * @param bool $force Force.
+ * @return bool
+ */
+function wp_delete_post( $id, $force = false ) {
+	unset( EH_Test_Store::$posts[ $id ], EH_Test_Store::$meta[ $id ], EH_Test_Store::$terms[ $id ] );
+	EH_Test_Store::$deleted++;
+	return true;
+}
+
+/**
+ * @param mixed $thing Nilai.
+ * @return bool
+ */
+function is_wp_error( $thing ) {
+	return false;
+}
+
+/* ------------------------------ Utilities -------------------------------- */
+
+/**
+ * Tangkap output sebuah pemanggilan (echo) dan kembalikan sebagai string.
+ *
+ * @param callable $fn Fungsi.
+ * @return string
+ */
+function eh_test_capture( $fn ) {
+	ob_start();
+	$fn();
+	return (string) ob_get_clean();
+}

@@ -1,0 +1,10 @@
+# Lindungi manifest & hasil migrasi dari akses publik.
+# File di direktori ini hanya boleh dibaca via CLI / admin dry-run.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+Options -Indexes
