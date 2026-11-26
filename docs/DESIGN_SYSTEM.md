@@ -83,6 +83,16 @@ Wajib diuji di 375px, 768px, 1280px (lihat `AGENTS.md` § 5).
 | `.eh-infographic*` | Alur empat langkah berbasis blok native, responsif 4→2→1 pada 1024/640 | 🔄 demo |
 | Pagination, breadcrumb, form produksi, widget polling aktif, kartu agenda dinamis | Fase 3+ | ☐ |
 
+- **Fallback kartu Bedah Kasus** (`.eh-bk-card__placeholder`, `eh-bedah-kasus.css`):
+  kotak media sama dengan foto asli (`position: absolute; inset: 0`), sehingga
+  rasio 16:9 pada kartu biasa dan tinggi kartu sorotan tidak bergeser serta
+  tidak ada overflow. Tanpa featured image, kartu menampilkan "dossier"
+  abstrak (seal `EH`, label bidang hukum, garis emas) dengan lima varian
+  warna/pola per `bidang_hukum` — `--pidana`, `--perdata`, `--ite`,
+  `--konsumen`, `--ketenagakerjaan` — dan varian netral `--umum`. Varian
+  hanya memakai CSS (tanpa file gambar baru), tidak menggambarkan peristiwa
+  perkara, dan tidak menampilkan teks bernada "gambar rusak".
+
 ## 7. Navigasi
 
 - **Utama:** 6 menu publik (lihat `docs/SITE_BLUEPRINT.md`), urutan tetap.

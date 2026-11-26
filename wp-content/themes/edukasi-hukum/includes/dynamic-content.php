@@ -789,6 +789,47 @@ function eh_kasus_card( $post_id, $classes = '', $featured = false ) {
 }
 
 /**
+ * Resolve the visual variant for a case card that has no featured image.
+ *
+ * Variants follow the first `bidang_hukum` term so cards in the same field
+ * read as one family (colour, pattern, label). The artwork is abstract — a
+ * dossier-style seal and typographic field name — never an invented picture
+ * of a real case. Fields outside the five defaults fall back to the neutral
+ * "umum" variant; no term is ever invented for the card.
+ *
+ * @param array $field_terms Terms of bidang_hukum (may be empty).
+ * @return array{slug:string,label:string,kicker:string}
+ */
+function eh_kasus_fallback_visual( $field_terms ) {
+	$defaults = array(
+		'pidana'          => __( 'Pidana', 'edukasi-hukum' ),
+		'perdata'         => __( 'Perdata', 'edukasi-hukum' ),
+		'ite'             => __( 'ITE', 'edukasi-hukum' ),
+		'konsumen'        => __( 'Konsumen', 'edukasi-hukum' ),
+		'ketenagakerjaan' => __( 'Ketenagakerjaan', 'edukasi-hukum' ),
+	);
+	foreach ( (array) $field_terms as $term ) {
+		if ( ! is_object( $term ) || ! isset( $term->slug ) ) {
+			continue;
+		}
+		$slug = sanitize_title( (string) $term->slug );
+		if ( isset( $defaults[ $slug ] ) ) {
+			$name = isset( $term->name ) ? trim( (string) $term->name ) : '';
+			return array(
+				'slug'   => $slug,
+				'label'  => '' !== $name ? $name : $defaults[ $slug ],
+				'kicker' => __( 'Bidang hukum', 'edukasi-hukum' ),
+			);
+		}
+	}
+	return array(
+		'slug'   => 'umum',
+		'label'  => __( 'Bedah Kasus', 'edukasi-hukum' ),
+		'kicker' => __( 'Edukasi Hukum', 'edukasi-hukum' ),
+	);
+}
+
+/**
  * Render satu kartu kasus dengan gaya editorial Bedah Kasus V2.
  *
  * Hanya markup dan kelas; sumber data, escaping, dan query tetap dari CMS.
@@ -817,6 +858,7 @@ function eh_bk_card( $post_id, $featured = false ) {
 	}
 	$image_size    = $featured ? 'large' : 'medium_large';
 	$image_loading = $featured ? 'eager' : 'lazy';
+	$fallback      = eh_kasus_fallback_visual( $field_terms );
 	$classes       = 'eh-card eh-case-card eh-bk-card' . ( $featured ? ' eh-bk-card--featured' : '' );
 	$excerpt       = eh_card_excerpt( $post, $featured ? 38 : 26 );
 
@@ -824,23 +866,31 @@ function eh_bk_card( $post_id, $featured = false ) {
 	?>
 	<article class="<?php echo esc_attr( $classes ); ?>">
 		<a class="eh-bk-card__media" href="<?php echo esc_url( $permalink ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Baca analisis: %s', 'edukasi-hukum' ), $title ) ); ?>">
-			<?php if ( $thumbnail_id ) : ?>
-				<?php
-				echo wp_get_attachment_image(
-					$thumbnail_id,
-					$image_size,
-					false,
-					array(
-						'class'    => 'eh-bk-card__image',
-						'loading'  => $image_loading,
-						'decoding' => 'async',
-					)
-				); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image escapes attributes.
-				?>
+			<?php
+			// An attachment can be missing or invalid even when the ID is
+			// set: treat an empty render as "no image" so the card never
+			// shows a broken image box.
+			$image_html = $thumbnail_id ? wp_get_attachment_image(
+				$thumbnail_id,
+				$image_size,
+				false,
+				array(
+					'class'    => 'eh-bk-card__image',
+					'loading'  => $image_loading,
+					'decoding' => 'async',
+				)
+			) : '';
+			?>
+			<?php if ( '' !== trim( (string) $image_html ) ) : ?>
+				<?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image escapes attributes. ?>
 			<?php else : ?>
-				<span class="eh-bk-card__placeholder" aria-hidden="true">
-					<span class="eh-bk-card__placeholder-mark">EH</span>
-					<span class="eh-bk-card__placeholder-label"><?php esc_html_e( 'Analisis kasus', 'edukasi-hukum' ); ?></span>
+				<span class="eh-bk-card__placeholder eh-bk-card__placeholder--<?php echo esc_attr( $fallback['slug'] ); ?>" aria-hidden="true">
+					<span class="eh-bk-card__placeholder-pattern"></span>
+					<span class="eh-bk-card__placeholder-seal">EH</span>
+					<span class="eh-bk-card__placeholder-copy">
+						<span class="eh-bk-card__placeholder-kicker"><?php echo esc_html( $fallback['kicker'] ); ?></span>
+						<span class="eh-bk-card__placeholder-field"><?php echo esc_html( $fallback['label'] ); ?></span>
+					</span>
 				</span>
 			<?php endif; ?>
 		</a>
