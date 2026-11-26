@@ -189,7 +189,13 @@ print_check( 1 === preg_match( '/\.eh-bk-card__image,\s*\n\.eh-bk-archive \.eh-b
 print_check( false !== strpos( $css, 'object-fit: cover' ), 'real images are cropped, never distorted' );
 print_check( false === strpos( $css, 'min-height: 240px' ), 'legacy 240px placeholder minimum is gone' );
 print_check( false !== strpos( $css, 'overflow: hidden' ), 'media clips overflow' );
-print_check( false !== strpos( $css, '-webkit-line-clamp: 2' ), 'long bidang labels are clamped instead of overflowing' );
+print_check( 1 === preg_match( '/\.eh-bk-archive \.eh-bk-card__placeholder \{[^}]*box-sizing: border-box;/s', $css ), 'fallback uses border-box so padding cannot push the copy past the media box' );
+print_check( false === strpos( $css, '-webkit-line-clamp' ), 'bidang labels are never truncated with a line clamp' );
+print_check( 1 === preg_match( '/\.eh-bk-card__placeholder-field \{[^}]*line-height: 1\.3;/s', $css ), 'field line-height protects descenders from clipping' );
+print_check( 1 === preg_match( '/\.eh-bk-card__placeholder \{[^}]*padding:[^;]*clamp\(24px, 7\.5%, 32px\);/s', $css ), 'normal fallback keeps a safe bottom inset' );
+print_check( 1 === preg_match( '/\.eh-bk-card--featured \.eh-bk-card__placeholder \{[^}]*padding-bottom: clamp\(36px, 10%, 52px\);/s', $css ), 'featured fallback raises the copy block from the bottom edge' );
+print_check( 1 === preg_match( '/\.eh-bk-card__placeholder::before \{[^}]*top: -40%;[^}]*right: -18%;/s', $css ), 'decorative ring stays in the top-right corner' );
+print_check( false === strpos( $css, 'bottom: -34%' ), 'decorative ring no longer sits behind the copy' );
 foreach ( array_keys( $variants ) as $slug ) {
 	print_check( false !== strpos( $css, '.eh-bk-card__placeholder--' . $slug ), 'CSS defines the ' . $slug . ' variant' );
 }
