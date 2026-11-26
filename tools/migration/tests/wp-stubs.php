@@ -77,7 +77,11 @@ function eh_test_add_post( $data ) {
 		'post_name'   => isset( $data['post_name'] ) ? $data['post_name'] : '',
 		'post_content' => wp_unslash( isset( $data['post_content'] ) ? $data['post_content'] : '' ),
 		'post_excerpt' => wp_unslash( isset( $data['post_excerpt'] ) ? $data['post_excerpt'] : '' ),
-		'post_date'   => isset( $data['post_date'] ) ? $data['post_date'] : '2024-01-01 00:00:00',
+		'post_date'    => isset( $data['post_date'] ) ? $data['post_date'] : '2024-01-01 00:00:00',
+		// WordPress menyimpan post_date_gmt hasil konversi; stub menirunya.
+		'post_date_gmt' => isset( $data['post_date_gmt'] )
+			? $data['post_date_gmt']
+			: ( isset( $data['post_date'] ) ? get_gmt_from_date( $data['post_date'] ) : '2024-01-01 00:00:00' ),
 		'post_author' => isset( $data['post_author'] ) ? (int) $data['post_author'] : 1,
 	);
 	EH_Test_Store::$meta[ $id ] = array();

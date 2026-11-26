@@ -532,12 +532,14 @@ $snapshot_items = array(
 			'content'     => '<!-- wp:embed {"url":"https://youtu.be/dQw4w9WgXcQ"} --><figure>https://youtu.be/dQw4w9WgXcQ</figure><!-- /wp:embed -->',
 		)
 	),
+	c_item( array( 'source_id' => 1109, 'title' => 'Detik Berubah', 'slug' => 'detik-berubah', 'excerpt' => 'Ringkasan' ) ),
+	c_item( array( 'source_id' => 1110, 'title' => 'GMT Berubah', 'slug' => 'gmt-berubah', 'excerpt' => 'Ringkasan' ) ),
 );
 $manifest_snapshot = c_manifest( $snapshot_items );
 $result_snapshot = $tmproot . '/import-snapshot.json';
 $r = c_run( array( '--import', '--manifest=' . $manifest_snapshot, '--as-user=admin', '--result=' . $result_snapshot ) );
-c_same( 0, $r['code'], 'Import 8 item untuk uji snapshot exit 0' );
-c_same( 8, count( EH_Test_Store::$posts ), 'Delapan post hasil import' );
+c_same( 0, $r['code'], 'Import 10 item untuk uji snapshot exit 0' );
+c_same( 10, count( EH_Test_Store::$posts ), 'Sepuluh post hasil import' );
 
 $ids = array();
 foreach ( EH_Test_Store::$posts as $p ) {
@@ -571,6 +573,10 @@ EH_Test_Store::$posts[ $ids['status-berubah'] ]['post_status'] = 'publish';
 EH_Test_Store::$thumbnail[ $ids['featured-berubah'] ] = 4242;
 // 7. Link Materi
 EH_Test_Store::$meta[ $ids['link-materi-berubah'] ]['eh_link_materi'] = 'https://example.org/materi-baru';
+// 8. detik post_date (jam & menit sama)
+EH_Test_Store::$posts[ $ids['detik-berubah'] ]['post_date'] = '2024-03-04 05:06:00';
+// 9. post_date_gmt (post_date tetap)
+EH_Test_Store::$posts[ $ids['gmt-berubah'] ]['post_date_gmt'] = '2024-03-03 21:06:00';
 
 // "utuh" sengaja tidak diubah.
 
@@ -585,6 +591,7 @@ c_assert( false !== strpos( $r['out'], 'slug' ), 'Alasan: slug berubah' );
 c_assert( false !== strpos( $r['out'], 'status publikasi' ), 'Alasan: status berubah' );
 c_assert( false !== strpos( $r['out'], 'featured image' ), 'Alasan: featured image berubah' );
 c_assert( false !== strpos( $r['out'], 'Link Materi' ), 'Alasan: Link Materi berubah' );
+c_assert( false !== strpos( $r['out'], 'tanggal' ), 'Alasan: tanggal (detik/gmt) berubah' );
 
 /* --- Rollback execute: hanya yang utuh yang dihapus --- */
 $r = c_run( array( '--rollback', '--result=' . $result_snapshot, '--as-user=admin', '--execute' ) );
@@ -592,7 +599,7 @@ c_same( 0, $r['code'], 'Rollback execute exit 0' );
 c_assert( false !== strpos( $r['out'], '1 dihapus' ), 'Tepat satu post dihapus' );
 c_assert( ! isset( EH_Test_Store::$posts[ $ids['utuh'] ] ), 'Konten tanpa perubahan dihapus' );
 
-foreach ( array( 'judul-berubah', 'taxonomy-berubah', 'excerpt-berubah', 'slug-berubah', 'status-berubah', 'featured-berubah', 'link-materi-berubah' ) as $slug_edit ) {
+foreach ( array( 'judul-berubah', 'taxonomy-berubah', 'excerpt-berubah', 'slug-berubah', 'status-berubah', 'featured-berubah', 'link-materi-berubah', 'detik-berubah', 'gmt-berubah' ) as $slug_edit ) {
 	c_assert( isset( EH_Test_Store::$posts[ $ids[ $slug_edit ] ] ), 'Konten yang diedit tetap ada: ' . $slug_edit );
 }
 
@@ -601,6 +608,8 @@ c_same( 'Judul Diedit Pengguna', EH_Test_Store::$posts[ $ids['judul-berubah'] ][
 c_same( 'publish', EH_Test_Store::$posts[ $ids['status-berubah'] ]['post_status'], 'Status hasil edit tidak diubah rollback' );
 c_same( 'https://example.org/materi-baru', EH_Test_Store::$meta[ $ids['link-materi-berubah'] ]['eh_link_materi'], 'Link Materi hasil edit tidak diubah rollback' );
 c_same( 4242, EH_Test_Store::$thumbnail[ $ids['featured-berubah'] ], 'Featured image hasil edit tidak diubah rollback' );
+c_same( '2024-03-04 05:06:00', EH_Test_Store::$posts[ $ids['detik-berubah'] ]['post_date'], 'post_date hasil edit (detik) tidak diubah rollback' );
+c_same( '2024-03-03 21:06:00', EH_Test_Store::$posts[ $ids['gmt-berubah'] ]['post_date_gmt'], 'post_date_gmt hasil edit tidak diubah rollback' );
 
 /* ------------------------------------------------------------------ */
 /* 8h. Snapshot: perbandingan field (unit)                             */
@@ -614,6 +623,7 @@ $base_snapshot = eh_mig_snapshot_build(
 		'post_content' => 'Isi',
 		'post_excerpt' => 'Ringkas',
 		'post_date'    => '2024-05-06 07:08:09',
+		'post_date_gmt' => '2024-05-05 23:08:09',
 		'post_author'  => 1,
 		'terms'        => array( 'bidang_hukum' => array( 'ite', 'pidana' ) ),
 		'meta'         => array( 'eh_tahun' => '2023' ),
@@ -631,6 +641,7 @@ $same_reordered = eh_mig_snapshot_build(
 		'post_content' => 'Isi',
 		'post_excerpt' => 'Ringkas',
 		'post_date'    => '2024-05-06 07:08:09',
+		'post_date_gmt' => '2024-05-05 23:08:09',
 		'post_author'  => 1,
 		// Urutan term dibalik + duplikat: bukan perubahan semantik.
 		'terms'        => array( 'bidang_hukum' => array( 'pidana', 'ite', 'pidana' ) ),
@@ -642,6 +653,25 @@ c_same( array(), eh_mig_snapshot_diff( $base_snapshot, $same_reordered ), 'Uruta
 
 // Snapshot dibangun ulang lewat builder (bukan diedit langsung) agar
 // normalisasi tanggal benar-benar diuji.
+$date_identical = eh_mig_snapshot_build(
+	array(
+		'post_type'      => 'kasus',
+		'post_status'    => 'draft',
+		'post_title'     => 'Kasus',
+		'post_name'      => 'kasus',
+		'post_content'   => 'Isi',
+		'post_excerpt'   => 'Ringkas',
+		'post_date'      => '2024-05-06 07:08:09',
+		'post_date_gmt'  => '2024-05-05 23:08:09',
+		'post_author'    => 1,
+		'terms'          => array( 'bidang_hukum' => array( 'ite', 'pidana' ) ),
+		'meta'           => array( 'eh_tahun' => '2023' ),
+		'featured_image' => 0,
+	)
+);
+c_same( array(), eh_mig_snapshot_diff( $base_snapshot, $date_identical ), 'Snapshot tanggal identik (detik ikut) => tanpa perbedaan' );
+
+// Detik berubah (jam/menit sama) HARUS terdeteksi.
 $date_seconds = eh_mig_snapshot_build(
 	array(
 		'post_type'      => 'kasus',
@@ -651,13 +681,39 @@ $date_seconds = eh_mig_snapshot_build(
 		'post_content'   => 'Isi',
 		'post_excerpt'   => 'Ringkas',
 		'post_date'      => '2024-05-06 07:08:00',
+		'post_date_gmt'  => '2024-05-05 23:08:09',
 		'post_author'    => 1,
 		'terms'          => array( 'bidang_hukum' => array( 'ite', 'pidana' ) ),
 		'meta'           => array( 'eh_tahun' => '2023' ),
 		'featured_image' => 0,
 	)
 );
-c_same( array(), eh_mig_snapshot_diff( $base_snapshot, $date_seconds ), 'Detik pada tanggal diabaikan (dibandingkan per menit)' );
+c_same( array( 'post_date' ), eh_mig_snapshot_diff( $base_snapshot, $date_seconds ), 'Perubahan detik post_date terdeteksi' );
+
+// post_date_gmt berubah (post_date sama) HARUS terdeteksi.
+$gmt_changed = eh_mig_snapshot_build(
+	array(
+		'post_type'      => 'kasus',
+		'post_status'    => 'draft',
+		'post_title'     => 'Kasus',
+		'post_name'      => 'kasus',
+		'post_content'   => 'Isi',
+		'post_excerpt'   => 'Ringkas',
+		'post_date'      => '2024-05-06 07:08:09',
+		'post_date_gmt'  => '2024-05-05 23:08:00',
+		'post_author'    => 1,
+		'terms'          => array( 'bidang_hukum' => array( 'ite', 'pidana' ) ),
+		'meta'           => array( 'eh_tahun' => '2023' ),
+		'featured_image' => 0,
+	)
+);
+c_same( array( 'post_date_gmt' ), eh_mig_snapshot_diff( $base_snapshot, $gmt_changed ), 'Perubahan post_date_gmt terdeteksi' );
+
+// Snapshot v1 (tanpa post_date_gmt) di-upgrade, bukan dianggap rusak.
+$v1 = eh_mig_snapshot_upgrade( array( 'post_type' => 'kasus', 'post_date' => '2024-05-06 07:08' ) );
+c_same( 1, $v1['version'], 'Snapshot v1 terdeteksi sebagai versi 1' );
+c_same( '', $v1['snapshot']['post_date_gmt'], 'Snapshot v1 mendapat post_date_gmt kosong (tidak ditebak)' );
+c_same( eh_mig_snapshot_version(), $v1['snapshot']['snapshot_version'], 'Snapshot v1 di-upgrade ke versi saat ini' );
 
 // Perubahan tanggal (hari berbeda) harus terdeteksi.
 $date_changed = eh_mig_snapshot_build(
@@ -669,13 +725,14 @@ $date_changed = eh_mig_snapshot_build(
 		'post_content' => 'Isi',
 		'post_excerpt' => 'Ringkas',
 		'post_date'    => '2024-05-07 07:08:09',
+		'post_date_gmt' => '2024-05-06 23:08:09',
 		'post_author'  => 1,
 		'terms'        => array( 'bidang_hukum' => array( 'ite', 'pidana' ) ),
 		'meta'         => array( 'eh_tahun' => '2023' ),
 		'featured_image' => 0,
 	)
 );
-c_same( array( 'post_date' ), eh_mig_snapshot_diff( $base_snapshot, $date_changed ), 'Perubahan tanggal terdeteksi' );
+c_same( array( 'post_date', 'post_date_gmt' ), eh_mig_snapshot_diff( $base_snapshot, $date_changed ), 'Perubahan tanggal (post_date + gmt) terdeteksi' );
 
 $changed_title = $base_snapshot;
 $changed_title['post_title'] = 'Kasus Baru';

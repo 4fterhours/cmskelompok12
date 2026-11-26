@@ -329,6 +329,7 @@ function eh_mig_snapshot_fields() {
 		'post_content',
 		'post_excerpt',
 		'post_date',
+		'post_date_gmt',
 		'post_author',
 		'terms',
 		'meta',
@@ -369,6 +370,39 @@ function eh_mig_snapshot_meta_keys( $type ) {
 		return array( 'eh_instansi', 'eh_tahun', 'eh_nomor_perkara' );
 	}
 	return array();
+}
+
+/**
+ * Versi skema snapshot pada meta _eh_migration_target_snapshot.
+ *
+ * - 1: field awal (post_date dipotong ke menit, tanpa post_date_gmt).
+ * - 2: post_date presisi detik + post_date_gmt.
+ *
+ * @return int
+ */
+function eh_mig_snapshot_version() {
+	return 2;
+}
+
+/**
+ * Upgrade snapshot versi lama agar dapat dibandingkan dengan skema saat ini.
+ *
+ * Snapshot v1 tidak memiliki post_date_gmt dan menyimpan post_date sampai
+ * menit. Nilai yang tidak ada diisi string kosong (bukan ditebak) agar
+ * perbedaan tetap terdeteksi; sidik jari versi lama otomatis tidak cocok,
+ * sehingga rollback menolak menghapus dan pengguna dapat memeriksa manual.
+ *
+ * @param array $snapshot Snapshot tersimpan.
+ * @return array {snapshot:array, version:int}
+ */
+function eh_mig_snapshot_upgrade( $snapshot ) {
+	$version = isset( $snapshot['snapshot_version'] ) ? (int) $snapshot['snapshot_version'] : 1;
+	$out     = $snapshot;
+	if ( ! isset( $out['post_date_gmt'] ) ) {
+		$out['post_date_gmt'] = '';
+	}
+	$out['snapshot_version'] = eh_mig_snapshot_version();
+	return array( 'snapshot' => $out, 'version' => $version );
 }
 
 /**
@@ -420,6 +454,7 @@ function eh_mig_snapshot_normalize( $value ) {
  *     @type string $post_content
  *     @type string $post_excerpt
  *     @type string $post_date
+ *     @type string $post_date_gmt
  *     @type int    $post_author
  *     @type array  $terms          tax => slug[]
  *     @type array  $meta           meta_key => value
@@ -456,15 +491,18 @@ function eh_mig_snapshot_build( $data ) {
 	$post_date = isset( $data['post_date'] ) ? (string) $data['post_date'] : '';
 
 	return array(
+		'snapshot_version' => eh_mig_snapshot_version(),
 		'post_type'      => $type,
 		'post_status'    => isset( $data['post_status'] ) ? (string) $data['post_status'] : '',
 		'post_title'     => isset( $data['post_title'] ) ? (string) $data['post_title'] : '',
 		'post_name'      => eh_mig_normalize_slug( isset( $data['post_name'] ) ? (string) $data['post_name'] : '' ),
 		'post_content'   => isset( $data['post_content'] ) ? (string) $data['post_content'] : '',
 		'post_excerpt'   => isset( $data['post_excerpt'] ) ? (string) $data['post_excerpt'] : '',
-		// Tanggal dinormalisasi ke menit (detik bisa dibulatkan DB) tanpa
-		// mengubah tanggal asli yang disimpan pada post_date.
-		'post_date'      => strlen( $post_date ) > 16 ? substr( $post_date, 0, 16 ) : $post_date,
+		// Tanggal disimpan apa adanya sampai detik (tanpa menambah/membulatkan
+		// detik) agar perbandingan sama dengan nilai yang benar-benar disimpan
+		// WordPress. post_date_gmt ikut dibandingkan.
+		'post_date'      => $post_date,
+		'post_date_gmt'  => isset( $data['post_date_gmt'] ) ? (string) $data['post_date_gmt'] : '',
 		'post_author'    => isset( $data['post_author'] ) ? (string) (int) $data['post_author'] : '0',
 		'terms'          => $term_snapshot,
 		'meta'           => $meta_snapshot,

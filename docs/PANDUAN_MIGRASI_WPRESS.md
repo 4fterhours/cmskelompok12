@@ -194,6 +194,12 @@ Verifikasi per post (semua harus terpenuhi):
    dengan snapshot kondisi aktual, dan sidik jari
    `_eh_migration_target_fingerprint` konsisten dengan snapshot itu.
 
+Snapshot direkam dengan membaca ulang post setelah insert, sehingga nilainya
+sama dengan yang benar-benar tersimpan WordPress (termasuk penyesuaian
+`post_date_gmt`). Snapshot memiliki `snapshot_version`; snapshot v1 (sebelum
+`post_date_gmt` & presisi detik) otomatis di-upgrade saat rollback dan akan
+ditolak bila tidak dapat dibandingkan.
+
 Snapshot mencakup **seluruh field yang ditulis migrator**:
 
 | Field | Keterangan |
@@ -203,7 +209,8 @@ Snapshot mencakup **seluruh field yang ditulis migrator**:
 | `post_excerpt` | excerpt |
 | `post_name` | slug |
 | `post_status` | status publikasi (Draft saat import) |
-| `post_date` | tanggal (dibandingkan per menit; nilai asli tetap disimpan) |
+| `post_date` | tanggal lokal, **presisi sampai detik** (nilai apa adanya dari DB) |
+| `post_date_gmt` | tanggal GMT yang ditulis `wp_insert_post()` (nilai hasil simpan WordPress) |
 | `post_author` | penulis (admin existing) |
 | `post_type` | tipe konten |
 | `terms` | taxonomy yang diimpor (`jenis_media` / `bidang_hukum` / `category`, `post_tag`, `topik`) — urutan & duplikat diabaikan |
@@ -227,6 +234,8 @@ Rollback (EXECUTE): 1 post terverifikasi.
  . DILEWATI #505 [kasus] Slug — konten sudah diedit setelah import (slug)
  . DILEWATI #506 [kasus] Featured — konten sudah diedit setelah import (featured image)
  . DILEWATI #507 [media-edukasi] Link — konten sudah diedit setelah import (metadata (mis. Link Materi))
+ . DILEWATI #508 [kasus] Detik — konten sudah diedit setelah import (tanggal)
+ . DILEWATI #509 [kasus] Gmt — konten sudah diedit setelah import (tanggal (GMT))
 ```
 
 Post tanpa snapshot (mis. hasil import versi alat sebelumnya), snapshot rusak,
@@ -247,7 +256,7 @@ C:\xampp\php\php.exe tools\migration\tests\run-cli-tests.php
 C:\xampp\php\php.exe tools\migration\tests\run-web-tests.php
 ```
 
-Hasil terakhir (PHP 8.1.28 via PHP-WASM): **121 + 162 + 59 = 342 assertion
+Hasil terakhir (PHP 8.1.28 via PHP-WASM): **121 + 173 + 59 = 353 assertion
 lulus, 0 gagal**, plus 5 uji renderer podcast
 (`php tools/migration/tests/run-renderer-test.php`, membaca fungsi asli tema).
 Pada mesin tanpa PHP:
@@ -262,7 +271,7 @@ Cakupan uji:
 | Berkas | Isi |
 |---|---|
 | `tests/run-tests.php` | Parsing JSON (kosong/rusak/array), validasi manifest, kebijakan tipe (agenda `wr4`, page, attachment), field wajib & tanggal, `jenis_media` tunggal/kanonis, ekstraksi YouTube (embed/iframe/youtu.be/shorts/nocookie/dedup), validasi `eh_link_materi` & localhost, PDF blocked, Pidana+ITE, `status_kasus` tidak diisi, metadata kasus tidak dikarang, post/kategori/tag/topik, komentar tidak bocor, identitas & hash idempoten, dua "Hukum Pidana" bukan duplikat, konflik slug, manifest hasil, filter rollback. |
-| `tests/run-cli-tests.php` | End-to-end dengan stub WordPress in-memory: dry-run tidak menulis, wajib admin existing, `--execute` liar ditolak, import Draft + tanggal asli + author + meta + terms, agenda dikecualikan, tanpa attachment, import kedua idempoten, konflik slug tidak menimpa, import bertahap, rollback dry-run vs `--execute`, entri tercemar tidak terhapus, manifest rusak, CPT/taxonomy hilang, manifest di luar root, **rollback vs 7 jenis edit pengguna** (judul, taxonomy, excerpt, slug, status, featured image, Link Materi), snapshot rusak/tidak konsisten/tanpa snapshot. |
+| `tests/run-cli-tests.php` | End-to-end dengan stub WordPress in-memory: dry-run tidak menulis, wajib admin existing, `--execute` liar ditolak, import Draft + tanggal asli + author + meta + terms, agenda dikecualikan, tanpa attachment, import kedua idempoten, konflik slug tidak menimpa, import bertahap, rollback dry-run vs `--execute`, entri tercemar tidak terhapus, manifest rusak, CPT/taxonomy hilang, manifest di luar root, **rollback vs 9 jenis edit pengguna** (judul, taxonomy, excerpt, slug, status, featured image, Link Materi, detik `post_date`, `post_date_gmt`), snapshot rusak/tidak konsisten/tanpa snapshot, upgrade snapshot v1. |
 | `tests/run-web-tests.php` | Otorisasi (login/admin/nonce → 403), resolusi manifest anti path-traversal, rencana read-only, audit source `dry-run-web.php` & `migrate.php` (tanpa `wp_insert_post`, ada guard `PHP_SAPI`, ada `manage_options` + nonce). |
 | `tests/run-renderer-test.php` | Mengekstrak & menjalankan fungsi asli `eh_media_video_provider`, `eh_media_audio_provider`, `eh_media_embed_iframe` dari tema untuk membuktikan perilaku podcast YouTube (bukti temuan §9.1). |
 | `tests/wp-stubs.php` | Stub `wp_insert_post`, `get_posts`, meta, term, user admin, plus `wp_slash`/`wp_unslash` agar korupsi backslash terdeteksi. **Bukan** WordPress; jangan dimuat di situs nyata. |

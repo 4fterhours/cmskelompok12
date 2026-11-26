@@ -314,16 +314,21 @@ function eh_mig_wp_import_item( $normalized, $author_id ) {
 	// tanggal, author, taxonomy, meta, featured image). Rollback membandingkan
 	// snapshot ini dengan kondisi aktual: bila satu field saja berubah, post
 	// tidak dihapus.
+	// Baca ulang post setelah insert: WordPress dapat menyesuaikan nilai
+	// tanggal (mis. post_date_gmt dari zona waktu situs). Snapshot harus
+	// merekam nilai yang benar-benar tersimpan, bukan nilai yang dikirim.
+	$stored = get_post( $post_id );
 	$snapshot = eh_mig_snapshot_build(
 		array(
 			'post_type'      => $type,
-			'post_status'    => (string) get_post_status( $post_id ),
-			'post_title'     => (string) $normalized['title'],
-			'post_name'      => (string) $normalized['slug'],
-			'post_content'   => (string) $normalized['content'],
-			'post_excerpt'   => (string) $normalized['excerpt'],
-			'post_date'      => $date,
-			'post_author'    => (int) $author_id,
+			'post_status'    => (string) ( $stored ? $stored->post_status : get_post_status( $post_id ) ),
+			'post_title'     => (string) ( $stored ? $stored->post_title : $normalized['title'] ),
+			'post_name'      => (string) ( $stored ? $stored->post_name : $normalized['slug'] ),
+			'post_content'   => (string) ( $stored ? $stored->post_content : $normalized['content'] ),
+			'post_excerpt'   => (string) ( $stored ? $stored->post_excerpt : $normalized['excerpt'] ),
+			'post_date'      => (string) ( $stored ? $stored->post_date : $date ),
+			'post_date_gmt'  => (string) ( $stored ? $stored->post_date_gmt : get_gmt_from_date( $date ) ),
+			'post_author'    => (int) ( $stored ? $stored->post_author : $author_id ),
 			'terms'          => $terms,
 			'meta'           => $meta,
 			'featured_image' => (int) get_post_thumbnail_id( $post_id ),
@@ -383,6 +388,7 @@ function eh_mig_wp_current_snapshot( $post_id ) {
 			'post_content'   => (string) $post->post_content,
 			'post_excerpt'   => (string) $post->post_excerpt,
 			'post_date'      => (string) $post->post_date,
+			'post_date_gmt'  => isset( $post->post_date_gmt ) ? (string) $post->post_date_gmt : '',
 			'post_author'    => (int) $post->post_author,
 			'terms'          => $terms,
 			'meta'           => $meta,
@@ -406,6 +412,7 @@ function eh_mig_snapshot_field_label( $field ) {
 		'post_content'   => 'isi konten',
 		'post_excerpt'   => 'excerpt',
 		'post_date'      => 'tanggal',
+		'post_date_gmt'  => 'tanggal (GMT)',
 		'post_author'    => 'author',
 		'terms'          => 'taxonomy',
 		'meta'           => 'metadata (mis. Link Materi)',
@@ -420,10 +427,13 @@ function eh_mig_snapshot_field_label( $field ) {
  * Kriteria aman dihapus:
  *  1. target_id > 0 dan post masih ada;
  *  2. meta _eh_migration_source_id/_type cocok dengan entri manifest;
- *  3. sidik jari konten saat import (_eh_migration_target_fingerprint) masih
- *     sama dengan judul+isi saat ini — bila pengguna sudah mengedit, entri
+ *  3. snapshot saat import (_eh_migration_target_snapshot) identik dengan
+ *     kondisi aktual untuk SEMUA field yang ditulis migrator (judul, isi,
+ *     excerpt, slug, status, post_date sampai detik, post_date_gmt, author,
+ *     tipe, taxonomy, meta, featured image) — satu field berubah berarti entri
  *     TIDAK dihapus;
- *  4. tidak punya turunan/relasi lain (parent) — dijaga di sisi pemanggil.
+ *  4. sidik jari (_eh_migration_target_fingerprint) konsisten dengan snapshot;
+ *  5. tidak punya turunan/relasi lain (parent) — dijaga di sisi pemanggil.
  *
  * @param array $entry Entri result manifest.
  * @return array {ok:bool, reason:string}
@@ -458,6 +468,10 @@ function eh_mig_wp_rollback_check( $entry ) {
 	if ( ! is_array( $expected ) ) {
 		return array( 'ok' => false, 'reason' => 'snapshot import rusak', 'changed' => array() );
 	}
+	// Snapshot versi lama (sebelum post_date_gmt & presisi detik) di-upgrade
+	// agar tetap dapat dibandingkan dengan skema saat ini.
+	$upgraded = eh_mig_snapshot_upgrade( $expected );
+	$expected = $upgraded['snapshot'];
 	// Pastikan sidik jari tersimpan memang turunan dari snapshot tersimpan
 	// (mendeteksi snapshot yang diubah manual di database).
 	if ( ! hash_equals( $fingerprint, hash( 'sha256', eh_mig_json_stable( $expected ) ) ) ) {

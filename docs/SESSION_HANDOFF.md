@@ -38,8 +38,11 @@
   `url_mapping` tanpa menulis ulang konten; `wp_slash()` mencegah korupsi
   backslash Gutenberg; status `trash` ikut diperiksa saat deteksi duplikasi;
   halaman web dipecah ke `lib/EhMigWeb.php` dengan resolusi anti-traversal.
-  Uji bertambah menjadi 342 assertion (121 logika + 162 CLI + 59 web) + 5
-  renderer, lulus pada PHP 8.1.28 & 8.4. Ditemukan & diperbaiki juga bug
+  Snapshot kini juga merekam `post_date` presisi detik + `post_date_gmt` (nilai
+  hasil simpan WordPress, dibaca ulang setelah insert) dengan
+  `snapshot_version` 2; snapshot v1 di-upgrade otomatis. Uji bertambah menjadi
+  353 assertion (121 logika + 173 CLI + 59 web) + 5 renderer, lulus pada
+  PHP 8.1.28 & 8.4. Ditemukan & diperbaiki juga bug
   `term_exists()` yang mengembalikan array (cast ke `(int)` = 1, sehingga term
   existing seperti `pidana` bisa salah dipetakan). Podcast YouTube **belum** ber-CTA
   "Tonton Podcast": dibuktikan `tests/run-renderer-test.php` memakai fungsi
