@@ -1,0 +1,14 @@
+# Alat migrasi sekali-pakai: blokir akses web langsung ke skrip & library.
+# Pengecualian: dry-run-web.php (dilindungi login admin + nonce di dalam file).
+<IfModule mod_authz_core.c>
+    <FilesMatch "^(migrate\.php|EhMig.*\.php|index\.php)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "^(migrate\.php|EhMig.*\.php|index\.php)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+Options -Indexes

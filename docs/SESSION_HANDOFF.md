@@ -4,6 +4,50 @@
 > (manual); sesi baru dibuka via `/resume-project` (manual, read-only).
 > Aturan lengkap: `AGENTS.md` § 7. Jangan mencantumkan rahasia di file ini.
 
+## Sesi 2026-11-26 — Fase 1: Alat migrasi konten WPress (alat siap, belum ada impor)
+
+- Branch `arena/6beda965-cmskelompok12` dari `main` @ `6949ccf` (setelah PR #15
+  merge). **Belum di-merge** — menunggu review pengguna.
+- Konteks: sumber `.wpress` diperiksa di ChatGPT, bukan di Agent Mode. Arena
+  menyediakan mekanisme migrasi lokal yang menerima **paket JSON** dari ChatGPT.
+- Baru dibuat: `tools/migration/` (CLI `migrate.php`, `dry-run-web.php`,
+  `lib/EhMig.php` logika murni, `lib/EhMigWp.php` adapter WordPress,
+  `lib/EhMigCli.php`, `data/` terlindungi `.htaccess`, `tests/`), plus
+  `docs/PANDUAN_MIGRASI_WPRESS.md`, `tools/migration/README.md`, dan
+  `tools/migration/MANIFEST_FORMAT.md` (spesifikasi paket data untuk ChatGPT).
+- Ruang lingkup data: 6 `media-edukasi`, 11 `kasus`, 16 `post`. Agenda `wr4`,
+  komentar, attachment/PDF, dan user baru tidak pernah dibuat/diimpor.
+- Kebijakan ditegakkan alat: dry-run default; import selalu Draft; insert-only
+  (tidak menimpa existing); idempoten via `tipe:source_id` + meta
+  `_eh_migration_source_*`; tanggal asli; `eh_link_materi` dari blok YouTube;
+  PDF tanpa URL eksternal = Draft + `blocked`; `status_kasus` tidak diisi;
+  metadata kasus tidak dikarang; dua "Hukum Pidana" bukan duplikat; rollback
+  hanya ID hasil impor yang identitasnya terverifikasi.
+- Pengujian: 175 assertion lulus (99 logika + 76 alur CLI dengan stub WordPress
+  in-memory), dijalankan via PHP-WASM 8.4 karena sandbox tanpa PHP. **Tidak ada
+  import dan tidak ada perubahan database.**
+- Tindak lanjut: review PR; jalankan dry-run di XAMPP; minta paket
+  `manifest.json` dari ChatGPT sesuai `MANIFEST_FORMAT.md`; perbaikan CTA
+  "Tonton Podcast"/embed YouTube di `dynamic-content.php` adalah pekerjaan tema
+  terpisah (bukan migrasi).
+- **Final review (commit `d76d8dd`, dilanjutkan commit snapshot):** rollback
+  tidak menghapus post yang sudah diedit pengguna — memakai snapshot lengkap
+  (`_eh_migration_target_snapshot`: judul, isi, excerpt, slug, status, tanggal,
+  author, taxonomy, meta, featured image) + `hash_equals` pada sidik jarinya;
+  URL lokal (`localhost/edukasihukum`) ditandai `needs_url_mapping` +
+  `url_mapping` tanpa menulis ulang konten; `wp_slash()` mencegah korupsi
+  backslash Gutenberg; status `trash` ikut diperiksa saat deteksi duplikasi;
+  halaman web dipecah ke `lib/EhMigWeb.php` dengan resolusi anti-traversal.
+  Snapshot kini juga merekam `post_date` presisi detik + `post_date_gmt` (nilai
+  hasil simpan WordPress, dibaca ulang setelah insert) dengan
+  `snapshot_version` 2; snapshot v1 di-upgrade otomatis. Uji bertambah menjadi
+  353 assertion (121 logika + 173 CLI + 59 web) + 5 renderer, lulus pada
+  PHP 8.1.28 & 8.4. Ditemukan & diperbaiki juga bug
+  `term_exists()` yang mengembalikan array (cast ke `(int)` = 1, sehingga term
+  existing seperti `pidana` bisa salah dipetakan). Podcast YouTube **belum** ber-CTA
+  "Tonton Podcast": dibuktikan `tests/run-renderer-test.php` memakai fungsi
+  asli tema (audio provider hanya Spotify/SoundCloud) — perlu PR tema terpisah.
+
 ## Sesi 2026-11-23 — Audit & Implementasi CMS Dynamic Content (branch sesi, belum di-merge)
 
 - Branch `arena/fa29e138-cmskelompok12` dari `main` @ `9ae6481`. **Belum ada PR

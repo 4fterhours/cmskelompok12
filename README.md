@@ -14,6 +14,10 @@ terverifikasi, Git terinisialisasi, sistem handoff terpasang. Langkah berikutnya
 Fase 1 (tema kustom & design system) — lihat `docs/DEVELOPMENT_ROADMAP.md`.
 Status sesi terakhir: `docs/SESSION_HANDOFF.md`.
 
+Migrasi konten 6 Media Edukasi + 11 Kasus + 16 Post dari situs sumber memakai
+alat sekali-pakai di `tools/migration/` (dry-run default, tanpa WP-CLI):
+`docs/PANDUAN_MIGRASI_WPRESS.md`.
+
 ## Tujuan
 
 1. Menyediakan arsip dan analisis kasus hukum yang mudah dipahami awam.
@@ -53,6 +57,7 @@ Status sesi terakhir: `docs/SESSION_HANDOFF.md`.
 | `docs/TECHNICAL_ARCHITECTURE.md` | Arsitektur teknis WordPress |
 | `docs/CONTENT_MODEL.md` | Struktur data konten |
 | `docs/DEVELOPMENT_ROADMAP.md` | Tahapan pengembangan & checklist |
+| `docs/PANDUAN_MIGRASI_WPRESS.md` | Migrasi konten dari situs sumber (alat `tools/migration/`) |
 
 ## Batasan Penting
 

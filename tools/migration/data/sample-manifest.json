@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "source": {
+    "name": "WPress localhost/edukasihukum",
+    "wordpress": "7.1.5",
+    "exported_at": "2026-11-26T00:00:00Z",
+    "exporter": "ChatGPT"
+  },
+  "items": [
+    {
+      "source_id": 101,
+      "source_type": "media-edukasi",
+      "title": "Membaca kronologi sebuah kasus",
+      "slug": "membaca-kronologi-sebuah-kasus",
+      "content": "<!-- wp:paragraph --><p>Ringkasan video.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\"} -->\n<figure class=\"wp-block-embed\"><div class=\"wp-block-embed__wrapper\">https://www.youtube.com/watch?v=dQw4w9WgXcQ</div></figure>\n<!-- /wp:embed -->",
+      "excerpt": "Ringkasan singkat.",
+      "date": "2024-01-15 10:30:00",
+      "terms": { "jenis_media": ["video"] },
+      "meta": {}
+    },
+    {
+      "source_id": 102,
+      "source_type": "media-edukasi",
+      "title": "Podcast Pidana",
+      "slug": "podcast-pidana",
+      "content": "<!-- wp:paragraph --><p>Deskripsi podcast.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\"} -->\n<figure class=\"wp-block-embed\"><div class=\"wp-block-embed__wrapper\">https://www.youtube.com/watch?v=dQw4w9WgXcQ</div></figure>\n<!-- /wp:embed -->",
+      "excerpt": "",
+      "date": "2024-02-01 09:00:00",
+      "terms": { "jenis_media": ["podcast"] },
+      "meta": {}
+    },
+    {
+      "source_id": 104,
+      "source_type": "media-edukasi",
+      "title": "Analisis Kasus Pembunuhan Istri di Kota Cilegon",
+      "slug": "analisis-kasus-pembunuhan-istri-di-kota-cilegon",
+      "content": "<!-- wp:paragraph --><p>Ringkasan PDF.</p><!-- /wp:paragraph -->\n<!-- wp:file {\"id\":999,\"href\":\"http://localhost/edukasihukum/wp-content/uploads/2024/01/cilegon.pdf\"} -->\n<div class=\"wp-block-file\"><a href=\"http://localhost/edukasihukum/wp-content/uploads/2024/01/cilegon.pdf\">Unduh</a></div>\n<!-- /wp:file -->",
+      "excerpt": "",
+      "date": "2024-03-10 08:00:00",
+      "terms": { "jenis_media": ["pdf"] },
+      "meta": { "eh_link_materi": "" }
+    },
+    {
+      "source_id": 201,
+      "source_type": "kasus",
+      "title": "Hukum Pidana",
+      "slug": "hukum-pidana-pengantar",
+      "content": "<!-- wp:paragraph --><p>Isi bedah kasus pengantar pidana.</p><!-- /wp:paragraph -->",
+      "excerpt": "Ringkasan kasus.",
+      "date": "2024-01-20 10:00:00",
+      "terms": { "bidang_hukum": ["pidana"] },
+      "meta": {}
+    },
+    {
+      "source_id": 202,
+      "source_type": "kasus",
+      "title": "Hukum Pidana",
+      "slug": "hukum-pidana-lanjutan",
+      "content": "<!-- wp:paragraph --><p>Isi bedah kasus lanjutan (judul sama, slug & isi berbeda — bukan duplikat).</p><!-- /wp:paragraph -->",
+      "excerpt": "",
+      "date": "2024-01-21 10:00:00",
+      "terms": { "bidang_hukum": ["pidana"] },
+      "meta": {}
+    },
+    {
+      "source_id": 203,
+      "source_type": "kasus",
+      "title": "Dugaan penyadapan komunikasi kepala negara",
+      "slug": "dugaan-penyadapan-komunikasi-kepala-negara",
+      "content": "<!-- wp:paragraph --><p>Isi kasus penyadapan.</p><!-- /wp:paragraph -->",
+      "excerpt": "",
+      "date": "2024-05-01 10:00:00",
+      "terms": { "bidang_hukum": ["pidana", "ite"] },
+      "meta": {}
+    },
+    {
+      "source_id": 301,
+      "source_type": "post",
+      "title": "Contoh Artikel Edukasi",
+      "slug": "contoh-artikel-edukasi",
+      "content": "<!-- wp:paragraph --><p>Isi artikel.</p><!-- /wp:paragraph -->",
+      "excerpt": "",
+      "date": "2024-04-01 10:00:00",
+      "terms": { "category": ["artikel"], "post_tag": ["pidana", "pengantar"], "topik": ["pengantar"] },
+      "meta": {}
+    }
+  ]
+}

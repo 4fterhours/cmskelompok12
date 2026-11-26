@@ -1,0 +1,6 @@
+# Manifest & hasil nyata tidak masuk Git (hanya sample-manifest.json yang dilacak).
+*
+!sample-manifest.json
+!.gitignore
+!.htaccess
+!index.php
