@@ -84,14 +84,18 @@ Wajib diuji di 375px, 768px, 1280px (lihat `AGENTS.md` § 5).
 | Pagination, breadcrumb, form produksi, widget polling aktif, kartu agenda dinamis | Fase 3+ | ☐ |
 
 - **Fallback kartu Bedah Kasus** (`.eh-bk-card__placeholder`, `eh-bedah-kasus.css`):
-  kotak media sama dengan foto asli (`position: absolute; inset: 0`), sehingga
-  rasio 16:9 pada kartu biasa dan tinggi kartu sorotan tidak bergeser serta
-  tidak ada overflow. Tanpa featured image, kartu menampilkan "dossier"
-  abstrak (seal `EH`, label bidang hukum, garis emas) dengan lima varian
-  warna/pola per `bidang_hukum` — `--pidana`, `--perdata`, `--ite`,
-  `--konsumen`, `--ketenagakerjaan` — dan varian netral `--umum`. Varian
-  hanya memakai CSS (tanpa file gambar baru), tidak menggambarkan peristiwa
-  perkara, dan tidak menampilkan teks bernada "gambar rusak".
+  kotak media sama dengan foto asli (`position: absolute; inset: 0;
+  box-sizing: border-box`), sehingga rasio 16:9 pada kartu biasa dan tinggi
+  kartu sorotan tidak bergeser serta padding tidak mendorong teks keluar dari
+  kotak. Tanpa featured image, kartu menampilkan "dossier" abstrak (seal
+  `EH`, label bidang hukum, garis emas) dengan lima varian warna/pola per
+  `bidang_hukum` — `--pidana`, `--perdata`, `--ite`, `--konsumen`,
+  `--ketenagakerjaan` — dan varian netral `--umum`. Blok tipografi diberi alas
+  aman 24–32px (kartu biasa) dan 36–52px (kartu sorotan), tanpa line-clamp,
+  sehingga nama bidang panjang tetap terbaca utuh; elemen dekoratif hanya di
+  kanan atas. Varian hanya memakai CSS (tanpa file gambar baru), tidak
+  menggambarkan peristiwa perkara, dan tidak menampilkan teks bernada
+  "gambar rusak".
 
 ## 7. Navigasi
 

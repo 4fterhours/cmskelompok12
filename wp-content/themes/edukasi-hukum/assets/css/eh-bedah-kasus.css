@@ -621,18 +621,25 @@
 	--eh-bk-fb-accent: var(--eh-gold, #c8963e);
 	--eh-bk-fb-pattern: repeating-linear-gradient(90deg, rgba(245, 234, 211, 0.07) 0 1px, transparent 1px 30px);
 	--eh-bk-fb-pattern-size: auto;
+	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 14px;
-	padding: clamp(16px, 6%, 26px);
+	gap: 10px;
+	padding: clamp(14px, 4.2%, 20px) clamp(16px, 5.6%, 24px) clamp(24px, 7.5%, 32px);
 	overflow: hidden;
 	color: var(--eh-gold-light, #f5ead3);
 	background:
 		radial-gradient(circle at 84% 10%, rgba(200, 150, 62, 0.22), transparent 38%),
 		linear-gradient(145deg, var(--eh-bk-fb-a), var(--eh-bk-fb-b));
 	isolation: isolate;
+}
+
+/* Media sorotan lebih tinggi: beri alas aman ekstra agar blok teks tidak
+ * menempel ke tepi bawah. */
+.eh-bk-archive .eh-bk-card--featured .eh-bk-card__placeholder {
+	padding-bottom: clamp(36px, 10%, 52px);
 }
 
 .eh-bk-archive .eh-bk-card__placeholder-pattern {
@@ -646,12 +653,15 @@
 	pointer-events: none;
 }
 
+/* Elemen dekoratif diletakkan di kanan atas, jauh dari blok tipografi
+ * bawah-kiri, agar tidak pernah menutupi label/nama bidang. */
 .eh-bk-archive .eh-bk-card__placeholder::before {
 	position: absolute;
-	right: -16%;
-	bottom: -34%;
+	top: -40%;
+	right: -18%;
+	bottom: auto;
 	z-index: 0;
-	width: 68%;
+	width: 62%;
 	aspect-ratio: 1;
 	content: "";
 	border: 1px solid rgba(245, 234, 211, 0.18);
@@ -701,6 +711,7 @@
 	max-width: 100%;
 	flex-direction: column;
 	gap: 3px;
+	padding-bottom: 0.06em;
 }
 
 .eh-bk-archive .eh-bk-card__placeholder-copy::before {
@@ -722,19 +733,15 @@
 
 .eh-bk-archive .eh-bk-card__placeholder-field {
 	font-family: var(--eh-serif, Georgia, serif);
-	font-size: clamp(20px, 2.3vw, 28px);
-	display: -webkit-box;
-	overflow: hidden;
-	overflow-wrap: anywhere;
+	font-size: clamp(19px, 2.1vw, 27px);
 	font-weight: 700;
 	letter-spacing: -0.01em;
-	line-height: 1.15;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
 }
 
 .eh-bk-archive .eh-bk-card--featured .eh-bk-card__placeholder-field {
-	font-size: clamp(24px, 3vw, 34px);
+	font-size: clamp(23px, 2.8vw, 32px);
 }
 
 /* Varian bidang hukum: warna dan pola konsisten untuk satu bidang. */
@@ -1035,7 +1042,7 @@
 	}
 
 	.eh-bk-archive .eh-bk-card__placeholder-field {
-		font-size: clamp(20px, 4.6vw, 26px);
+		font-size: clamp(19px, 4.4vw, 24px);
 	}
 
 	.eh-bk-archive .eh-bk-card--featured .eh-bk-card__body {
