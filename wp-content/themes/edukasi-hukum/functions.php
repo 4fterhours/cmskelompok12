@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/includes/dynamic-content.php';
+require_once __DIR__ . '/includes/quiz.php';
 
 /**
  * Menyiapkan dukungan tema block dan gaya editor.

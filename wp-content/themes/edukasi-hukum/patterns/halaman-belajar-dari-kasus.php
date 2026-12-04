@@ -191,11 +191,12 @@
 <div class="wp-block-group eh-section-head"><!-- wp:heading {"level":2,"className":"eh-section-title"} --><h2 class="wp-block-heading eh-section-title">Uji pemahaman</h2><!-- /wp:heading -->
 </div>
 <!-- /wp:group -->
+<!-- wp:paragraph {"className":"eh-section-intro"} --><p class="eh-section-intro">Pilih satu jawaban, lalu tekan Periksa Jawaban untuk melihat penjelasan singkat. Kuis berjalan di browser Anda dan tidak menyimpan hasil.</p><!-- /wp:paragraph -->
 <!-- wp:group {"className":"eh-card","layout":{"type":"default"}} -->
-<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">KUIS EDITORIAL · HANYA TAMPILAN</p><!-- /wp:paragraph -->
-<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Langkah awal yang membantu memahami suatu persoalan?</h3><!-- /wp:heading -->
-<!-- wp:paragraph --><p>A. Menyebarkan identitas semua pihak<br>B. Menyusun kronologi dan menyimpan dokumen<br>C. Menyimpulkan pelanggaran tanpa memeriksa fakta</p><!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"eh-notice"} --><p class="eh-notice">Jawaban contoh: B. Kronologi dan dokumen membantu memahami konteks. Kuis interaktif belum tersedia.</p><!-- /wp:paragraph -->
+<div class="wp-block-group eh-card"><!-- wp:paragraph {"className":"eh-badge"} --><p class="eh-badge">KUIS EDITORIAL</p><!-- /wp:paragraph -->
+<!-- wp:shortcode -->
+[eh_quiz]
+<!-- /wp:shortcode -->
 </div>
 <!-- /wp:group -->
 </div>

@@ -4,8 +4,10 @@ Implementasi ini adalah **presentasi statis**, bukan integrasi konten produksi.
 Tema dan plugin tidak diaktifkan otomatis dan perubahan source code ini tidak
 membuat atau mengubah halaman dalam database. Seluruh contoh kasus adalah fiksi;
 video, podcast, dan PDF bukan tautan ke berkas asli; infografis demonstrasi
-dapat dibaca pada halaman; formulir usulan kasus, kuis, pendaftaran, dan diskusi
-publik belum menerima data. Formulir pertanyaan di Diskusi & Agenda memerlukan
+dapat dibaca pada halaman; formulir usulan kasus, pendaftaran, dan diskusi
+publik belum menerima data. Kuis "Uji Pemahaman" kini interaktif di browser
+dengan soal yang didefinisikan di kode tema, bukan dari database. Formulir
+pertanyaan di Diskusi & Agenda memerlukan
 plugin aktif dan pengujian lokal; lihat `PANDUAN_PERTANYAAN.md`. Polling
 demonstrasi hanya menyimpan pilihan di browser pengunjung, tidak mengirim atau
 menghitung suara global. Konten bukan nasihat hukum.
@@ -113,6 +115,8 @@ dan template di atas.
 - [ ] Pastikan formulir usulan kasus tetap nonaktif, formulir pertanyaan diuji sesuai
       `PANDUAN_PERTANYAAN.md`, polling hanya menyimpan
       pilihan lokal tanpa hasil global, dan kartu media tidak berpura-pura diputar.
+- [ ] Pastikan kuis "Uji Pemahaman" bisa dipilih, diperiksa, menampilkan feedback,
+      dan diulang; tanpa JavaScript pilihan dan tombol tetap nonaktif.
 - [ ] Cek PHP lint dengan `C:\Xampp\php\php.exe -l <file>` pada setiap pattern PHP
       yang diubah, dan cek tidak ada warning di halaman. Jangan mengubah
       `wp-config.php` tanpa persetujuan spesifik.
@@ -127,7 +131,7 @@ Atur `EH_PHP` jika executable PHP tidak ada di PATH. Uji ini memakai stub
 | Blueprint | Template → pola | Komponen design system | Tercakup / ditunda |
 |---|---|---|---|
 | Bedah Kasus | `page-bedah-kasus` → `halaman-bedah-kasus` | hero, grid, kartu, badge, storyline, angka editorial | Lima bidang & satu simulasi terstruktur; filter/pencarian nyata, arsip/single CPT, komentar, metadata riil, pendapat pakar, preseden dan polling ditunda/TBD |
-| Belajar dari Kasus | `page-belajar-dari-kasus` → `halaman-belajar-dari-kasus` | hero, grid, kartu, badge | Penjelasan pasal, istilah, FAQ, tips, kuis statis dan tautan simulasi; query artikel, relasi data dan glosarium terstruktur ditunda |
+| Belajar dari Kasus | `page-belajar-dari-kasus` → `halaman-belajar-dari-kasus` | hero, grid, kartu, badge | Penjelasan pasal, istilah, FAQ, tips, kuis interaktif `[eh_quiz]` (satu soal di kode tema) dan tautan simulasi; query artikel, relasi data dan glosarium terstruktur ditunda |
 | Media | `page-media` → `halaman-media` | hero, grid, kartu, media-card | Empat kartu format dan satu infografis demonstrasi native; filter, video/audio, PDF, foto, lightbox, detail media dan koleksi belum tersedia |
 | Diskusi & Agenda | `page-diskusi-agenda` → `halaman-diskusi-agenda` | hero, grid, kartu, badge | Agenda dan diskusi contoh, polling lokal, formulir pertanyaan privat dengan plugin (menunggu uji lokal); jadwal riil, registrasi, forum dan perhitungan suara global ditunda |
 | Kontak & Kirim Kasus | `page-kontak-kirim-kasus` → `halaman-kontak-kirim-kasus` | hero, grid, kartu, badge | Form nonaktif, FAQ, informasi konsultasi, kontak/sosial TBD; form kontak, penyimpanan privat, lampiran, notifikasi dan kurasi belum ada |
@@ -196,3 +200,35 @@ terpisah, bukan pada theme: `NODE_PATH=<node_modules> node --test
 wp-content/themes/edukasi-hukum/tests/local-poll.test.cjs`. Uji enqueue terisolasi:
 `php wp-content/themes/edukasi-hukum/tests/check-poll-enqueue.php`. Tes ini
 bukan pengganti pengujian pada instalasi WordPress dan browser lokal.
+
+## Uji kuis interaktif di XAMPP
+
+Kuis "Uji Pemahaman" di `/belajar-dari-kasus/` dirender oleh shortcode
+`[eh_quiz]` (`includes/quiz.php`). Soal, pilihan, kunci jawaban, dan penjelasan
+didefinisikan sebagai data PHP di `eh_quiz_questions()` dan dapat ditambah atau
+diganti lewat filter `eh_quiz_questions`; tidak ada tabel database, endpoint,
+atau pustaka baru. Pemeriksaan berjalan di browser, sehingga kunci jawaban
+dikirim ke halaman melalui `wp_localize_script()` dan dapat dibaca lewat
+View Source. Kuis ini untuk latihan mandiri, bukan ujian yang harus terlindungi
+dari kecurangan.
+
+1. Buka `http://localhost/cms/belajar-dari-kasus/` dan gulir ke bagian
+   **Uji pemahaman**. Sebelum ada pilihan, tombol **Periksa Jawaban** nonaktif.
+2. Pilih satu jawaban: pilihan ditandai dan masih dapat diganti sebelum
+   dikirim. Tekan **Periksa Jawaban**.
+3. Jawaban benar menampilkan "Benar" beserta penjelasan. Jawaban salah
+   menampilkan "Belum tepat", jawaban yang benar, dan penjelasan. Pilihan
+   terkunci setelah diperiksa.
+4. Tekan **Coba Lagi**: pilihan, status, dan feedback kembali seperti semula.
+5. Uji dengan keyboard (Tab, panah, Enter/Space) serta pada 375, 768, dan
+   1280 px; periksa Console untuk error JavaScript. Tanpa JavaScript, pilihan
+   dan tombol tetap nonaktif dengan keterangan.
+6. Menambah soal: tambahkan array soal pada `eh_quiz_questions()` atau lewat
+   filter `eh_quiz_questions` dengan struktur `id`, `question`, `options`
+   (`a`, `b`, `c`, …), `correct`, `explanation`. Soal yang tidak valid dibuang.
+   Progres, skor, dan hasil akhir hanya muncul bila ada lebih dari satu soal.
+
+Pengujian otomatis opsional: `php wp-content/themes/edukasi-hukum/tests/check-quiz.php`
+dan `NODE_PATH=<node_modules> node --test wp-content/themes/edukasi-hukum/tests/quiz.test.cjs`
+(jsdom dipasang di direktori terpisah, bukan pada theme). Tes ini bukan pengganti
+pengujian pada instalasi WordPress dan browser lokal.
