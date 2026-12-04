@@ -1,0 +1,439 @@
+/*
+ * Edukasi Hukum — kuis interaktif "Uji Pemahaman".
+ *
+ * Dimuat hanya pada halaman yang merender [eh_quiz], setelah eh-styles.css
+ * (dependensi handle `eh-theme`). Warna mengikuti token tema yang aktif
+ * (--eh-*) sehingga kuis selalu menyatu dengan identitas situs; nilai
+ * fallback adalah palet gelap: latar #080808, surface #171717, teks #F5F5F5,
+ * border #292929, aksen #B99555, status #7D9471 / #B4574E. Teks sekunder
+ * memakai kelas .eh-meta dan .eh-card-excerpt milik tema (#A3A3A3 pada palet
+ * gelap). Tanpa JavaScript, pilihan dan tombol tetap nonaktif.
+ */
+
+.eh-quiz {
+	--eh-quiz-bg: var(--eh-paper, #080808);
+	--eh-quiz-surface: var(--eh-surface, #171717);
+	--eh-quiz-text: var(--eh-ink, #F5F5F5);
+	--eh-quiz-border: var(--eh-line, #292929);
+	--eh-quiz-accent: var(--eh-gold, #B99555);
+	--eh-quiz-on-accent: var(--eh-navy, #080808);
+	--eh-quiz-correct: var(--eh-success, #7D9471);
+	--eh-quiz-wrong: var(--eh-danger, #B4574E);
+	--eh-quiz-accent-soft: rgba(185, 149, 85, 0.12);
+	--eh-quiz-correct-soft: rgba(125, 148, 113, 0.14);
+	--eh-quiz-wrong-soft: rgba(180, 87, 78, 0.14);
+
+	display: grid;
+	gap: 32px;
+	min-width: 0;
+}
+
+/*
+ * Atribut hidden harus menang atas display yang ditetapkan kelas. Tanpa
+ * !important, aturan kelas seperti .eh-quiz .eh-quiz__result (display: grid)
+ * memiliki spesifisitas yang sama dan menang karena ditulis belakangan.
+ */
+.eh-quiz [hidden] {
+	display: none !important;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+	.eh-quiz {
+		--eh-quiz-accent-soft: color-mix(in srgb, var(--eh-quiz-accent) 12%, transparent);
+		--eh-quiz-correct-soft: color-mix(in srgb, var(--eh-quiz-correct) 14%, transparent);
+		--eh-quiz-wrong-soft: color-mix(in srgb, var(--eh-quiz-wrong) 14%, transparent);
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Soal dan pilihan jawaban
+ * ------------------------------------------------------------------ */
+
+.eh-quiz .eh-quiz__question {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+.eh-quiz .eh-quiz__question + .eh-quiz__question {
+	padding-top: 32px;
+	border-top: 1px solid var(--eh-quiz-border);
+}
+
+.eh-quiz .eh-quiz__fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.eh-quiz .eh-quiz__legend {
+	padding: 0;
+	color: var(--eh-quiz-text);
+	font-family: var(--eh-serif, Georgia, Cambria, "Times New Roman", serif);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.eh-quiz .eh-quiz__options {
+	display: grid;
+	gap: 12px;
+	margin-top: 24px;
+}
+
+.eh-quiz .eh-quiz__option {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	min-height: 56px;
+	margin: 0;
+	padding: 12px 16px;
+	border: 1px solid var(--eh-quiz-border);
+	border-radius: var(--eh-radius-card, 8px);
+	background-color: var(--eh-quiz-bg);
+	color: var(--eh-quiz-text);
+	cursor: pointer;
+	transition:
+		border-color var(--eh-motion-base, 240ms) ease-out,
+		background-color var(--eh-motion-base, 240ms) ease-out,
+		box-shadow var(--eh-motion-base, 240ms) ease-out;
+}
+
+.eh-quiz .eh-quiz__input {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	accent-color: var(--eh-quiz-accent);
+}
+
+/* Fokus ditunjukkan pada seluruh pilihan, bukan pada titik radio saja. */
+.eh-quiz .eh-quiz__input:focus-visible {
+	outline: none;
+}
+
+.eh-quiz .eh-quiz__option:focus-within {
+	outline: 3px solid var(--eh-quiz-accent);
+	outline-offset: 2px;
+}
+
+.eh-quiz .eh-quiz__key {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border: 1px solid var(--eh-quiz-border);
+	border-radius: var(--eh-radius-pill, 999px);
+	color: var(--eh-quiz-text);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1;
+	transition:
+		border-color var(--eh-motion-base, 240ms) ease-out,
+		background-color var(--eh-motion-base, 240ms) ease-out,
+		color var(--eh-motion-base, 240ms) ease-out;
+}
+
+.eh-quiz .eh-quiz__label {
+	min-width: 0;
+	line-height: 1.5;
+}
+
+/* Pilihan yang sedang dipilih: border, garis kiri, tint, dan label terisi. */
+.eh-quiz .eh-quiz__option.is-selected {
+	border-color: var(--eh-quiz-accent);
+	background-color: var(--eh-quiz-accent-soft);
+	box-shadow: inset 3px 0 0 var(--eh-quiz-accent);
+}
+
+.eh-quiz .eh-quiz__option.is-selected .eh-quiz__key {
+	border-color: var(--eh-quiz-accent);
+	background-color: var(--eh-quiz-accent);
+	color: var(--eh-quiz-on-accent);
+}
+
+/* Setelah diperiksa: jawaban benar dan jawaban yang keliru. */
+.eh-quiz .eh-quiz__option.is-correct {
+	border-color: var(--eh-quiz-correct);
+	background-color: var(--eh-quiz-correct-soft);
+	box-shadow: inset 3px 0 0 var(--eh-quiz-correct);
+}
+
+.eh-quiz .eh-quiz__option.is-correct .eh-quiz__key {
+	border-color: var(--eh-quiz-correct);
+	background-color: var(--eh-quiz-correct);
+	color: var(--eh-quiz-surface);
+}
+
+.eh-quiz .eh-quiz__option.is-wrong {
+	border-color: var(--eh-quiz-wrong);
+	background-color: var(--eh-quiz-wrong-soft);
+	box-shadow: inset 3px 0 0 var(--eh-quiz-wrong);
+}
+
+.eh-quiz .eh-quiz__option.is-wrong .eh-quiz__key {
+	border-color: var(--eh-quiz-wrong);
+}
+
+.eh-quiz .eh-quiz__question.is-checked .eh-quiz__option,
+.eh-quiz .eh-quiz__fieldset:disabled .eh-quiz__option {
+	cursor: default;
+}
+
+/* ------------------------------------------------------------------ *
+ * Feedback, tombol, dan status
+ * ------------------------------------------------------------------ */
+
+.eh-quiz .eh-quiz__feedback {
+	padding: 16px;
+	border: 1px solid var(--eh-quiz-border);
+	border-left: 3px solid var(--eh-quiz-correct);
+	border-radius: var(--eh-radius-card, 8px);
+	background-color: var(--eh-quiz-correct-soft);
+	color: var(--eh-quiz-text);
+}
+
+.eh-quiz .eh-quiz__feedback.is-wrong {
+	border-left-color: var(--eh-quiz-wrong);
+	background-color: var(--eh-quiz-wrong-soft);
+}
+
+.eh-quiz .eh-quiz__feedback-title {
+	margin: 0 0 4px;
+	font-weight: 700;
+}
+
+.eh-quiz .eh-quiz__feedback-answer,
+.eh-quiz .eh-quiz__feedback-text {
+	margin: 0;
+}
+
+.eh-quiz .eh-quiz__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+.eh-quiz .eh-quiz__check,
+.eh-quiz .eh-quiz__retry,
+.eh-quiz .eh-quiz__restart {
+	padding: 12px 24px;
+	border-radius: var(--eh-radius-button, 6px);
+	font: inherit;
+	font-weight: 700;
+	line-height: 1.4;
+	cursor: pointer;
+	transition:
+		border-color var(--eh-motion-base, 240ms) ease-out,
+		background-color var(--eh-motion-base, 240ms) ease-out,
+		color var(--eh-motion-base, 240ms) ease-out,
+		filter var(--eh-motion-base, 240ms) ease-out;
+}
+
+.eh-quiz .eh-quiz__check {
+	border: 1px solid var(--eh-quiz-accent);
+	background-color: var(--eh-quiz-accent);
+	color: var(--eh-quiz-on-accent);
+}
+
+/* Belum ada pilihan: tombol hanya garis dan tidak dapat ditekan. */
+.eh-quiz .eh-quiz__check:disabled {
+	border-color: var(--eh-quiz-border);
+	background-color: transparent;
+	color: var(--eh-quiz-text);
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.eh-quiz .eh-quiz__retry,
+.eh-quiz .eh-quiz__restart {
+	border: 1px solid var(--eh-quiz-accent);
+	background-color: transparent;
+	color: var(--eh-quiz-text);
+}
+
+.eh-quiz .eh-quiz__status {
+	margin: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.eh-quiz .eh-quiz__question:not(.is-checked) .eh-quiz__option:hover {
+		border-color: var(--eh-quiz-accent);
+	}
+
+	.eh-quiz .eh-quiz__check:not(:disabled):hover {
+		filter: brightness(1.08);
+	}
+
+	.eh-quiz .eh-quiz__retry:hover,
+	.eh-quiz .eh-quiz__restart:hover {
+		background-color: var(--eh-quiz-accent-soft);
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Progres dan hasil akhir (hanya untuk kuis dengan lebih dari satu soal)
+ * ------------------------------------------------------------------ */
+
+.eh-quiz .eh-quiz__progress {
+	display: grid;
+	gap: 8px;
+}
+
+.eh-quiz .eh-quiz__progress-text {
+	margin: 0;
+}
+
+.eh-quiz .eh-quiz__progress-track {
+	height: 4px;
+	border-radius: var(--eh-radius-pill, 999px);
+	background-color: var(--eh-quiz-border);
+	overflow: hidden;
+}
+
+.eh-quiz .eh-quiz__progress-fill {
+	display: block;
+	width: 0;
+	height: 100%;
+	background-color: var(--eh-quiz-accent);
+	transition: width var(--eh-motion-base, 240ms) ease-out;
+}
+
+.eh-quiz .eh-quiz__result {
+	display: grid;
+	gap: 8px;
+	padding: 24px;
+	border: 1px solid var(--eh-quiz-border);
+	border-top: 3px solid var(--eh-quiz-accent);
+	border-radius: var(--eh-radius-card, 8px);
+	background-color: var(--eh-quiz-bg);
+	color: var(--eh-quiz-text);
+}
+
+.eh-quiz .eh-quiz__result-title {
+	margin: 0;
+	font-family: var(--eh-serif, Georgia, Cambria, "Times New Roman", serif);
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.eh-quiz .eh-quiz__result-score {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.eh-quiz .eh-quiz__result-text {
+	margin: 0;
+}
+
+.eh-quiz .eh-quiz__restart {
+	justify-self: start;
+	margin-top: 8px;
+}
+
+/* Pengumuman hasil untuk pembaca layar; teks yang sama ada di panel hasil. */
+.eh-quiz .eh-quiz__announce {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ *
+ * Ruang gulir untuk header tema yang menempel (sticky)
+ * ------------------------------------------------------------------ */
+
+/*
+ * Skrip memindahkan fokus ke feedback setelah jawaban diperiksa dan ke pilihan
+ * pertama setelah "Coba Lagi". Tanpa scroll-margin, browser menggulir elemen
+ * itu ke tepi atas layar sehingga tertutup header sticky (73px di desktop,
+ * ±135px di tablet, ±206px di ponsel). Nilai di bawah mencakup tinggi header
+ * ditambah jarak titik radio dari tepi atas pilihan (31px desktop, 48px ponsel).
+ */
+.eh-quiz .eh-quiz__input,
+.eh-quiz .eh-quiz__feedback,
+.eh-quiz .eh-quiz__result {
+	scroll-margin-top: 128px;
+}
+
+@media (max-width: 1024px) {
+	.eh-quiz .eh-quiz__input,
+	.eh-quiz .eh-quiz__feedback,
+	.eh-quiz .eh-quiz__result {
+		scroll-margin-top: 200px;
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Responsif dan prefers-reduced-motion
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+	.eh-quiz {
+		gap: 24px;
+	}
+
+	.eh-quiz .eh-quiz__question + .eh-quiz__question {
+		padding-top: 24px;
+	}
+
+	.eh-quiz .eh-quiz__legend {
+		font-size: 20px;
+	}
+
+	.eh-quiz .eh-quiz__options {
+		margin-top: 16px;
+	}
+
+	.eh-quiz .eh-quiz__option {
+		gap: 10px;
+		min-height: 52px;
+		padding: 12px;
+	}
+
+	.eh-quiz .eh-quiz__key {
+		width: 24px;
+		height: 24px;
+		font-size: 13px;
+	}
+
+	.eh-quiz .eh-quiz__actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.eh-quiz .eh-quiz__check,
+	.eh-quiz .eh-quiz__retry,
+	.eh-quiz .eh-quiz__restart {
+		width: 100%;
+	}
+
+	.eh-quiz .eh-quiz__input,
+	.eh-quiz .eh-quiz__feedback,
+	.eh-quiz .eh-quiz__result {
+		scroll-margin-top: 300px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.eh-quiz .eh-quiz__option,
+	.eh-quiz .eh-quiz__key,
+	.eh-quiz .eh-quiz__check,
+	.eh-quiz .eh-quiz__retry,
+	.eh-quiz .eh-quiz__restart,
+	.eh-quiz .eh-quiz__progress-fill {
+		transition: none;
+	}
+}

@@ -106,6 +106,11 @@ learn = patterns['halaman-belajar-dari-kasus']
 for term in ['Wanprestasi', 'Perjanjian', 'Somasi', 'Legalitas', 'Mediasi']:
     assert f'>{term}</h3>' in learn
 assert 'Pasal 28D ayat (1)' in learn and 'tidak otomatis menunjukkan pelanggaran' in learn
+# Uji Pemahaman: kuis interaktif dirender oleh shortcode, bukan kartu statis.
+assert '[eh_quiz]' in learn, 'quiz must be rendered by the interactive shortcode'
+assert 'id="kuis"' in learn and '>Uji pemahaman</h2>' in learn
+assert 'HANYA TAMPILAN' not in learn, 'quiz is no longer display-only'
+assert 'Jawaban contoh' not in learn and 'Kuis interaktif belum tersedia' not in learn
 media = patterns['halaman-media']
 assert '[eh_media_gallery' in media, 'gallery must use the live media query'
 assert '[eh_media_categories]' in media, 'media categories must be dynamic'
@@ -174,4 +179,11 @@ assert 'persetujuan publikasi yang terpisah' in contact
 css = (THEME / 'assets/css/eh-styles.css').read_text(encoding='utf-8')
 assert '.eh-demo-fields__field' in css and '.eh-poll-options' in css
 assert '@media (max-width: 1024px)' in css and '@media (max-width: 640px)' in css
+# Kuis interaktif: gaya dan skrip tersendiri, dimuat hanya saat kuis dirender.
+quiz_css = (THEME / 'assets/css/eh-quiz.css').read_text(encoding='utf-8')
+for selector in ('.eh-quiz__option.is-selected', '.eh-quiz__option.is-correct', '.eh-quiz__option.is-wrong', '.eh-quiz__check:disabled'):
+    assert selector in quiz_css, f'quiz stylesheet is missing {selector}'
+assert '@media (max-width: 640px)' in quiz_css and 'prefers-reduced-motion' in quiz_css
+quiz_js = (THEME / 'assets/js/eh-quiz.js').read_text(encoding='utf-8')
+assert 'data-eh-quiz' in quiz_js and 'window.ehQuiz' in quiz_js
 print('PASS: labels, simulations, demo control fallbacks, infographics, navigation and responsive CSS rules')

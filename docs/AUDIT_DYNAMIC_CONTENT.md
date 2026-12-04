@@ -144,7 +144,8 @@ Tidak ada query SQL langsung ke tabel konten; semuanya memakai `WP_Query`,
 | `#alur-infografis` (4 langkah) di `/media/` | Materi edukasi editorial, bukan data media; tidak dimiliki CPT mana pun |
 | `#simulasi-detail` (5 langkah) di `/bedah-kasus/` | Simulasi editorial; diberi label `SIMULASI · KONSUMEN` dan disclaimer agar tidak disangka kasus nyata |
 | Materi "Cerita di Sekitar Kita" / simulasi di `belajar` dan `halaman-belajar-dari-kasus` | Diminta tetap editorial dengan label SIMULASI; bagian kasus-driven sudah diarahkan ke CPT `kasus` |
-| FAQ, Tips, glosarium, kuis | Editorial; struktur CPT belum disepakati (TBD di `CONTENT_MODEL.md`) |
+| FAQ, Tips, glosarium | Editorial; struktur CPT belum disepakati (TBD di `CONTENT_MODEL.md`) |
+| Kuis "Uji Pemahaman" (`#kuis`) | Bukan lagi statis sejak addendum § 10: shortcode `[eh_quiz]` di tema, soal di kode (filter `eh_quiz_questions`), tanpa CPT/DB |
 | Tata tertib & pemberitahuan moderasi di Diskusi & Agenda | Teks kebijakan, bukan data |
 | Polling lokal (demonstrasi) | Sistem polling tidak boleh diubah sesuai brief |
 | Hero, navigasi, footer non-taxonomy | Elemen desain/branding |
@@ -230,3 +231,31 @@ URL yang perlu difoto saat review:
 4. **`?halaman=` di luar rentang** menampilkan empty state umum. Bila ingin pesan
    khusus "halaman tidak ditemukan", dapat ditambahkan tanpa mengubah struktur.
 5. **Screenshot** perlu diambil saat review (lihat § 8).
+
+## 10. Addendum — Kuis interaktif "Uji Pemahaman"
+
+Bagian `#kuis` di `/belajar-dari-kasus/` sebelumnya berupa markup statis dengan
+jawaban contoh yang tertanam di teks. Sekarang bagian itu dirender oleh
+shortcode `[eh_quiz]` (tema `edukasi-hukum`, `includes/quiz.php`) dengan
+`assets/js/eh-quiz.js` dan `assets/css/eh-quiz.css`.
+
+- **Data.** `eh_quiz_questions()` mengembalikan satu soal; soal baru ditambahkan
+  lewat filter `eh_quiz_questions`. Soal yang tidak valid (tanpa teks, kurang
+  dari dua pilihan, kunci di luar pilihan) dibuang oleh
+  `eh_quiz_normalize_questions()`. Tidak ada CPT, tabel, atau endpoint baru.
+- **Perilaku.** Pilihan tunggal yang dapat diganti sebelum dikirim; tombol
+  "Periksa Jawaban" nonaktif sampai ada pilihan; feedback benar/salah beserta
+  penjelasan dan jawaban yang benar; "Coba Lagi" mereset penuh. Kunci jawaban
+  dan penjelasan dikirim melalui `wp_localize_script()` sehingga tidak tampil
+  sebelum jawaban diperiksa (tetapi dapat dibaca di source halaman).
+- **Progres dan skor.** Hanya dirender bila soal lebih dari satu; kuis satu soal
+  tidak menampilkan total palsu.
+- **Urutan aset.** WordPress merender template block sebelum `wp_head()`
+  (`wp-includes/template-canvas.php`), jadi shortcode di dalam template berjalan
+  sebelum hook `wp_enqueue_scripts`. Karena `wp_localize_script()` hanya
+  menempelkan data pada handle yang sudah terdaftar, kuis mendaftarkan asetnya
+  sendiri saat dirender (`eh_register_quiz_assets()` dipanggil dari
+  `eh_quiz_enqueue_assets()`). Komponen lain yang memuat aset dari dalam
+  shortcode block template perlu melakukan hal yang sama.
+- **Pengujian.** `tests/check-quiz.php` (data, markup, kunci tidak bocor,
+  enqueue, multi-soal) dan `tests/quiz.test.cjs` (perilaku dengan jsdom).
