@@ -1249,14 +1249,34 @@ function eh_kasus_meta_shortcode() {
 }
 
 /**
+ * Resolve an external image URL for a post (post meta first, then shortcode attribute).
+ *
+ * @param int    $post_id  Post ID.
+ * @param string $attr_url URL from the shortcode attribute.
+ * @return string Safe http(s) URL or empty string.
+ */
+function eh_external_image_url( $post_id, $attr_url = '' ) {
+	$url = get_post_meta( $post_id, 'eh_gambar_url', true );
+	if ( ! is_string( $url ) || '' === trim( $url ) ) {
+		$url = $attr_url;
+	}
+	return is_string( $url ) ? eh_media_safe_url( $url ) : '';
+}
+
+/**
  * Render the featured image or a labelled fallback for a single post.
  *
  * @return string
  */
-function eh_single_featured_image_shortcode() {
+function eh_single_featured_image_shortcode( $atts = array() ) {
+	$atts    = shortcode_atts( array( 'url' => '' ), $atts, 'eh_single_featured_image' );
 	$post_id = get_the_ID();
 	$type    = eh_media_type( $post_id );
 	if ( ! has_post_thumbnail( $post_id ) ) {
+		$external = eh_external_image_url( $post_id, (string) $atts['url'] );
+		if ( '' !== $external ) {
+			return '<figure class="eh-entry-featured-image"><img src="' . esc_url( $external ) . '" alt="' . esc_attr( get_the_title( $post_id ) ) . '" loading="eager" decoding="async" referrerpolicy="no-referrer" /></figure>';
+		}
 		return eh_media_fallback( 'infografis' === $type ? 'infografis' : 'document', __( 'Belum ada gambar', 'edukasi-hukum' ) );
 	}
 	$image = get_the_post_thumbnail( $post_id, 'large', array( 'loading' => 'eager', 'alt' => eh_image_alt( $post_id ) ) );
@@ -1624,3 +1644,38 @@ function eh_media_catalog_page_template( $template ) {
 	return ABSPATH . WPINC . '/template-canvas.php';
 }
 add_filter( 'template_include', 'eh_media_catalog_page_template', 99 );
+
+/**
+ * Meta box: external featured image URL for standard posts.
+ */
+function eh_gambar_url_add_metabox() {
+	add_meta_box( 'eh_gambar_url_box', __( 'URL Gambar Utama', 'edukasi-hukum' ), 'eh_gambar_url_metabox_render', 'post', 'side', 'default' );
+}
+add_action( 'add_meta_boxes', 'eh_gambar_url_add_metabox' );
+
+function eh_gambar_url_metabox_render( $post ) {
+	wp_nonce_field( 'eh_gambar_url_save', 'eh_gambar_url_nonce' );
+	$value = get_post_meta( $post->ID, 'eh_gambar_url', true );
+	echo '<p><input type="url" name="eh_gambar_url" value="' . esc_attr( (string) $value ) . '" style="width:100%" placeholder="https://..." /></p>';
+	echo '<p class="description">' . esc_html__( 'Tempel link gambar langsung. Dipakai hanya jika Featured Image kosong.', 'edukasi-hukum' ) . '</p>';
+}
+
+function eh_gambar_url_save( $post_id ) {
+	if ( ! isset( $_POST['eh_gambar_url_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['eh_gambar_url_nonce'] ) ), 'eh_gambar_url_save' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+	$raw = isset( $_POST['eh_gambar_url'] ) ? trim( (string) wp_unslash( $_POST['eh_gambar_url'] ) ) : '';
+	$url = '' === $raw ? '' : eh_media_safe_url( $raw );
+	if ( '' === $url ) {
+		delete_post_meta( $post_id, 'eh_gambar_url' );
+	} else {
+		update_post_meta( $post_id, 'eh_gambar_url', $url );
+	}
+}
+add_action( 'save_post_post', 'eh_gambar_url_save' );
